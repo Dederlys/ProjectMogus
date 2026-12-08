@@ -1,82 +1,86 @@
 # Projet Mogus
 
-Un mod pour [Among Us](https://www.innersloth.com/games/among-us/) qui ajoute des rôles, retouche les cartes et donne à l'hôte des réglages plus fins. Il est pensé pour rester amusant en petit groupe. Textes en français et en anglais, selon la langue du jeu.
+**English** | [Français](README.fr.md)
 
-> **Version de test (0.1.4).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu.
+A mod for [Among Us](https://www.innersloth.com/games/among-us/) that adds roles, tweaks the maps and gives the host finer control over the settings. It is designed to stay fun in small groups. In-game text is available in English and French, following the game's language.
 
-## Rôles
+> **Test version (0.1.4).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned.
 
-| Camp | Rôles |
+## Roles
+
+| Team | Roles |
 |---|---|
-| Équipage | Shérif, Adjoint, Maire, Ingénieur, Médecin, Traqueur, Détective, Échangeur, Médium, Trappeur, Faiseur de portails, Éclaireur, Devin gentil |
-| Imposteurs | Ninja, Chasseur de primes, Devin maléfique, Morphling, Farceur, Croque-mort, Poseur de bombe |
-| Neutres | Bouffon, Pyromane, Vautour, Voleur |
-| Modificateurs, en plus du rôle | Appât, Départage, Caméléon, Sanglant, Amoureux |
+| Crewmates | Sheriff, Deputy, Mayor, Engineer, Medic, Tracker, Detective, Swapper, Medium, Trapper, Portalmaker, Lighter, Nice Guesser |
+| Impostors | Ninja, Bounty Hunter, Evil Guesser, Morphling, Trickster, Undertaker, Bomber |
+| Neutrals | Jester, Arsonist, Vulture, Thief |
+| Modifiers, on top of a role | Bait, Tie Breaker, Chameleon, Bloody, Lovers |
 
-L'hôte choisit combien de rôles spéciaux donner à chaque camp. Le salon le prévient si la répartition demandée est impossible.
+The host chooses how many special roles each team gets. The lobby shows a warning if the requested distribution is impossible.
 
-## Cartes
+## Maps
 
-- **Toutes les cartes** : tirage au sort avec des chances par carte, réglages propres à chacune (vision, meurtre, tâches, réunions), évents affichables sur la carte.
-- **The Skeld** : table d'administration désactivable, signes vitaux en Communications, réseau d'évents étendu.
-- **Polus** : signes vitaux au Laboratoire, Wi-Fi et navigation échangés, température froide dehors, réseau d'évents amélioré, compte à rebours sismique réglable.
-- **The Fungle** : jumelles limitées à un joueur à la fois, vue commune, et un reflet qui trahit celui qui observe.
+- **All maps**: random map selection with a chance for each map, separate settings per map (vision, kills, tasks, meetings), and vents that can be shown on the map.
+- **The Skeld**: Admin table that can be disabled, Vitals in Communications, extended vent network.
+- **Polus**: Vitals in Laboratory, Wi-Fi and Chart Course swapped, cold temperature task outside, improved vent network, adjustable seismic countdown.
+- **The Fungle**: binoculars limited to one player at a time, a shared view, and a glint that gives away whoever is watching.
 
-Chaque changement de carte a son propre réglage.
+Every map change has its own setting.
 
-## Confort
+## Quality of life
 
-- Profils de réglages à enregistrer et à recharger.
-- Rappel du rôle et des tâches sous les pseudos en réunion.
-- Résumé de fin de partie : rôle, tâches et cause de la mort de chacun.
-- Scan à plusieurs, familiers des morts masqués, touches affichées selon la disposition du clavier.
+- Settings profiles you can save and reload.
+- A reminder of your role and tasks under your name in meetings.
+- An end-of-game summary with everyone's role, tasks and cause of death.
+- Several players can scan at once, dead players' pets can be hidden, and key labels follow your keyboard layout.
 
-## Jouer
+## Playing
 
-Il n'y a pas encore de version à télécharger : il faut compiler le mod.
+There is no download yet: you need to build the mod yourself.
 
-- **Tous les joueurs** doivent avoir la même version du mod, avec [BepInEx](https://github.com/BepInEx/BepInEx) 6 (IL2CPP), [Reactor](https://github.com/NuclearPowered/Reactor) 2.5.1-ci.435 et [MiraAPI](https://github.com/All-Of-Us-Mods/MiraAPI) 0.6.1.
-- **En ligne**, les serveurs officiels expulsent les joueurs moddés. Le mod ajoute et sélectionne la région « Modded EU (MEU) ». Ce choix est partagé avec le jeu normal : rechoisissez votre région habituelle pour jouer sans le mod.
+- **Every player** needs the same version of the mod, along with [BepInEx](https://github.com/BepInEx/BepInEx) 6 (IL2CPP), [Reactor](https://github.com/NuclearPowered/Reactor) 2.5.1-ci.435 and [MiraAPI](https://github.com/All-Of-Us-Mods/MiraAPI) 0.6.1.
+- **Online**, the official servers kick modded players. The mod adds and selects the "Modded EU (MEU)" region. This choice is shared with the unmodded game, so switch back to your usual region to play without the mod.
 
-## Compiler
+## Building
 
-Il faut Windows et le [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+You need Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ```powershell
-# Compiler, puis copier la DLL dans BepInEx/plugins
-dotnet build ProjetMogus.csproj -c Release -p:AmongUs="<dossier contenant BepInEx>"
+# Build, then copy the DLL to BepInEx/plugins
+dotnet build ProjetMogus.csproj -c Release -p:AmongUs="<folder containing BepInEx>"
 
-# Vérifier la compatibilité Android
+# Check Android compatibility
 dotnet build ProjetMogus.csproj -c Release -p:GameLibs=Android
 
-# Lancer les tests unitaires, sans le jeu
+# Run the unit tests, without the game
 dotnet run -c Release --project tests/ProjetMogus.Tests
 ```
 
-## Inspirations et remerciements
+Code comments and the documents in this repository are in French.
 
-Projet Mogus doit beaucoup à la communauté des mods d'Among Us.
+## Inspirations and credits
 
-**Rôles**
-- [Better Other Roles](https://github.com/EnoPM/BetterOtherRoles) d'EnoPM (GPL-3.0) : la source principale des rôles, de leurs règles, de leurs réglages par défaut et de plusieurs couleurs. Le code a été réécrit pour MiraAPI ; les règles relevées sont dans [docs/regles-roles-bor.md](docs/regles-roles-bor.md).
-- [The Other Roles](https://github.com/TheOtherRolesAU/TheOtherRoles) (GPL-3.0) : le mod dont Better Other Roles est issu.
+Projet Mogus owes a lot to the Among Us modding community.
 
-**Cartes**
-- [Better Polus](https://github.com/Brybry16/BetterPolus) de Brybry16 (MIT, © 2021 Brybry16) : les changements de Polus, avec leurs emplacements.
-- Better Other Roles, encore, pour les idées de changements de The Skeld.
+**Roles**
+- [Better Other Roles](https://github.com/EnoPM/BetterOtherRoles) by EnoPM (GPL-3.0): the main source for the roles, their rules, their default settings and several colors. The code was rewritten for MiraAPI; the rules we noted are in [docs/regles-roles-bor.md](docs/regles-roles-bor.md) (in French).
+- [The Other Roles](https://github.com/TheOtherRolesAU/TheOtherRoles) (GPL-3.0): the mod Better Other Roles is based on.
 
-**Références techniques**
-- [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) et [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).
+**Maps**
+- [Better Polus](https://github.com/Brybry16/BetterPolus) by Brybry16 (MIT, © 2021 Brybry16): the Polus changes and their locations.
+- Better Other Roles again, for the ideas behind the changes to The Skeld.
 
-**Fondations**
-- [MiraAPI](https://github.com/All-Of-Us-Mods/MiraAPI), [Reactor](https://github.com/NuclearPowered/Reactor) et [BepInEx](https://github.com/BepInEx/BepInEx), sans lesquels ce mod n'existerait pas.
+**Technical references**
+- [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) and [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).
 
-Merci aussi aux bêta-testeurs, pour leurs soirées et leurs rapports de bugs.
+**Foundations**
+- [MiraAPI](https://github.com/All-Of-Us-Mods/MiraAPI), [Reactor](https://github.com/NuclearPowered/Reactor) and [BepInEx](https://github.com/BepInEx/BepInEx), without which this mod would not exist.
 
-## Licence
+Thanks also to the beta testers for their evenings and their bug reports.
 
-Le code est distribué sous [licence publique générale GNU, version 3](LICENSE).
+## License
 
-Les éléments issus d'Among Us, dont l'image `Resources/PortailCarte.png` tirée du jeu, appartiennent à Innersloth et ne sont pas couverts par cette licence.
+The code is released under the [GNU General Public License, version 3](LICENSE).
+
+Material from Among Us, including the image `Resources/PortailCarte.png` taken from the game, belongs to Innersloth and is not covered by this license.
 
 *This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.*
