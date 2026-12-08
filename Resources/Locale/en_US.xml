@@ -1,0 +1,574 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+  English texts of the mod, and the fallback for every language that has no file of its own.
+  Each key must also exist in fr_FR.xml (checked by the unit tests).
+  %name% style markers are replaced by the mod; keep them as they are.
+-->
+<resources>
+    <!-- Map rotation -->
+    <string name="ProjetMogus.Rotation">Map rotation</string>
+    <string name="ProjetMogus.Rotation.Enabled">Pick the map at random</string>
+    <string name="ProjetMogus.Rotation.AvoidRepeat">Never the same map twice in a row</string>
+    <string name="ProjetMogus.Rotation.Weight.Skeld">Chance: The Skeld</string>
+    <string name="ProjetMogus.Rotation.Weight.MiraHQ">Chance: MIRA HQ</string>
+    <string name="ProjetMogus.Rotation.Weight.Polus">Chance: Polus</string>
+    <string name="ProjetMogus.Rotation.Weight.Airship">Chance: The Airship</string>
+    <string name="ProjetMogus.Rotation.Weight.Fungle">Chance: The Fungle</string>
+    <string name="ProjetMogus.Rotation.TotalWeight">Total chance</string>
+
+    <!-- Tasks for all maps -->
+    <string name="ProjetMogus.Tasks">Tasks (all maps)</string>
+    <string name="ProjetMogus.Tasks.Enabled">Override the number of tasks</string>
+    <string name="ProjetMogus.Tasks.ScanTogether">Scan: several players at once</string>
+    <string name="ProjetMogus.Tasks.ScanRandomSpot">Scan: random spot on the scanner</string>
+
+    <!-- Miscellaneous rules -->
+    <string name="ProjetMogus.Misc">Miscellaneous</string>
+    <string name="ProjetMogus.Misc.HideDeadPets">Hide dead players' pets from the living</string>
+
+    <!-- Role distribution by team -->
+    <string name="ProjetMogus.RoleDistribution">Role distribution</string>
+    <string name="ProjetMogus.RoleDistribution.Crewmate">Crewmate roles</string>
+    <string name="ProjetMogus.RoleDistribution.Neutral">Neutral roles</string>
+    <string name="ProjetMogus.RoleDistribution.Impostor">Impostors with a special role</string>
+    <string name="ProjetMogus.RoleDistribution.Impostor.Reduced">Impostors with a special role: lowered from %from% to %to% (no more than impostors)</string>
+    <string name="ProjetMogus.RoleDistribution.Warning">Role distribution: not everything can be given</string>
+    <string name="ProjetMogus.RoleDistribution.Warning.Start">Role distribution: not everything could be given</string>
+    <string name="ProjetMogus.RoleDistribution.Gap.NeutralPlayers">%requested% neutral role(s) requested, %possible% possible with %players% players (one crewmate must remain)</string>
+    <string name="ProjetMogus.RoleDistribution.Gap.NeutralRoles">%requested% neutral role(s) requested, %possible% set: crewmates instead</string>
+    <string name="ProjetMogus.RoleDistribution.Gap.CrewmatePlayers">%requested% crewmate role(s) requested, but %possible% crewmate(s) with %players% players</string>
+    <string name="ProjetMogus.RoleDistribution.Gap.CrewmateRoles">%requested% crewmate role(s) requested, %possible% set: plain Crewmates instead</string>
+    <string name="ProjetMogus.RoleDistribution.Gap.ImpostorPlayers">%requested% impostor role(s) requested, but %possible% impostor(s) with %players% players</string>
+    <string name="ProjetMogus.RoleDistribution.Gap.ImpostorRoles">%requested% impostor role(s) requested, %possible% set: plain Impostors instead</string>
+
+    <!-- Per-map settings: group titles -->
+    <string name="ProjetMogus.Map.Skeld">Map: The Skeld</string>
+    <string name="ProjetMogus.Map.MiraHQ">Map: MIRA HQ</string>
+    <string name="ProjetMogus.Map.Polus">Map: Polus</string>
+    <string name="ProjetMogus.Map.Airship">Map: The Airship</string>
+    <string name="ProjetMogus.Map.Fungle">Map: The Fungle</string>
+
+    <!-- Per-map settings: shared by the five maps -->
+    <string name="ProjetMogus.Map.OwnVision">Map-specific vision and speed</string>
+    <string name="ProjetMogus.Map.CrewVision">Crewmate vision</string>
+    <string name="ProjetMogus.Map.ImpostorVision">Impostor vision</string>
+    <string name="ProjetMogus.Map.PlayerSpeed">Player speed</string>
+    <string name="ProjetMogus.Map.OwnKill">Map-specific kill settings</string>
+    <string name="ProjetMogus.Map.KillCooldown">Kill cooldown</string>
+    <string name="ProjetMogus.Map.KillDistance">Kill distance</string>
+    <string name="ProjetMogus.Map.KillDistance.Short">Short</string>
+    <string name="ProjetMogus.Map.KillDistance.Medium">Medium</string>
+    <string name="ProjetMogus.Map.KillDistance.Long">Long</string>
+    <string name="ProjetMogus.Map.OwnTasks">Map-specific tasks</string>
+    <string name="ProjetMogus.Map.CommonTasks">Common tasks</string>
+    <string name="ProjetMogus.Map.LongTasks">Long tasks</string>
+    <string name="ProjetMogus.Map.ShortTasks">Short tasks</string>
+    <string name="ProjetMogus.Map.VisualTasks">Visual tasks</string>
+    <string name="ProjetMogus.Map.TaskBar">Task bar updates</string>
+    <string name="ProjetMogus.Map.TaskBar.Always">Always</string>
+    <string name="ProjetMogus.Map.TaskBar.Meetings">Meetings</string>
+    <string name="ProjetMogus.Map.TaskBar.Never">Never</string>
+    <string name="ProjetMogus.Map.OwnMeetings">Map-specific meetings</string>
+    <string name="ProjetMogus.Map.EmergencyMeetings">Emergency meetings per player</string>
+    <string name="ProjetMogus.Map.EmergencyCooldown">Emergency button cooldown</string>
+    <string name="ProjetMogus.Map.DiscussionTime">Discussion time</string>
+    <string name="ProjetMogus.Map.VotingTime">Voting time</string>
+    <string name="ProjetMogus.Map.AnonymousVotes">Anonymous votes</string>
+    <string name="ProjetMogus.Map.ConfirmEjects">Confirm ejects</string>
+
+    <!-- Changes to The Skeld itself -->
+    <string name="ProjetMogus.Skeld.AdminDisabled">Admin table disabled</string>
+    <string name="ProjetMogus.Skeld.VitalsInComms">Vitals in Communications</string>
+
+    <string name="ProjetMogus.Skeld.BetterVents">Extended vent network</string>
+
+    <!-- What the in-game map shows -->
+    <string name="ProjetMogus.MapDisplay">Map display</string>
+    <string name="ProjetMogus.MapDisplay.Vents">Vents on the map</string>
+    <string name="ProjetMogus.MapDisplay.Vents.Hidden">Hidden</string>
+    <string name="ProjetMogus.MapDisplay.Vents.Impostors">Impostors only</string>
+    <string name="ProjetMogus.MapDisplay.Vents.Everyone">Everyone</string>
+
+    <!-- Changes to Polus itself -->
+    <string name="ProjetMogus.Polus.VitalsInLab">Vitals in Laboratory</string>
+    <string name="ProjetMogus.Polus.SwapWifiAndNav">Swap Wi-Fi and Chart Course</string>
+    <string name="ProjetMogus.Polus.ColdTempOutside">Cold temperature outside</string>
+    <string name="ProjetMogus.Polus.BetterVents">Improved vent network</string>
+    <string name="ProjetMogus.Polus.SeismicCountdown">Seismic countdown</string>
+
+    <!-- Changes to The Fungle: lookout binoculars -->
+    <string name="ProjetMogus.Fungle.Binoculars.OneAtATime">Binoculars: one player at a time</string>
+    <string name="ProjetMogus.Fungle.Binoculars.EjectDelay">Binoculars: eject after (0 = never)</string>
+    <string name="ProjetMogus.Fungle.Binoculars.EjectCooldown">Binoculars: cooldown for the ejected</string>
+    <string name="ProjetMogus.Fungle.Binoculars.SharedView">Binoculars: shared view</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Glint">Binocular glint: who sees it</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Glint.Nobody">Nobody</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Glint.Impostors">Impostors</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Glint.ImpostorsAndNeutrals">Impostors and neutrals</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Glint.Everyone">Everyone</string>
+    <string name="ProjetMogus.Fungle.Binoculars.GlintDelay">Binocular glint: delay</string>
+    <string name="ProjetMogus.Fungle.Binoculars.GlintLabel">Binocular glint</string>
+    <string name="ProjetMogus.Fungle.Binoculars.SomeoneWaiting">Someone is waiting for the binoculars: %seconds% s</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Waiting">Binoculars in use: your turn in %seconds% s</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Busy">Binoculars in use</string>
+    <string name="ProjetMogus.Fungle.Binoculars.SomeoneAlreadyWaiting">Binoculars in use: someone is already waiting</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Cooldown">Binoculars: you can use them again in %seconds% s</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Ejected">Ejected from the binoculars: you can use them again in %seconds% s</string>
+    <string name="ProjetMogus.Fungle.Binoculars.EjectedNoCooldown">Ejected from the binoculars</string>
+    <string name="ProjetMogus.Fungle.Binoculars.Cancelled">Binoculars: wait cancelled</string>
+
+    <!-- Role panel, under the task list -->
+    <string name="ProjetMogus.RoleTab.Title">Your role is %role%</string>
+
+    <!-- Roles: Sheriff -->
+    <string name="ProjetMogus.Role.Sheriff">Sheriff</string>
+    <string name="ProjetMogus.Role.Sheriff.Intro">Shoot the Impostors</string>
+    <string name="ProjetMogus.Role.Sheriff.Med">Shoot the Impostors. Shoot an innocent and you die instead.</string>
+    <string name="ProjetMogus.Role.Sheriff.Tab">The Sheriff is a Crewmate who can shoot a nearby player. An Impostor dies; if the target is innocent, the Sheriff dies and the target survives.</string>
+    <string name="ProjetMogus.Role.Sheriff.Wiki">The Sheriff is a Crewmate with a Shoot button. Shooting an Impostor kills them. Shooting an innocent kills the Sheriff instead, and the target survives. The host sets the delay between two shots and whether neutral roles can be shot.</string>
+    <string name="ProjetMogus.Role.Sheriff.Shoot">Shoot</string>
+    <string name="ProjetMogus.Role.Sheriff.Cooldown">Shot cooldown</string>
+    <string name="ProjetMogus.Role.Sheriff.CanKillNeutrals">Can kill neutral roles</string>
+
+    <!-- Roles: Jester -->
+    <string name="ProjetMogus.Role.Jester">Jester</string>
+    <string name="ProjetMogus.Role.Jester.Intro">Get voted out</string>
+    <string name="ProjetMogus.Role.Jester.Med">Get voted out to win alone. Dying any other way does not count.</string>
+    <string name="ProjetMogus.Role.Jester.Tab">The Jester is neutral: they win alone, and only if they are voted out. The game then ends at once. They cannot vent and their tasks do not count.</string>
+    <string name="ProjetMogus.Role.Jester.Wiki">The Jester is a neutral role. They win alone, and only by being voted out in a meeting; the game then ends at once. Being killed does not count. They cannot use vents and their tasks do not count towards the crew's progress. The host decides whether they can call emergency meetings and whether they see as far as Impostors.</string>
+    <string name="ProjetMogus.Role.Jester.CanCallMeeting">Can call emergency meetings</string>
+    <string name="ProjetMogus.Role.Jester.ImpostorVision">Has Impostor vision</string>
+    <string name="ProjetMogus.Role.Jester.NoMeeting">The Jester cannot call an emergency meeting</string>
+    <string name="ProjetMogus.Role.Jester.Wins">The Jester wins</string>
+
+    <!-- Roles: Mayor -->
+    <string name="ProjetMogus.Role.Mayor">Mayor</string>
+    <string name="ProjetMogus.Role.Mayor.Intro">Your vote counts twice</string>
+    <string name="ProjetMogus.Role.Mayor.Med">Your vote counts twice, and everyone can see it.</string>
+    <string name="ProjetMogus.Role.Mayor.Tab">The Mayor is a Crewmate whose vote counts twice. Both votes show in the results, so the double vote reveals the Mayor.</string>
+    <string name="ProjetMogus.Role.Mayor.Wiki">The Mayor is a Crewmate whose vote counts twice, skip votes included. Both votes show in the meeting results under the Mayor's name, so everyone can tell who the Mayor is as soon as votes are not anonymous.</string>
+
+    <!-- Roles: Ninja -->
+    <string name="ProjetMogus.Role.Ninja">Ninja</string>
+    <string name="ProjetMogus.Role.Ninja.Intro">Mark a target, then assassinate it from afar</string>
+    <string name="ProjetMogus.Role.Ninja.Med">Mark a nearby player, then assassinate them wherever they are: you teleport onto them.</string>
+    <string name="ProjetMogus.Role.Ninja.Tab">The Ninja is an Impostor. They mark a nearby player and, a few seconds later, can assassinate them wherever they are by teleporting onto them. They leave a trace where they left and where they land, and stay invisible for a moment.</string>
+    <string name="ProjetMogus.Role.Ninja.Wiki">The Ninja is an Impostor with a Mark button on top of the Kill button. They mark a nearby player; five seconds later at the earliest, the button becomes Assassinate: the Ninja teleports onto the marked player, wherever they are, and kills them. They leave a trace where they left and one where they land; the traces turn green and then fade, never showing the Ninja's colour. The Ninja stays invisible for a moment; Impostors and ghosts can still make them out. The mark is lost on every attempt and at the end of every meeting.</string>
+    <string name="ProjetMogus.Role.Ninja.Mark">Mark</string>
+    <string name="ProjetMogus.Role.Ninja.Strike">Assassinate</string>
+    <string name="ProjetMogus.Role.Ninja.MarkCooldown">Mark cooldown</string>
+    <string name="ProjetMogus.Role.Ninja.FirstMarkCooldown">First mark cooldown</string>
+    <string name="ProjetMogus.Role.Ninja.ArrowToMarked">Arrow to the marked player</string>
+    <string name="ProjetMogus.Role.Ninja.TraceDuration">Trace duration</string>
+    <string name="ProjetMogus.Role.Ninja.TraceColorFade">Time until the trace is green</string>
+    <string name="ProjetMogus.Role.Ninja.InvisibleTime">Invisibility time</string>
+
+    <!-- Roles: Engineer -->
+    <string name="ProjetMogus.Role.Engineer">Engineer</string>
+    <string name="ProjetMogus.Role.Engineer.Intro">Fix sabotages from anywhere</string>
+    <string name="ProjetMogus.Role.Engineer.Med">Use the vents and fix sabotages from anywhere, a limited number of times.</string>
+    <string name="ProjetMogus.Role.Engineer.Tab">The Engineer is a Crewmate who can use the vents and fix the current sabotages without moving, a limited number of times per game.</string>
+    <string name="ProjetMogus.Role.Engineer.Wiki">The Engineer is a Crewmate. They can use the vents, and their Repair button fixes every current sabotage at once, wherever they are. The number of fixes is limited for the whole game and does not recharge in meetings. While they are in a vent, Impostors can see every vent highlighted, if the host has set it so.</string>
+    <string name="ProjetMogus.Role.Engineer.Repair">Repair</string>
+    <string name="ProjetMogus.Role.Engineer.Fixes">Number of sabotage fixes</string>
+    <string name="ProjetMogus.Role.Engineer.VentsHighlighted">Impostors see vents highlighted</string>
+
+    <!-- Roles: Bounty Hunter -->
+    <string name="ProjetMogus.Role.BountyHunter">Bounty Hunter</string>
+    <string name="ProjetMogus.Role.BountyHunter.Intro">Hunt your bounty down</string>
+    <string name="ProjetMogus.Role.BountyHunter.Med">Kill your bounty to kill again almost at once. Killing anyone else makes you wait longer.</string>
+    <string name="ProjetMogus.Role.BountyHunter.Tab">The Bounty Hunter is an Impostor who is given a target, the bounty, which changes regularly. Killing the bounty makes the next kill come much sooner; killing anyone else makes it come later.</string>
+    <string name="ProjetMogus.Role.BountyHunter.Wiki">The Bounty Hunter is an Impostor. A bounty is picked for them among the living players who are not Impostors: its name and the time left before it changes show at the bottom of the screen, and an arrow shows where the bounty was a moment ago. Killing the bounty gives a very short kill cooldown and a new bounty at once; killing anyone else adds a penalty to the usual cooldown. The bounty also changes after every meeting.</string>
+    <string name="ProjetMogus.Role.BountyHunter.Duration">Time before the bounty changes</string>
+    <string name="ProjetMogus.Role.BountyHunter.KillCooldown">Kill cooldown after killing the bounty</string>
+    <string name="ProjetMogus.Role.BountyHunter.Punishment">Extra cooldown after killing someone else</string>
+    <string name="ProjetMogus.Role.BountyHunter.ShowArrow">Arrow to the bounty</string>
+    <string name="ProjetMogus.Role.BountyHunter.ArrowInterval">Arrow update interval</string>
+    <string name="ProjetMogus.Role.BountyHunter.Hud">Bounty: %name% (%seconds% s)</string>
+    <string name="ProjetMogus.Role.BountyHunter.HudNone">No bounty</string>
+
+    <!-- Roles: Medic -->
+    <string name="ProjetMogus.Role.Medic">Medic</string>
+    <string name="ProjetMogus.Role.Medic.Intro">Protect someone with your shield</string>
+    <string name="ProjetMogus.Role.Medic.Med">Put your shield on one player, once per game: nobody can kill them.</string>
+    <string name="ProjetMogus.Role.Medic.Tab">The Medic is a Crewmate who puts a shield on one player, once per game. Murder attempts on that player fail. When the Medic reports a body, they learn how long ago the victim died.</string>
+    <string name="ProjetMogus.Role.Medic.Wiki">The Medic is a Crewmate with a Shield button, usable once per game on a nearby player. Murder attempts on the shielded player fail. The host sets who sees the shield as an outline around the player, after how long (the Medic sees it at once), whether it works at once or only after the next meeting, whether it is lost when the Medic dies, and who is warned by a flash when a murder is stopped. The shield does not protect from being voted out. When the Medic reports a body, a message in their chat tells them how long ago the victim was killed.</string>
+    <string name="ProjetMogus.Role.Medic.Shield">Shield</string>
+    <string name="ProjetMogus.Role.Medic.ShowShield">Shield seen by</string>
+    <string name="ProjetMogus.Role.Medic.ShowShield.Everyone">Everyone</string>
+    <string name="ProjetMogus.Role.Medic.ShowShield.Both">Shielded and Medic</string>
+    <string name="ProjetMogus.Role.Medic.ShowShield.Medic">Medic only</string>
+    <string name="ProjetMogus.Role.Medic.Activation">Shield works</string>
+    <string name="ProjetMogus.Role.Medic.Activation.Instantly">At once</string>
+    <string name="ProjetMogus.Role.Medic.Activation.VisibleLater">At once, seen after a meeting</string>
+    <string name="ProjetMogus.Role.Medic.Activation.Later">After a meeting</string>
+    <string name="ProjetMogus.Role.Medic.DisplayDelay">Delay before the shield is seen</string>
+    <string name="ProjetMogus.Role.Medic.SeesAttempt">Medic sees murder attempts</string>
+    <string name="ProjetMogus.Role.Medic.ShieldedSeesAttempt">Shielded player sees murder attempts</string>
+    <string name="ProjetMogus.Role.Medic.ShieldLostOnDeath">Shield lost when the Medic dies</string>
+    <string name="ProjetMogus.Role.Medic.Report">Medic report: %name% was killed %seconds% s ago.</string>
+
+    <!-- Roles: Arsonist -->
+    <string name="ProjetMogus.Role.Arsonist">Arsonist</string>
+    <string name="ProjetMogus.Role.Arsonist.Intro">Douse everyone, then light the fire</string>
+    <string name="ProjetMogus.Role.Arsonist.Med">Douse every living player, then ignite to win alone.</string>
+    <string name="ProjetMogus.Role.Arsonist.Tab">The Arsonist is neutral and wins alone. They douse players one by one by staying close to them, then ignite once every other living player is doused.</string>
+    <string name="ProjetMogus.Role.Arsonist.Wiki">The Arsonist is neutral: they win alone, never with the Crewmates or the Impostors. Their Douse button targets a nearby player; they must stay close for the set time, or the dousing is cancelled. Doused players do not know it and stay doused for the whole game; the Arsonist sees their names in orange. Once every other living player is doused, the button becomes Ignite: one click and the Arsonist wins. They cannot use vents and their tasks are fake.</string>
+    <string name="ProjetMogus.Role.Arsonist.Douse">Douse</string>
+    <string name="ProjetMogus.Role.Arsonist.Ignite">Ignite</string>
+    <string name="ProjetMogus.Role.Arsonist.Cooldown">Douse cooldown</string>
+    <string name="ProjetMogus.Role.Arsonist.FirstCooldown">First douse cooldown</string>
+    <string name="ProjetMogus.Role.Arsonist.DouseDuration">Douse duration</string>
+    <string name="ProjetMogus.Role.Arsonist.Hud">Doused: %doused%/%total%</string>
+    <string name="ProjetMogus.Role.Arsonist.Wins">The Arsonist wins</string>
+
+    <!-- Roles: Evil Guesser -->
+    <string name="ProjetMogus.Role.EvilGuesser">Evil Guesser</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Intro">Guess their roles in meetings</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Med">In a meeting, name a player's role: right, they die; wrong, you die.</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Tab">The Evil Guesser is an Impostor who can name a player's role during a meeting. If the guess is right, that player dies at once; if it is wrong, the Guesser dies instead.</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Wiki">The Evil Guesser is an Impostor. During the vote of a meeting, a target button shows next to each living player who is not an Impostor: it opens the list of roles that can be in the game. Clicking a role guesses it at once, with no confirmation. Right, the target dies at once, in the middle of the meeting; wrong, the Guesser dies. The number of guesses is limited for the whole game, and to one per meeting unless the host allows more. The host also sets whether a guess goes through the Medic's shield.</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Shots">Number of guesses</string>
+    <string name="ProjetMogus.Role.EvilGuesser.MultipleShots">Several guesses per meeting</string>
+    <string name="ProjetMogus.Role.EvilGuesser.IgnoreShield">Guesses ignore the Medic's shield</string>
+
+    <!-- Modifiers: Bait -->
+    <string name="ProjetMogus.Modifier.Bait">Bait</string>
+    <string name="ProjetMogus.Modifier.Bait.Med">If you are killed, your killer reports your body right away.</string>
+    <string name="ProjetMogus.Modifier.Bait.Wiki">The Bait is a modifier: it comes on top of the player's role, whatever their team. When the Bait is killed, the killer reports the body themselves, at once or after a short delay, and a meeting starts. The host sets the number of Baits, their chance, the report delay and the flash that warns the killer. A death by the Bomber's bomb does not trigger the Bait: nobody reports the body.</string>
+    <string name="ProjetMogus.Modifier.Bait.Amount">Number of Baits</string>
+    <string name="ProjetMogus.Modifier.Bait.Chance">Bait chance</string>
+    <string name="ProjetMogus.Modifier.Bait.DelayMin">Report delay: minimum</string>
+    <string name="ProjetMogus.Modifier.Bait.DelayMax">Report delay: maximum</string>
+    <string name="ProjetMogus.Modifier.Bait.WarnKiller">Warn the killer with a flash</string>
+
+    <!-- Roles: Tracker -->
+    <string name="ProjetMogus.Role.Tracker">Tracker</string>
+    <string name="ProjetMogus.Role.Tracker.Intro">Track a player with your arrow</string>
+    <string name="ProjetMogus.Role.Tracker.Med">Pick a player to track: an arrow shows where they were a moment ago.</string>
+    <string name="ProjetMogus.Role.Tracker.Tab">The Tracker is a Crewmate who picks a player to track. An arrow shows where that player was at the last update. A second button can show where the bodies are for a moment.</string>
+    <string name="ProjetMogus.Role.Tracker.Wiki">The Tracker is a Crewmate. Their Track button picks a nearby player: an arrow then points to where that player was at the last update, and to their body if they die. The host sets how often the arrow updates and whether the tracked player is forgotten after each meeting, which makes the button usable again. If the host allows it, a second button shows an arrow to every body on the map for a few seconds.</string>
+    <string name="ProjetMogus.Role.Tracker.Track">Track</string>
+    <string name="ProjetMogus.Role.Tracker.CorpsesButton">Bodies</string>
+    <string name="ProjetMogus.Role.Tracker.Interval">Arrow update interval</string>
+    <string name="ProjetMogus.Role.Tracker.ResetAfterMeeting">Forget the tracked player after a meeting</string>
+    <string name="ProjetMogus.Role.Tracker.Corpses">Can track bodies</string>
+    <string name="ProjetMogus.Role.Tracker.CorpsesCooldown">Body tracking cooldown</string>
+    <string name="ProjetMogus.Role.Tracker.CorpsesDuration">Body tracking duration</string>
+
+    <!-- Roles: Vulture -->
+    <string name="ProjetMogus.Role.Vulture">Vulture</string>
+    <string name="ProjetMogus.Role.Vulture.Intro">Eat bodies to win</string>
+    <string name="ProjetMogus.Role.Vulture.Med">Eat enough bodies to win alone. An eaten body disappears.</string>
+    <string name="ProjetMogus.Role.Vulture.Tab">The Vulture is neutral and wins alone by eating a set number of bodies. An eaten body disappears for everyone and can no longer be reported.</string>
+    <string name="ProjetMogus.Role.Vulture.Wiki">The Vulture is neutral: they win alone, never with the Crewmates or the Impostors. Their Eat button makes a nearby body disappear for everyone, without a sound. Once they have eaten the number of bodies set by the host, the game ends and the Vulture wins. Arrows can show them where the bodies are, and they can use vents, if the host allows it. Their tasks are fake.</string>
+    <string name="ProjetMogus.Role.Vulture.Eat">Eat</string>
+    <string name="ProjetMogus.Role.Vulture.Cooldown">Eat cooldown</string>
+    <string name="ProjetMogus.Role.Vulture.NumberToWin">Bodies to eat to win</string>
+    <string name="ProjetMogus.Role.Vulture.CanUseVents">Can use vents</string>
+    <string name="ProjetMogus.Role.Vulture.ShowArrows">Arrows to the bodies</string>
+    <string name="ProjetMogus.Role.Vulture.Hud">Bodies eaten: %eaten%/%needed%</string>
+    <string name="ProjetMogus.Role.Vulture.Wins">The Vulture wins</string>
+
+    <!-- Roles: Detective -->
+    <string name="ProjetMogus.Role.Detective">Detective</string>
+    <string name="ProjetMogus.Role.Detective.Intro">Follow the footprints</string>
+    <string name="ProjetMogus.Role.Detective.Med">You see footprints under the players, and a body reported early tells you about the killer.</string>
+    <string name="ProjetMogus.Role.Detective.Tab">The Detective is a Crewmate who sees footprints under the players, in each player's colour. When they report a body early enough, they learn something about the killer.</string>
+    <string name="ProjetMogus.Role.Detective.Wiki">The Detective is a Crewmate with no button. They alone see footprints left under every living player, in that player's colour or anonymous if the host sets it so; the footprints fade after a few seconds. Players in vents leave none. When the Detective reports a body, a message in their chat tells them, depending on how old the kill is, the killer's name, whether the killer's colour is light or dark, or nothing.</string>
+    <string name="ProjetMogus.Role.Detective.Anonymous">Anonymous footprints</string>
+    <string name="ProjetMogus.Role.Detective.Interval">Footprint interval</string>
+    <string name="ProjetMogus.Role.Detective.Duration">Footprint duration</string>
+    <string name="ProjetMogus.Role.Detective.NameTime">Report gives the killer's name until</string>
+    <string name="ProjetMogus.Role.Detective.ColorTime">Report gives the colour type until</string>
+    <string name="ProjetMogus.Role.Detective.ReportName">Body report: the killer appears to be %name%.</string>
+    <string name="ProjetMogus.Role.Detective.ReportLight">Body report: the killer appears to be a lighter colour.</string>
+    <string name="ProjetMogus.Role.Detective.ReportDark">Body report: the killer appears to be a darker colour.</string>
+    <string name="ProjetMogus.Role.Detective.ReportOld">Body report: the body is too old to tell anything.</string>
+
+    <!-- Roles: Swapper -->
+    <string name="ProjetMogus.Role.Swapper">Swapper</string>
+    <string name="ProjetMogus.Role.Swapper.Intro">Swap the votes of two players</string>
+    <string name="ProjetMogus.Role.Swapper.Med">In a meeting, tick two players, then confirm: the votes against one go to the other.</string>
+    <string name="ProjetMogus.Role.Swapper.Tab">The Swapper is a Crewmate who, in a meeting, ticks two players and confirms. When the votes are counted, the votes against one go to the other. Finishing tasks earns more swaps.</string>
+    <string name="ProjetMogus.Role.Swapper.Wiki">The Swapper is a Crewmate. In a meeting, a box appears next to each living player: tick two of them, then click the green check mark that appears beside them to confirm; when the votes are counted, every vote against one goes to the other. The choice can be changed until it is confirmed; confirming spends a swap and cannot be undone. The Swapper starts with a set number of swaps and earns one more each time they finish a set number of tasks. They can swap themselves unless the host forbids it. The Swapper cannot fix lights or communications and, unless the host allows it, cannot call an emergency meeting. If the Swapper or one of the two players dies before the count, nothing is swapped, but the confirmed swap stays spent.</string>
+    <string name="ProjetMogus.Role.Swapper.CanCallMeeting">Can call an emergency meeting</string>
+    <string name="ProjetMogus.Role.Swapper.OnlyOthers">Can only swap other players</string>
+    <string name="ProjetMogus.Role.Swapper.InitialCharges">Swaps at the start</string>
+    <string name="ProjetMogus.Role.Swapper.TasksPerCharge">Tasks needed for one more swap</string>
+    <string name="ProjetMogus.Role.Swapper.NoMeeting">The Swapper cannot call an emergency meeting.</string>
+    <string name="ProjetMogus.Role.Swapper.Hud">Swaps: %count%</string>
+
+    <!-- Roles: Morphling -->
+    <string name="ProjetMogus.Role.Morphling">Morphling</string>
+    <string name="ProjetMogus.Role.Morphling.Intro">Take someone else's look</string>
+    <string name="ProjetMogus.Role.Morphling.Med">Sample a player, then take their look for a few seconds.</string>
+    <string name="ProjetMogus.Role.Morphling.Tab">The Morphling is an Impostor who samples a player, then takes that player's look for a few seconds: name, colour, hat, visor, outfit and pet.</string>
+    <string name="ProjetMogus.Role.Morphling.Wiki">The Morphling is an Impostor with one button. "Sample" remembers the nearest player, and nobody is told. The button then becomes "Morph": one click and, for the set duration, everyone sees the Morphling with that player's name, colour, hat, visor, outfit and pet. Then the real look comes back and the cooldown starts. The sample is lost at every meeting, and a meeting or the Morphling's death ends the borrowed look at once.</string>
+    <string name="ProjetMogus.Role.Morphling.Cooldown">Morph cooldown</string>
+    <string name="ProjetMogus.Role.Morphling.Duration">Morph duration</string>
+    <string name="ProjetMogus.Role.Morphling.Sample">Sample</string>
+    <string name="ProjetMogus.Role.Morphling.Morph">Morph</string>
+    <string name="ProjetMogus.Role.Morphling.HudSample">Sample: %name%</string>
+    <string name="ProjetMogus.Role.Morphling.HudMorph">Looking like %name%: %seconds% s</string>
+
+    <!-- Roles: Medium -->
+    <string name="ProjetMogus.Role.Medium">Medium</string>
+    <string name="ProjetMogus.Role.Medium.Intro">Question the souls of the dead</string>
+    <string name="ProjetMogus.Role.Medium.Med">After each meeting, you see the souls of those who died in the round before. Stay close to a soul to question it.</string>
+    <string name="ProjetMogus.Role.Medium.Tab">The Medium is a Crewmate. After each meeting, they see the souls of the players who died during the round before, where they fell, and can question them for a clue.</string>
+    <string name="ProjetMogus.Role.Medium.Wiki">The Medium is a Crewmate. After each meeting, the soul of every player who died during the previous round appears where they fell; only the Medium sees them, and they are replaced at the next meeting. The Medium walks up to a soul and questions it by staying close for the time set by the host. The soul answers with a random clue: its role, how long ago it died, its killer's role, or whether its killer wears a light or a dark colour (if the host allows it). Now and then it answers with a joke that tells nothing. The answer shows at the bottom of the screen, then in the Medium's chat at the next meeting.</string>
+    <string name="ProjetMogus.Role.Medium.Ask">Question</string>
+    <string name="ProjetMogus.Role.Medium.Cooldown">Cooldown between questions</string>
+    <string name="ProjetMogus.Role.Medium.Duration">Question duration</string>
+    <string name="ProjetMogus.Role.Medium.OneQuestion">Only one question per soul</string>
+    <string name="ProjetMogus.Role.Medium.ColorHint">Possible clue: killer's light or dark colour</string>
+    <string name="ProjetMogus.Role.Medium.JokeChance">Chance that the soul answers with a joke</string>
+    <string name="ProjetMogus.Role.Medium.ExtraChance">Chance of an extra piece of information</string>
+    <string name="ProjetMogus.Role.Medium.SoulLine">Soul of %name%: "%text%"</string>
+    <string name="ProjetMogus.Role.Medium.AnswerRole">My role: %role%.</string>
+    <string name="ProjetMogus.Role.Medium.AnswerKillerRole">My killer's role: %role%.</string>
+    <string name="ProjetMogus.Role.Medium.AnswerLight">My killer wears a light colour.</string>
+    <string name="ProjetMogus.Role.Medium.AnswerDark">My killer wears a dark colour.</string>
+    <string name="ProjetMogus.Role.Medium.AnswerTime">I died %seconds% s ago.</string>
+    <string name="ProjetMogus.Role.Medium.ExtraAlive">My killer is still alive.</string>
+    <string name="ProjetMogus.Role.Medium.ExtraDead">My killer is dead too.</string>
+    <string name="ProjetMogus.Role.Medium.Joke1">A clue? Look behind you. No, just kidding, I have no idea.</string>
+    <string name="ProjetMogus.Role.Medium.Joke2">Honestly, the afterlife could use a few more tasks.</string>
+    <string name="ProjetMogus.Role.Medium.Joke3">I saw everything. I won't tell. It's funnier that way.</string>
+    <string name="ProjetMogus.Role.Medium.Joke4">You woke me up for this? Come back when you're dead.</string>
+    <string name="ProjetMogus.Role.Medium.Joke5">My last words? "It wasn't me." Nobody believed me.</string>
+    <string name="ProjetMogus.Role.Medium.Joke6">Boo. There. That's all I had.</string>
+
+    <!-- Roles: Trapper -->
+    <string name="ProjetMogus.Role.Trapper">Trapper</string>
+    <string name="ProjetMogus.Role.Trapper.Intro">Set traps to learn who walks by</string>
+    <string name="ProjetMogus.Role.Trapper.Med">Set invisible traps. A trap triggered often enough gives you, at the next meeting, the list of those who stepped on it.</string>
+    <string name="ProjetMogus.Role.Trapper.Tab">The Trapper is a Crewmate who sets invisible bear traps. Each trap records the players who step on it; once triggered often enough it is revealed, and the Trapper gets the list at the next meeting.</string>
+    <string name="ProjetMogus.Role.Trapper.Wiki">The Trapper is a Crewmate. Their button sets a bear trap where they stand; only they can see it. The trap arms after a few seconds, then records every player who steps on it, once per player (never the Trapper, nor a player in a vent). Once it has recorded the number of players set by the host, it is revealed: everyone sees it and it records nobody else. At the next meeting, the Trapper gets the list of those players in their chat, in random order: their roles, "good" or "evil", or their names, depending on the setting. The revealed trap is then removed. The Trapper starts with one trap and earns one more each time they finish the set number of tasks, up to the maximum. The trap also holds the player it caught, who cannot move for the time set by the host (5 seconds by default).</string>
+    <string name="ProjetMogus.Role.Trapper.Place">Trap</string>
+    <string name="ProjetMogus.Role.Trapper.Cooldown">Cooldown between traps</string>
+    <string name="ProjetMogus.Role.Trapper.MaxCharges">Maximum traps in reserve</string>
+    <string name="ProjetMogus.Role.Trapper.TasksPerCharge">Tasks needed for one more trap</string>
+    <string name="ProjetMogus.Role.Trapper.TriggersToReveal">Players recorded before the trap is revealed</string>
+    <string name="ProjetMogus.Role.Trapper.InfoType">What the trap tells</string>
+    <string name="ProjetMogus.Role.Trapper.InfoRole">Roles</string>
+    <string name="ProjetMogus.Role.Trapper.InfoGoodEvil">Good or evil</string>
+    <string name="ProjetMogus.Role.Trapper.InfoName">Names</string>
+    <string name="ProjetMogus.Role.Trapper.ArmDelay">Time before the trap is armed</string>
+    <string name="ProjetMogus.Role.Trapper.HoldTime">Time the trap holds the player</string>
+    <string name="ProjetMogus.Role.Trapper.Hud">Traps: %count%/%max%</string>
+    <string name="ProjetMogus.Role.Trapper.Report">Trap no. %number%: %list%</string>
+    <string name="ProjetMogus.Role.Trapper.Good">good</string>
+    <string name="ProjetMogus.Role.Trapper.Evil">evil</string>
+
+    <!-- Roles: Thief -->
+    <string name="ProjetMogus.Role.Thief">Thief</string>
+    <string name="ProjetMogus.Role.Thief.Intro">Kill a killer to steal their role</string>
+    <string name="ProjetMogus.Role.Thief.Med">Kill a killer: you take their role and their team. Pick anyone else and you die.</string>
+    <string name="ProjetMogus.Role.Thief.Tab">The Thief is neutral and cannot win while still a Thief. They must kill a killer to take their role and team; if they pick the wrong target, they die.</string>
+    <string name="ProjetMogus.Role.Thief.Wiki">The Thief is neutral: until they have stolen something, they win with nobody. Their Steal button targets a nearby player. If that player is an Impostor (or the Sheriff, if the host allows it), the Thief takes their role and team at once, and the target dies: from then on the Thief wins with that team, with every cooldown of the role starting in full as after a meeting. The victim has lost: they become Fallen, no longer have a team and win with nobody. If it is anyone else, the target lives and the Thief dies. A player protected by the Medic's shield can be neither robbed nor killed. They have real tasks they can do, but these only count for the Crew if they steal the Sheriff's role (tasks already done included); once an Impostor, they no longer need to finish them, but still see them on the map. The host decides whether they see as far as Impostors and whether they can use vents.</string>
+    <string name="ProjetMogus.Role.Thief.Steal">Steal</string>
+    <string name="ProjetMogus.Role.Thief.Cooldown">Steal button cooldown</string>
+    <string name="ProjetMogus.Role.Thief.CanStealSheriff">Can steal the Sheriff's role</string>
+    <string name="ProjetMogus.Role.Thief.ImpostorVision">Sees as far as Impostors</string>
+    <string name="ProjetMogus.Role.Thief.CanUseVents">Can use vents</string>
+    <string name="ProjetMogus.Role.Thief.Fallen">Fallen</string>
+
+    <!-- Roles: Portalmaker -->
+    <string name="ProjetMogus.Role.PortalMaker">Portalmaker</string>
+    <string name="ProjetMogus.Role.PortalMaker.Intro">Place two portals for everyone</string>
+    <string name="ProjetMogus.Role.PortalMaker.Med">Place two portals. After the next meeting, everyone can travel from one to the other, and you learn who used them.</string>
+    <string name="ProjetMogus.Role.PortalMaker.Tab">The Portalmaker is a Crewmate who places two portals. After the next meeting, every player can travel from one to the other; at each meeting, the Portalmaker learns who used them.</string>
+    <string name="ProjetMogus.Role.PortalMaker.Wiki">The Portalmaker is a Crewmate. Their Portal button places a portal where they stand, twice per game. Once both are placed, they become active at the end of the next meeting; until then, only the Portalmaker and ghosts see them. After that, next to a portal, the Use button of every player, ghosts included, turns into Enter (a task within reach comes first) and sends them to the other one after a short wait (2 seconds by default) during which they cannot move and stay exposed: if they are killed meanwhile, they do not travel. While alive, the Portalmaker has their own buttons, one per portal, named after the room that portal is in (or the closest one, outside or in a hallway): they choose where to go, from anywhere if the host allows it. At each meeting, they get the list of trips in their chat: by default only whether the player wears a light or a dark colour, and how long ago.</string>
+    <string name="ProjetMogus.Role.PortalMaker.Place">Portal</string>
+    <string name="ProjetMogus.Role.PortalMaker.Use">Enter</string>
+    <string name="ProjetMogus.Role.PortalMaker.NearRoom">Near %room%</string>
+    <string name="ProjetMogus.Role.PortalMaker.PlaceCooldown">Cooldown between placements</string>
+    <string name="ProjetMogus.Role.PortalMaker.UseCooldown">Cooldown between trips</string>
+    <string name="ProjetMogus.Role.PortalMaker.TravelDelay">Wait before the trip</string>
+    <string name="ProjetMogus.Role.PortalMaker.LogOnlyColor">The log only tells light or dark colour</string>
+    <string name="ProjetMogus.Role.PortalMaker.LogTime">The log tells when the trip happened</string>
+    <string name="ProjetMogus.Role.PortalMaker.FromAnywhere">The Portalmaker reaches a portal from anywhere</string>
+    <string name="ProjetMogus.Role.PortalMaker.LogLight">a light-coloured player</string>
+    <string name="ProjetMogus.Role.PortalMaker.LogDark">a dark-coloured player</string>
+    <string name="ProjetMogus.Role.PortalMaker.LogTimed">Portals: %who% went through %seconds% s ago.</string>
+    <string name="ProjetMogus.Role.PortalMaker.LogPlain">Portals: %who% went through.</string>
+
+    <!-- Roles: Trickster -->
+    <string name="ProjetMogus.Role.Trickster">Trickster</string>
+    <string name="ProjetMogus.Role.Trickster.Intro">Place your boxes, then cut the lights</string>
+    <string name="ProjetMogus.Role.Trickster.Med">Place three jack-in-the-boxes: after a meeting, they are your own vents. You can then cut the lights, once.</string>
+    <string name="ProjetMogus.Role.Trickster.Tab">The Trickster is an Impostor who places three jack-in-the-boxes. After the next meeting, they form a vent network only the Trickster can use, and the Trickster can plunge the others into darkness, once per game.</string>
+    <string name="ProjetMogus.Role.Trickster.Wiki">The Trickster is an Impostor. Their Box button places a jack-in-the-box where they stand, three times per game; only they can see them. At the end of the meeting that follows the third one, the boxes become vents linked to each other: everyone sees them, but only the Trickster can use them. The Trickster then gets the Lights button, usable once per game: for the duration set by the host, players who are not Impostors can barely see. It is not a sabotage: there is nothing to fix, just wait.</string>
+    <string name="ProjetMogus.Role.Trickster.Box">Box</string>
+    <string name="ProjetMogus.Role.Trickster.Lights">Lights</string>
+    <string name="ProjetMogus.Role.Trickster.BoxCooldown">Cooldown between boxes</string>
+    <string name="ProjetMogus.Role.Trickster.LightsCooldown">Lights button cooldown</string>
+    <string name="ProjetMogus.Role.Trickster.LightsDuration">Lights-out duration</string>
+
+    <!-- Roles: Lighter -->
+    <string name="ProjetMogus.Role.Lighter">Lighter</string>
+    <string name="ProjetMogus.Role.Lighter.Intro">You see farther than the others</string>
+    <string name="ProjetMogus.Role.Lighter.Med">You see farther when the lights are on, and less badly when they are off.</string>
+    <string name="ProjetMogus.Role.Lighter.Tab">The Lighter is a Crewmate with no button. Their vision radius is larger than the others' when the lights are on, and they see less badly when the lights are off.</string>
+    <string name="ProjetMogus.Role.Lighter.Wiki">The Lighter is a passive Crewmate: no button, and tasks like everyone else. Their vision radius is the map's maximum radius multiplied by a factor that moves, with the light level, between the "lights off" setting (0.5 by default) and the "lights on" setting (1.5 by default); the Crewmate vision setting does not apply to them. When the Trickster cuts the lights, they see as if the lights were off, instead of being cut to the minimum like the others. They have no flashlight. Dead, they see like every ghost.</string>
+    <string name="ProjetMogus.Role.Lighter.VisionOn">Vision with lights on</string>
+    <string name="ProjetMogus.Role.Lighter.VisionOff">Vision with lights off</string>
+
+    <!-- Roles: Nice Guesser -->
+    <string name="ProjetMogus.Role.NiceGuesser">Nice Guesser</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Intro">Guess their roles in meetings</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Med">In a meeting, name a player's role: right, they die; wrong, you die.</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Tab">The Nice Guesser is a Crewmate who can name a player's role during a meeting. If the guess is right, that player dies at once; if it is wrong, the Guesser dies instead.</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Wiki">The Nice Guesser is a Crewmate. During the vote of a meeting, a target button shows next to every other living player, teammates included: it opens the list of roles that can be in the game, except the Nice Guesser (their own). Clicking a role guesses it at once, with no confirmation. Right, the target dies at once, in the middle of the meeting; wrong, the Guesser dies. The number of guesses is set separately from the Evil Guesser's and is limited for the whole game. The other settings (one guess per meeting unless the host allows more, the Medic's shield) are the Evil Guesser's.</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Shots">Nice Guesser shots</string>
+
+    <!-- Roles: Deputy -->
+    <string name="ProjetMogus.Role.Deputy">Deputy</string>
+    <string name="ProjetMogus.Role.Deputy.Intro">Secretly handcuff those you distrust</string>
+    <string name="ProjetMogus.Role.Deputy.Med">Handcuff a player without them knowing: the next time they click an action button, their buttons stay blocked for a while.</string>
+    <string name="ProjetMogus.Role.Deputy.Tab">The Deputy is a Crewmate who secretly handcuffs players. The next time the target clicks an action button, the handcuffs trigger and block their buttons. If the Sheriff is gone, the Deputy can take their place.</string>
+    <string name="ProjetMogus.Role.Deputy.Wiki">The Deputy is a Crewmate. The Handcuff button targets the nearest living player, of any team, and has a limited number of handcuffs set by the host (3 by default). Neither the target nor the Deputy sees anything special: the handcuffs are pending. The next time the target clicks a kill, vent, report, ability (base game roles included) or role button, or clicks a body to report it, that click is cancelled and the handcuffs trigger: for the set duration (15 seconds by default), all those buttons stay blocked and a "Handcuffed" line is shown at the bottom of the screen. A greyed-out button triggers nothing. Leaving a vent is always possible, but entering one is not. Tasks, the Use button, the emergency button, sabotage, the map and movement are not blocked. Several pending handcuffs trigger one after the other. A meeting ends active handcuffs, but pending ones stay for the next round; if the target dies, everything is forgotten. If the Deputy dies, handcuffs already placed stay. According to the setting, when the last Sheriff dies or disconnects, the living Deputy becomes Sheriff at the end of the next meeting (by default), right away, or never; they then lose their Handcuff button (by default), or keep it with their remaining handcuffs. The Deputy exists even without a Sheriff.</string>
+    <string name="ProjetMogus.Role.Deputy.Cuff">Handcuff</string>
+    <string name="ProjetMogus.Role.Deputy.Cooldown">Handcuff button cooldown</string>
+    <string name="ProjetMogus.Role.Deputy.MaxCuffs">Number of handcuffs</string>
+    <string name="ProjetMogus.Role.Deputy.Duration">Handcuff duration</string>
+    <string name="ProjetMogus.Role.Deputy.Promotion">Promotion to Sheriff</string>
+    <string name="ProjetMogus.Role.Deputy.PromotionNever">Never</string>
+    <string name="ProjetMogus.Role.Deputy.PromotionNow">Right away</string>
+    <string name="ProjetMogus.Role.Deputy.PromotionAfterMeeting">After the next meeting</string>
+    <string name="ProjetMogus.Role.Deputy.KeepCuffs">Keeps handcuffs once promoted</string>
+    <string name="ProjetMogus.Role.Deputy.Cuffed">Handcuffed: %seconds% s</string>
+
+    <!-- Roles: Undertaker -->
+    <string name="ProjetMogus.Role.Undertaker">Undertaker</string>
+    <string name="ProjetMogus.Role.Undertaker.Intro">Make the bodies disappear</string>
+    <string name="ProjetMogus.Role.Undertaker.Med">Drag a body behind you and drop it where nobody will find it.</string>
+    <string name="ProjetMogus.Role.Undertaker.Tab">The Undertaker is an Impostor who can grab a nearby body, drag it behind them and drop it further away. While dragging, the Undertaker cannot kill.</string>
+    <string name="ProjetMogus.Role.Undertaker.Wiki">The Undertaker is an Impostor. The Drag button grabs the closest body, within reporting distance and with no wall in between; the button then becomes Drop. While dragging, everyone sees the body follow right behind the Undertaker (on top of them if a wall is behind). Drop leaves the body where it is, except inside a vent. The button has no cooldown. While dragging, the Undertaker cannot kill and moves at a set percentage of normal speed (100% by default). The Undertaker can take the body through vents (setting, on by default): the body disappears into the vent with them, travels from vent to vent without being seen, reported or eaten, and reappears with them on the way out; it cannot be dropped inside a vent. Anyone can report the dragged body. A meeting, the Undertaker's death or departure, or the body disappearing (eaten by the Vulture) ends the dragging: the body stays where it is (at the Undertaker's vent if they were in one). One body at a time.</string>
+    <string name="ProjetMogus.Role.Undertaker.Drag">Drag</string>
+    <string name="ProjetMogus.Role.Undertaker.Drop">Drop</string>
+    <string name="ProjetMogus.Role.Undertaker.DragSpeed">Speed while dragging</string>
+    <string name="ProjetMogus.Role.Undertaker.VentWhileDragging">Can use vents while dragging</string>
+
+    <!-- Roles: Bomber -->
+    <string name="ProjetMogus.Role.Bomber">Bomber</string>
+    <string name="ProjetMogus.Role.Bomber.Intro">Plant your bomb and walk away</string>
+    <string name="ProjetMogus.Role.Bomber.Med">Plant a bomb at your feet: when time runs out, it kills everyone around it, you included.</string>
+    <string name="ProjetMogus.Role.Bomber.Tab">The Bomber is an Impostor who plants a bomb on the ground. Everyone can see it after a short delay, and it explodes when time runs out, killing every player in range. Any living player can defuse it.</string>
+    <string name="ProjetMogus.Role.Bomber.Wiki">The Bomber is an Impostor who keeps the normal kill button. The Bomb button plants a bomb at the Bomber's feet, one at a time; its cooldown (30 seconds by default) starts when the bomb is planted. The Bomber sees the bomb right away, half transparent; others see it after the visibility delay (3 seconds by default). It blinks faster and faster and explodes when time runs out (20 seconds after planting by default): every living player within the radius (2 by default) dies and leaves a body, whatever their team, the Bomber and other Impostors included, even through walls. A player inside a vent is not hit, and the Medic's shield protects. The bomb explodes even if the Bomber died in the meantime. Any living player who can see the bomb and gets within one unit of it gets a Defuse button: they must stay close for the set time (3 seconds by default); moving away, dying, a meeting or the explosion cancels it. Once defused, the bomb disappears without exploding. A meeting also removes the bomb without an explosion; a player hit just before it starts still dies, without leaving a body. No sound.</string>
+    <string name="ProjetMogus.Role.Bomber.Bomb">Bomb</string>
+    <string name="ProjetMogus.Role.Bomber.Defuse">Defuse</string>
+    <string name="ProjetMogus.Role.Bomber.Cooldown">Bomb button cooldown</string>
+    <string name="ProjetMogus.Role.Bomber.Fuse">Time before the explosion</string>
+    <string name="ProjetMogus.Role.Bomber.VisibleAfter">Time before the bomb can be seen</string>
+    <string name="ProjetMogus.Role.Bomber.Radius">Explosion radius</string>
+    <string name="ProjetMogus.Role.Bomber.DefuseTime">Time to defuse</string>
+
+    <!-- Modifiers: Tie Breaker -->
+    <string name="ProjetMogus.Modifier.TieBreaker">Tie Breaker</string>
+    <string name="ProjetMogus.Modifier.TieBreaker.Med">When a vote ends in a tie, your vote decides.</string>
+    <string name="ProjetMogus.Modifier.TieBreaker.Wiki">The Tie Breaker is a modifier: it comes on top of the player's role, whatever their team. When a vote ends in a tie at the top, the Tie Breaker's vote decides, if they voted for one of the tied choices: that player is voted out, or nobody if they skipped. Nobody knows who has it, not even the Tie Breaker. There is at most one per game.</string>
+    <string name="ProjetMogus.Modifier.TieBreaker.Chance">Tie Breaker chance</string>
+    <string name="ProjetMogus.Modifier.TieBreaker.Amount">Number of Tie Breakers</string>
+
+    <!-- Modifiers: Chameleon -->
+    <string name="ProjetMogus.Modifier.Chameleon">Chameleon</string>
+    <string name="ProjetMogus.Modifier.Chameleon.Med">Stand still and you turn transparent. Move and you are visible again.</string>
+    <string name="ProjetMogus.Modifier.Chameleon.Wiki">The Chameleon is a modifier: it comes on top of the player's role, whatever their team. When they stand still long enough, they fade from the other players' view, down to the minimum visibility set by the host; as soon as they move, they are visible again. The Chameleon and the ghosts always see them at least half visible. The timer restarts after every meeting and when leaving a vent.</string>
+    <string name="ProjetMogus.Modifier.Chameleon.Chance">Chameleon chance</string>
+    <string name="ProjetMogus.Modifier.Chameleon.Amount">Number of Chameleons</string>
+    <string name="ProjetMogus.Modifier.Chameleon.HoldTime">Time standing still before fading</string>
+    <string name="ProjetMogus.Modifier.Chameleon.FadeTime">Fade duration</string>
+    <string name="ProjetMogus.Modifier.Chameleon.MinVisibility">Minimum visibility</string>
+
+    <!-- Modifiers: Bloody -->
+    <string name="ProjetMogus.Modifier.Bloody">Bloody</string>
+    <string name="ProjetMogus.Modifier.Bloody.Med">If you are killed, your killer leaves drops of blood behind.</string>
+    <string name="ProjetMogus.Modifier.Bloody.Wiki">The Bloody is a modifier: it comes on top of the player's role, whatever their team. When another player kills them outside a meeting, the killer leaves drops of blood behind, in the victim's color, for the duration set by the host. Everyone sees them. A drop falls every quarter of a second at most, and only if the killer has moved; there are none inside a vent. Each drop fades in 10 s. The trail stops if the killer dies, and everything vanishes when a meeting starts. If the same killer kills a second Bloody during their trail, the new one replaces the old one. A Bloody killed by the Bomber's bomb leaves no trail.</string>
+    <string name="ProjetMogus.Modifier.Bloody.Chance">Bloody chance</string>
+    <string name="ProjetMogus.Modifier.Bloody.Amount">Number of Bloodies</string>
+    <string name="ProjetMogus.Modifier.Bloody.TrailDuration">Trail duration</string>
+
+    <!-- Lovers: a couple drawn by the host -->
+    <string name="ProjetMogus.Lovers">Lovers</string>
+    <string name="ProjetMogus.Lovers.Chance">Chance of a couple</string>
+    <string name="ProjetMogus.Lovers.Amount">Number of couples</string>
+    <string name="ProjetMogus.Lovers.ImpostorChance">Chance that one Lover is an Impostor</string>
+    <string name="ProjetMogus.Lovers.BothDie">Both Lovers die together</string>
+    <string name="ProjetMogus.Lovers.Chat">Private chat between Lovers</string>
+    <string name="ProjetMogus.Lovers.Hud">♥ In love with %name%</string>
+    <string name="ProjetMogus.Lovers.Win">The Lovers win</string>
+
+    <!-- End-of-game summary, top left of the end screen: one line per player. -->
+    <string name="ProjetMogus.Summary.Title">Game summary</string>
+    <string name="ProjetMogus.Summary.Killed">killed by %name%</string>
+    <string name="ProjetMogus.Summary.Voted">voted out</string>
+    <string name="ProjetMogus.Summary.WrongShot">shot an innocent</string>
+    <string name="ProjetMogus.Summary.FailedTheft">tried to rob an innocent</string>
+    <string name="ProjetMogus.Summary.Robbed">role stolen by %name%</string>
+    <string name="ProjetMogus.Summary.Guessed">guessed by %name%</string>
+    <string name="ProjetMogus.Summary.WrongGuess">guessed wrong</string>
+    <string name="ProjetMogus.Summary.Grief">did not outlive %name%</string>
+    <string name="ProjetMogus.Summary.Burned">burned by %name%</string>
+    <string name="ProjetMogus.Summary.Exploded">blew up with %name%'s bomb</string>
+    <string name="ProjetMogus.Summary.Disconnected">left the game</string>
+    <string name="ProjetMogus.Summary.Unknown">dead</string>
+
+    <!-- Player settings (the game's options screen): line under names in meetings.
+         Short texts: they fit in a button, followed by ": On". -->
+    <string name="ProjetMogus.MeetingInfo">Under names in meetings</string>
+    <string name="ProjetMogus.MeetingInfo.RolesWhenDead">Roles when dead</string>
+    <string name="ProjetMogus.MeetingInfo.TasksWhenDead">Tasks when dead</string>
+    <string name="ProjetMogus.MeetingInfo.OwnRole">My role when alive</string>
+    <string name="ProjetMogus.MeetingInfo.OwnTasks">My tasks when alive</string>
+    <!-- Explanations shown when hovering the button. -->
+    <string name="ProjetMogus.MeetingInfo.RolesWhenDead.Help">In meetings, while dead: each player's role under their name.</string>
+    <string name="ProjetMogus.MeetingInfo.TasksWhenDead.Help">In meetings, while dead: for Crewmates, tasks done out of the total.</string>
+    <string name="ProjetMogus.MeetingInfo.OwnRole.Help">In meetings, while alive: a reminder of your role under your name.</string>
+    <string name="ProjetMogus.MeetingInfo.OwnTasks.Help">In meetings, while alive: your tasks done out of the total, under your name.</string>
+
+    <!-- Development tools -->
+    <string name="ProjetMogus.Dev">Development</string>
+    <string name="ProjetMogus.Dev.TestPlayers">Test players (local game)</string>
+    <string name="ProjetMogus.Dev.EndButton">End</string>
+    <string name="ProjetMogus.Dev.HostRole">Host role (test game)</string>
+    <string name="ProjetMogus.Dev.HostRole.Random">Random</string>
+    <string name="ProjetMogus.Dev.HostRole.Impostor">Impostor</string>
+    <string name="ProjetMogus.Dev.HostRole.Crewmate">Crewmate</string>
+    <string name="ProjetMogus.Dev.TestRole.Enabled">Force a test player's role</string>
+    <string name="ProjetMogus.Dev.TestRole.Player">Forced role: test player no.</string>
+    <string name="ProjetMogus.Dev.TestRole">Forced role of that test player</string>
+    <string name="ProjetMogus.Dev.HostLover">Host is one of the Lovers</string>
+    <string name="ProjetMogus.Dev.TestVote">Test players' vote</string>
+    <string name="ProjetMogus.Dev.TestVote.Random">Random</string>
+    <string name="ProjetMogus.Dev.TestVote.Skip">Skip</string>
+    <string name="ProjetMogus.Dev.TestVote.AgainstHost">Against the host</string>
+    <string name="ProjetMogus.Dev.TestVote.LikeHost">Same as the host</string>
+    <string name="ProjetMogus.Dev.RoleButton">Role</string>
+    <string name="ProjetMogus.Dev.Modifier.Worn">%name%: worn</string>
+    <string name="ProjetMogus.Dev.Modifier.NotWorn">%name%: not worn</string>
+    <string name="ProjetMogus.Dev.Modifier.Added">Modifier added: %name%</string>
+    <string name="ProjetMogus.Dev.Modifier.Removed">Modifier removed: %name%</string>
+    <string name="ProjetMogus.Dev.RoleChanged">New role: %name%</string>
+    <string name="ProjetMogus.Dev.Role.RefusedDead">You are dead: your ghost role does not change.</string>
+    <string name="ProjetMogus.Dev.Role.RefusedMeeting">No change during a meeting.</string>
+    <string name="ProjetMogus.Dev.MapDump">Map survey to a file</string>
+    <string name="ProjetMogus.Dev.Binoculars">The Fungle binoculars (solo test)</string>
+    <string name="ProjetMogus.Dev.Binoculars.Off">Off</string>
+    <string name="ProjetMogus.Dev.Binoculars.Claims">A test player claims them</string>
+    <string name="ProjetMogus.Dev.Binoculars.Takes">A test player takes them after you</string>
+
+    <!-- Modifiers tab: clickable header on a modifier's page -->
+    <string name="ProjetMogus.ModifierMenu.Back">Return to modifiers</string>
+
+    <!-- Presets tab: active profile -->
+    <string name="ProjetMogus.Profiles.SaveInto">Save to</string>
+    <string name="ProjetMogus.Profiles.None">No active profile.</string>
+    <string name="ProjetMogus.Profiles.NoneHint">Click a profile to load it, or %save% to create one.</string>
+    <string name="ProjetMogus.Profiles.Active">Active profile: %name%</string>
+    <string name="ProjetMogus.Profiles.ReadOnly">Original settings, cannot be changed. %save% creates a new profile.</string>
+    <string name="ProjetMogus.Profiles.Unsaved">Unsaved changes.</string>
+    <string name="ProjetMogus.Profiles.UpToDate">Up to date.</string>
+</resources>

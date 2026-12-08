@@ -1,0 +1,28 @@
+Salut tout le monde ! Un point à lire tranquillement sur *ProjetMogus*, notre Among Us moddé maison, pour PC et Android (pas d'iPhone).
+
+*Rôles*
+- Équipage : Shérif, Maire (vote double), Ingénieur, Médecin (bouclier), Traqueur, Détective (empreintes), Échangeur (échange les votes de deux joueurs), Médium (interroge les morts), Trappeur, Faiseur de portails, Éclaireur (voit plus loin), Devin gentil, Adjoint (menotte en secret)
+- Neutres : Bouffon, Pyromane, Vautour (mange des corps), Voleur (tue un tueur pour prendre son rôle)
+- Imposteurs : Ninja (marque, puis se téléporte pour tuer), Chasseur de primes, Devin maléfique, Morphling, Farceur (ses propres évents, coupe les lumières), Croque-mort, Poseur de bombe
+- Les Devins devinent un rôle en réunion : juste, la cible meurt ; faux, c'est eux
+- Modificateurs : Appât, Départage, Caméléon (transparent à l'arrêt), Sanglant (son tueur laisse du sang), et les Amoureux
+
+*Cartes*
+- Carte tirée au sort, réglages propres à chaque carte
+- The Skeld : table d'administration désactivable, signes vitaux en Communications, évents en deux grands réseaux
+- Polus : signes vitaux au Laboratoire, Wi-Fi et navigation échangés, température froide dehors, évents mieux reliés, sabotage sismique réglable
+- The Fungle, tout frais : jumelles à un joueur à la fois, éjection si quelqu'un les réclame, vue commune, et un « reflet » qui prévient ceux qui sont dans le champ
+- Prévu : redonner envie d'aller à la plage (tâches déplacées, table d'administration)
+
+*Réglages et confort*
+- Répartition par camp : l'hôte fixe le nombre exact de rôles d'équipier, neutres et d'imposteur ; une ligne orange prévient dans le salon si ce n'est pas tenable
+- En réunion : rappel de son rôle et de ses tâches ; une fois mort, ceux de tout le monde (réglable par chacun)
+- Résumé de fin de partie : rôle, modificateurs, tâches et cause de la mort de chacun
+- Évents sur la carte, profils de réglages, scan à plusieurs, familiers des morts cachés, français et anglais
+
+*Où on en est*
+Validé en jeu (en solo, avec des faux joueurs) : tirage des cartes, The Skeld, Polus, et Shérif, Bouffon, Maire, Appât, Ninja.
+Tout le reste est écrit, testé automatiquement et installé, mais jamais vu en jeu.
+Android : jamais lancé, on attend que le lanceur Android suive la dernière mise à jour du jeu.
+
+*Ce qu'on attend de vous* : ce qui ne se teste pas seul. Ce que voit un joueur qui n'est pas l'hôte (invisibilité, morph, sang, bombe), ce qui doit rester synchro entre joueurs (portails, pièges, menottes, jumelles), et les victoires vues de chaque côté. Il y aura des bugs, c'est le but : notez ce qui cloche et à quel moment. Merci !

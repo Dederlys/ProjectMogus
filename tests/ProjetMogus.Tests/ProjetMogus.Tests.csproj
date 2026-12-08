@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Tests de la logique pure du mod (sans le jeu). Aucune bibliothèque de test à télécharger :
+    Program.cs lance chaque test et sort en erreur si l'un d'eux échoue.
+      powershell -ExecutionPolicy Bypass -File .\tester.ps1
+    Les fichiers testés sont inclus tels quels depuis le mod : ils ne doivent dépendre ni du
+    jeu ni de MiraAPI.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseAppHost>false</UseAppHost>
+    <RootNamespace>ProjetMogus.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Features\Maps\MapPicker.cs" Link="Mod\MapPicker.cs" />
+    <Compile Include="..\..\Features\Maps\MapSettingsCopyRule.cs" Link="Mod\MapSettingsCopyRule.cs" />
+    <Compile Include="..\..\Features\Keybinds\KeyLabels.cs" Link="Mod\KeyLabels.cs" />
+    <Compile Include="..\..\Features\TestPlayers\ForcedRoles.cs" Link="Mod\ForcedRoles.cs" />
+    <Compile Include="..\..\Features\Maps\Layout\VentGroups.cs" Link="Mod\VentGroups.cs" />
+    <Compile Include="..\..\Features\Maps\Layout\SkeldVentPlan.cs" Link="Mod\SkeldVentPlan.cs" />
+    <Compile Include="..\..\Features\Tasks\ScanSpot.cs" Link="Mod\ScanSpot.cs" />
+    <Compile Include="..\..\Features\Tasks\ScanLimitRule.cs" Link="Mod\ScanLimitRule.cs" />
+    <Compile Include="..\..\Features\Misc\DeadPetRule.cs" Link="Mod\DeadPetRule.cs" />
+    <Compile Include="..\..\Features\Roles\Sheriff\SheriffShot.cs" Link="Mod\SheriffShot.cs" />
+    <Compile Include="..\..\Features\TestPlayers\TestVoteRule.cs" Link="Mod\TestVoteRule.cs" />
+    <Compile Include="..\..\Features\Roles\Jester\JesterRules.cs" Link="Mod\JesterRules.cs" />
+    <Compile Include="..\..\Features\Roles\Mayor\MayorVoteRule.cs" Link="Mod\MayorVoteRule.cs" />
+    <Compile Include="..\..\Features\MeetingInfo\MeetingInfoRule.cs" Link="Mod\MeetingInfoRule.cs" />
+    <Compile Include="..\..\Features\Roles\Bait\BaitRule.cs" Link="Mod\BaitRule.cs" />
+    <Compile Include="..\..\Features\Roles\Ninja\NinjaRules.cs" Link="Mod\NinjaRules.cs" />
+    <Compile Include="..\..\Features\Roles\Engineer\EngineerRules.cs" Link="Mod\EngineerRules.cs" />
+    <Compile Include="..\..\Features\Roles\BountyHunter\BountyRules.cs" Link="Mod\BountyRules.cs" />
+    <Compile Include="..\..\Ui\FlashRules.cs" Link="Mod\FlashRules.cs" />
+    <Compile Include="..\..\Features\Roles\Medic\MedicRules.cs" Link="Mod\MedicRules.cs" />
+    <Compile Include="..\..\Features\Roles\Arsonist\ArsonistRules.cs" Link="Mod\ArsonistRules.cs" />
+    <Compile Include="..\..\Features\Roles\Guesser\GuesserRules.cs" Link="Mod\GuesserRules.cs" />
+    <Compile Include="..\..\Features\Roles\Guesser\NamePanelRules.cs" Link="Mod\NamePanelRules.cs" />
+    <Compile Include="..\..\Features\Roles\Guesser\ScrollListRules.cs" Link="Mod\ScrollListRules.cs" />
+    <Compile Include="..\..\Features\Roles\Lovers\LoversRules.cs" Link="Mod\LoversRules.cs" />
+    <Compile Include="..\..\Features\Roles\TieBreaker\TieBreakerRule.cs" Link="Mod\TieBreakerRule.cs" />
+    <Compile Include="..\..\Features\Roles\Tracker\TrackerRules.cs" Link="Mod\TrackerRules.cs" />
+    <Compile Include="..\..\Features\Roles\Vulture\VultureRules.cs" Link="Mod\VultureRules.cs" />
+    <Compile Include="..\..\Features\Roles\Detective\DetectiveRules.cs" Link="Mod\DetectiveRules.cs" />
+    <Compile Include="..\..\Features\Roles\Swapper\SwapperRules.cs" Link="Mod\SwapperRules.cs" />
+    <Compile Include="..\..\Features\Roles\Morphling\MorphlingRules.cs" Link="Mod\MorphlingRules.cs" />
+    <Compile Include="..\..\Features\Roles\NeutralGhostRules.cs" Link="Mod\NeutralGhostRules.cs" />
+    <Compile Include="..\..\Features\Roles\LineBreaks.cs" Link="Mod\LineBreaks.cs" />
+    <Compile Include="..\..\Features\Roles\OneModifierRule.cs" Link="Mod\OneModifierRule.cs" />
+    <Compile Include="..\..\Features\Roles\ModifierVisibilityRule.cs" Link="Mod\ModifierVisibilityRule.cs" />
+    <Compile Include="..\..\Features\ModifierMenu\ModifierTabRules.cs" Link="Mod\ModifierTabRules.cs" />
+    <Compile Include="..\..\Features\Roles\Chameleon\ChameleonRules.cs" Link="Mod\ChameleonRules.cs" />
+    <Compile Include="..\..\Features\Roles\Medium\MediumRules.cs" Link="Mod\MediumRules.cs" />
+    <Compile Include="..\..\Features\Roles\Trapper\TrapperRules.cs" Link="Mod\TrapperRules.cs" />
+    <Compile Include="..\..\Features\Roles\Thief\ThiefRules.cs" Link="Mod\ThiefRules.cs" />
+    <Compile Include="..\..\Features\Roles\PortalMaker\PortalRules.cs" Link="Mod\PortalRules.cs" />
+    <Compile Include="..\..\Features\Roles\Trickster\TricksterRules.cs" Link="Mod\TricksterRules.cs" />
+    <Compile Include="..\..\Features\Roles\Bloody\BloodyRules.cs" Link="Mod\BloodyRules.cs" />
+    <Compile Include="..\..\Features\Roles\Lighter\LighterRules.cs" Link="Mod\LighterRules.cs" />
+    <Compile Include="..\..\Features\Roles\Deputy\DeputyRules.cs" Link="Mod\DeputyRules.cs" />
+    <Compile Include="..\..\Features\GameSummary\GameSummaryRules.cs" Link="Mod\GameSummaryRules.cs" />
+    <Compile Include="..\..\Features\Roles\Undertaker\UndertakerRules.cs" Link="Mod\UndertakerRules.cs" />
+    <Compile Include="..\..\Features\Roles\Bomber\BomberRules.cs" Link="Mod\BomberRules.cs" />
+    <Compile Include="..\..\Features\TestPlayers\DevRoleRules.cs" Link="Mod\DevRoleRules.cs" />
+    <Compile Include="..\..\Features\TestPlayers\TopRightButtonRules.cs" Link="Mod\TopRightButtonRules.cs" />
+    <Compile Include="..\..\Features\TestPlayers\RoleListRules.cs" Link="Mod\RoleListRules.cs" />
+    <Compile Include="..\..\Features\TestPlayers\MapDumpRules.cs" Link="Mod\MapDumpRules.cs" />
+    <Compile Include="..\..\Features\Roles\Distribution\RoleDistributionRules.cs" Link="Mod\RoleDistributionRules.cs" />
+    <Compile Include="..\..\Features\Roles\Distribution\FairRounds.cs" Link="Mod\FairRounds.cs" />
+    <Compile Include="..\..\Features\Roles\Distribution\ModifierDrawRules.cs" Link="Mod\ModifierDrawRules.cs" />
+    <Compile Include="..\..\Features\Roles\Distribution\ImpostorRoleCapRules.cs" Link="Mod\ImpostorRoleCapRules.cs" />
+    <Compile Include="..\..\Features\Maps\Layout\FungleBinocularRules.cs" Link="Mod\FungleBinocularRules.cs" />
+    <Compile Include="..\..\Features\Online\ModRegistrationRules.cs" Link="Mod\ModRegistrationRules.cs" />
+    <Compile Include="..\..\Features\Online\ModdedRegionRules.cs" Link="Mod\ModdedRegionRules.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Une seule DLL AnyCPU pour PC (BepInEx, .NET 6) et Android (Starlight, .NET 10). -->
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <DebugType>embedded</DebugType>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+
+    <AssemblyName>ProjetMogus</AssemblyName>
+    <RootNamespace>ProjetMogus</RootNamespace>
+    <Version>0.1.4</Version>
+    <Description>Modpack Among Us (PC et Android via Starlight).</Description>
+
+    <!-- Libs du jeu utilisées à la compilation : Steam (défaut) ou Android. -->
+    <GameLibs Condition="'$(GameLibs)' == ''">Steam</GameLibs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" Private="false" ExcludeAssets="runtime;native" />
+    <!-- 2.5.0-ci.371 (minimum exigé par MiraAPI) ne se charge plus sur le jeu 2026.9.29+. -->
+    <PackageReference Include="Reactor" Version="2.5.1-ci.435" />
+    <PackageReference Include="AllOfUs.MiraAPI" Version="0.6.1" />
+    <!-- Vérifier la compatibilité Android : dotnet build -p:GameLibs=Android -->
+    <PackageReference Include="AmongUs.GameLibs.$(GameLibs)" Version="2026.9.29" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.1.0-rc.1" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Les tests ont leur propre projet (tests\ProjetMogus.Tests), lancé par tester.ps1. -->
+    <Compile Remove="tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Images embarquées dans la DLL : nom de ressource « ProjetMogus.Resources.<fichier> ». -->
+    <EmbeddedResource Include="Resources\**\*.png" />
+    <!-- Textes du mod par langue, lus par MiraAPI : « ProjetMogus.Resources.Locale.<langue>.xml ». -->
+    <EmbeddedResource Include="Resources\Locale\*.xml" WithCulture="false" />
+  </ItemGroup>
+
+  <!-- dotnet build -p:AmongUs="<dossier contenant BepInEx>" copie la DLL dans BepInEx/plugins. -->
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(AmongUs)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AmongUs)/BepInEx/plugins/" />
+  </Target>
+</Project>

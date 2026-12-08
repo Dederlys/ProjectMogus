@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using MiraAPI.GameOptions;
+using MiraAPI.Hud;
+using MiraAPI.Utilities.Assets;
+using ProjetMogus.Localization;
+using UnityEngine;
+
+namespace ProjetMogus.Features.Roles.Engineer;
+
+/// <summary>
+/// Bouton « Réparer » de l'Ingénieur : sans délai, un nombre limité d'usages par partie,
+/// utilisable seulement pendant un sabotage. Un clic répare tous les sabotages en cours, en
+/// envoyant au jeu les mêmes mises à jour que si un joueur les avait réparés à la console.
+/// </summary>
+public sealed class EngineerRepairButton : CustomActionButton
+{
+    private static readonly LoadableAsset<Sprite> Icon =
+        new LoadableResourceAsset("ProjetMogus.Resources.Reparer.png", typeof(EngineerRepairButton).Assembly);
+
+    public override string Name => TextKeys.EngineerRepair;
+    public override float Cooldown => 0f;
+    public override LoadableAsset<Sprite> Sprite => Icon;
+
+    // Un nombre d'usages positif suffit à MiraAPI pour limiter le bouton et afficher le compteur.
+    public override int MaxUses => (int)OptionGroupSingleton<EngineerOptions>.Instance.Fixes;
+
+    // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
+    public override ButtonLocation Location => ButtonLocation.BottomRight;
+
+    public override bool Enabled(RoleBehaviour? role) => role is ModEngineerRole;
+
+    public override bool CanUse()
+    {
+        var local = PlayerControl.LocalPlayer;
+        var canMove = local != null && local.CanMove;
+        return base.CanUse() && EngineerRules.CanRepair(UsesLeft, ActiveSabotages().Count, canMove);
+    }
+
+    protected override void OnClick()
+    {
+        var ship = ShipStatus.Instance;
+        if (ship == null) return;
+
+        var sabotages = ActiveSabotages();
+        var done = new List<string>();
+        foreach (var sabotage in sabotages)
+        {
+            try
+            {
+                Repair(ship, sabotage);
+                done.Add(sabotage.ToString());
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Ingénieur : réparation de {sabotage} impossible : {exception}");
+            }
+        }
+
+        // Le compteur affiché par MiraAPI baisse après ce clic.
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Ingénieur : réparation à distance de {(done.Count > 0 ? string.Join(", ", done) : "rien")} ; " +
+            $"il restait {UsesLeft} réparation(s) avant ce clic.");
+    }
+
+    /// <summary>Sabotages en cours, d'après les tâches de sabotage du joueur local.</summary>
+    private static List<Sabotage> ActiveSabotages()
+    {
+        var active = new List<Sabotage>();
+        var local = PlayerControl.LocalPlayer;
+        if (local == null || local.myTasks == null) return active;
+
+        for (var index = 0; index < local.myTasks.Count; index++)
+        {
+            var task = local.myTasks[index];
+            if (task == null) continue;
+
+            Sabotage? sabotage = task.TaskType switch
+            {
+                TaskTypes.FixLights => Sabotage.Lights,
+                TaskTypes.RestoreOxy => Sabotage.Oxygen,
+                TaskTypes.ResetReactor => Sabotage.Reactor,
+                TaskTypes.ResetSeismic => Sabotage.Seismic,
+                TaskTypes.FixComms => Sabotage.Comms,
+                TaskTypes.StopCharles => Sabotage.Helicopter,
+                _ => null,
+            };
+            if (sabotage.HasValue && !active.Contains(sabotage.Value)) active.Add(sabotage.Value);
+        }
+
+        return active;
+    }
+
+    private static void Repair(ShipStatus ship, Sabotage sabotage)
+    {
+        if (sabotage == Sabotage.Lights)
+        {
+            var switches = ship.Systems[SystemTypes.Electrical].Cast<SwitchSystem>();
+            foreach (var index in EngineerRules.SwitchesToFlip(switches.ActualSwitches, switches.ExpectedSwitches))
+            {
+                ship.RpcUpdateSystem(SystemTypes.Electrical, index);
+            }
+
+            return;
+        }
+
+        var system = sabotage switch
+        {
+            Sabotage.Oxygen => SystemTypes.LifeSupp,
+            Sabotage.Seismic => SystemTypes.Laboratory,
+            Sabotage.Comms => SystemTypes.Comms,
+            // The Airship range son hélicoptère sous un système à part ; on prend celui qui existe.
+            Sabotage.Helicopter => ship.Systems.ContainsKey(SystemTypes.HeliSabotage) ? SystemTypes.HeliSabotage : SystemTypes.Reactor,
+            _ => SystemTypes.Reactor,
+        };
+        foreach (var amount in EngineerRules.RepairAmounts(sabotage)) ship.RpcUpdateSystem(system, amount);
+    }
+}

@@ -1,0 +1,18 @@
+# Fichiers produits par la compilation
+bin/
+obj/
+TestResults/
+
+# Réglages personnels des éditeurs et des outils
+.vs/
+.vscode/
+.idea/
+*.user
+.claude/settings.local.json
+
+# Paquets pour testeurs : produits par outils/creer-livrable.ps1, trop lourds pour Git
+/livrable/
+
+# Journaux et rapports des testeurs : données personnelles
+/beta-tests/
+*.log

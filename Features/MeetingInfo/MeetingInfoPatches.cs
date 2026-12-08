@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using AmongUs.GameOptions;
+using HarmonyLib;
+using MiraAPI.Roles;
+using ProjetMogus.Features.PlayerSettings;
+using ProjetMogus.Features.Roles;
+using ProjetMogus.Features.Roles.Thief;
+using ProjetMogus.Localization;
+using TMPro;
+using UnityEngine;
+
+namespace ProjetMogus.Features.MeetingInfo;
+
+/// <summary>
+/// En réunion, ajoute une petite ligne sous le pseudo des joueurs : pour un mort, le rôle de
+/// chacun et, pour les équipiers, les tâches faites sur le total ; pour un vivant, un rappel de
+/// son propre rôle et de ses propres tâches. Tout se passe chez le joueur qui regarde, d'après ses propres réglages
+/// (<see cref="PlayerSettingsTab"/>) : rien n'est envoyé aux autres.
+/// </summary>
+[HarmonyPatch]
+public static class MeetingInfoPatches
+{
+    private const string LabelName = "ProjetMogusRoleInfo";
+
+    // Relu deux fois par seconde : un réglage changé pendant la réunion s'applique aussitôt.
+    private const float RefreshSeconds = 0.5f;
+
+    // Le pseudo remonte un peu et la ligne se place dessous, en plus petit.
+    private const float NameRise = 0.07f;
+    private const float LabelDrop = 0.13f;
+    private const float LabelScale = 0.6f;
+
+    // Position d'origine du pseudo de chaque zone de vote, pour le remettre en place.
+    private static readonly Dictionary<int, Vector3> NamePositions = new();
+
+    private static float _nextRefresh;
+    private static string _lastJournal = string.Empty;
+    private static bool _failed;
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    public static void AfterStart()
+    {
+        NamePositions.Clear();
+        _nextRefresh = 0f;
+        _lastJournal = string.Empty;
+        _failed = false;
+    }
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
+    public static void AfterUpdate(MeetingHud __instance)
+    {
+        if (_failed || Time.unscaledTime < _nextRefresh) return;
+
+        _nextRefresh = Time.unscaledTime + RefreshSeconds;
+        try
+        {
+            Refresh(__instance);
+        }
+        catch (Exception exception)
+        {
+            // Une seule fois par réunion : l'erreur se répéterait deux fois par seconde.
+            _failed = true;
+            ProjetMogusPlugin.Logger.LogError($"Réunion : ligne sous les pseudos abandonnée pour cette réunion : {exception}");
+        }
+    }
+
+    private static void Refresh(MeetingHud meeting)
+    {
+        var local = PlayerControl.LocalPlayer;
+        if (local == null || local.Data == null || meeting.playerStates == null || GameData.Instance == null) return;
+
+        var settings = PlayerSettingsTab.Meeting;
+        var viewerIsDead = local.Data.IsDead;
+        byte localId = local.PlayerId;
+        var shown = new List<string>();
+
+        foreach (var area in meeting.playerStates)
+        {
+            if (area == null || area.NameText == null) continue;
+
+            byte id = area.PlayerId;
+            var info = GameData.Instance.GetPlayerById(id);
+            var rich = string.Empty;
+            if (info != null && Describe(info, id == localId, viewerIsDead, settings, out rich, out var plain))
+            {
+                shown.Add($"{info.PlayerName} : {plain}");
+            }
+
+            Apply(area, rich);
+        }
+
+        var why = MeetingInfoRule.Explain(viewerIsDead, settings);
+        var journal = shown.Count > 0
+            ? $"Réunion : ligne sous les pseudos ({why}) : {string.Join(" ; ", shown)}."
+            : $"Réunion : rien sous les pseudos ({why}).";
+        if (journal == _lastJournal) return;
+
+        _lastJournal = journal;
+        ProjetMogusPlugin.Logger.LogInfo(journal);
+    }
+
+    /// <summary>Ligne à afficher sous le pseudo de ce joueur ; faux s'il n'y a rien à afficher.</summary>
+    private static bool Describe(
+        NetworkedPlayerInfo info,
+        bool isViewer,
+        bool viewerIsDead,
+        MeetingInfoSettings settings,
+        out string rich,
+        out string plain)
+    {
+        rich = string.Empty;
+        plain = string.Empty;
+        if (!TryGetRole(info, out var roleType)) return false;
+
+        string name;
+        Color32 color;
+        bool isImpostor;
+        bool roleTasksCount;
+        if (CustomRoleManager.GetCustomRoleBehaviour(roleType, out var custom) && custom != null)
+        {
+            name = custom.RoleName;
+            color = custom.RoleColor;
+            isImpostor = custom.Team == ModdedRoleTeams.Impostor;
+            roleTasksCount = custom.Configuration.TasksCountForProgress;
+        }
+        else
+        {
+            var role = RoleManager.Instance != null ? RoleManager.Instance.GetRole(roleType) : null;
+            name = RoleJournal.NameOf(roleType);
+            isImpostor = RoleManager.IsImpostorRole(roleType);
+            color = role != null ? role.TeamColor : Color.white;
+            roleTasksCount = role != null && role.TasksCountTowardProgress;
+        }
+
+        // La victime du Voleur n'a plus son rôle : c'est le Voleur qui le porte.
+        if (ThiefState.WasRobbed(info.PlayerId))
+        {
+            name = Texts.Get(TextKeys.ThiefFallen);
+            color = ThiefState.FallenColor;
+        }
+
+        // Un joueur sans camp (neutre mort, victime du Voleur) : ses tâches ne comptent plus.
+        if (NeutralGhosts.HasNoTeam(info.PlayerId)) roleTasksCount = false;
+
+        var tasks = CountTasks(info);
+        var shownRole = MeetingInfoRule.ShowsRole(viewerIsDead, isViewer, settings) ? name : null;
+        (int Done, int Total)? shownTasks =
+            MeetingInfoRule.ShowsTasks(viewerIsDead, isViewer, isImpostor, roleTasksCount, tasks.Total, settings) ? tasks : null;
+
+        plain = MeetingInfoRule.Plain(shownRole, shownTasks);
+        rich = MeetingInfoRule.Rich(shownRole, MeetingInfoRule.Hex(color.r, color.g, color.b), shownTasks);
+        return plain.Length > 0;
+    }
+
+    // Le rôle retenu de son vivant d'abord : un mort n'a plus qu'un rôle de fantôme.
+    private static bool TryGetRole(NetworkedPlayerInfo info, out RoleTypes roleType)
+    {
+        if (RoleMemory.TryGet(info.PlayerId, out roleType)) return true;
+
+        roleType = info.RoleType;
+        return info.Role != null && !RoleManager.IsGhostRole(roleType);
+    }
+
+    private static (int Done, int Total) CountTasks(NetworkedPlayerInfo info)
+    {
+        var completed = new List<bool>();
+        var tasks = info.Tasks;
+        if (tasks != null)
+        {
+            for (var index = 0; index < tasks.Count; index++)
+            {
+                var task = tasks[index];
+                if (task != null) completed.Add(task.Complete);
+            }
+        }
+
+        return MeetingInfoRule.CountTasks(completed);
+    }
+
+    /// <summary>Affiche la ligne sous le pseudo de cette zone de vote, ou la retire si elle est vide.</summary>
+    private static void Apply(PlayerVoteArea area, string rich)
+    {
+        var nameText = area.NameText;
+        var parent = nameText.transform.parent;
+        var existing = parent != null ? parent.Find(LabelName) : null;
+        var label = existing != null ? existing.GetComponent<TextMeshPro>() : null;
+        var key = area.GetInstanceID();
+
+        if (rich.Length == 0)
+        {
+            if (label == null || !label.gameObject.activeSelf) return;
+
+            label.gameObject.SetActive(false);
+            if (NamePositions.TryGetValue(key, out var original)) nameText.transform.localPosition = original;
+            return;
+        }
+
+        if (label == null)
+        {
+            var origin = nameText.transform.localPosition;
+            NamePositions[key] = origin;
+
+            label = UnityEngine.Object.Instantiate(nameText, parent);
+            label.gameObject.name = LabelName;
+            label.transform.localPosition = origin + (Vector3.down * LabelDrop);
+            label.fontSize *= LabelScale;
+            label.fontSizeMax *= LabelScale;
+            label.fontSizeMin = Mathf.Min(label.fontSizeMin, label.fontSizeMax);
+            label.color = Color.white;
+        }
+
+        if (!label.gameObject.activeSelf) label.gameObject.SetActive(true);
+        if (NamePositions.TryGetValue(key, out var namePosition))
+        {
+            nameText.transform.localPosition = namePosition + (Vector3.up * NameRise);
+        }
+
+        if (label.text != rich) label.text = rich;
+    }
+}

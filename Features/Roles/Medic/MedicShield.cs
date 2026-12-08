@@ -1,0 +1,283 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using HarmonyLib;
+using MiraAPI.Events;
+using MiraAPI.Events.Vanilla.Gameplay;
+using MiraAPI.Events.Vanilla.Meeting;
+using MiraAPI.GameOptions;
+using MiraAPI.Hud;
+using ProjetMogus.Localization;
+using ProjetMogus.Ui;
+using Reactor.Networking.Attributes;
+using Reactor.Utilities;
+using UnityEngine;
+
+namespace ProjetMogus.Features.Roles.Medic;
+
+/// <summary>
+/// Bouclier du Médecin, connu de tous les joueurs : qui est protégé, par qui, et si le
+/// bouclier est déjà actif. Le jeu du Médecin envoie la pose à tous (Reactor) ; ensuite chaque
+/// joueur applique les mêmes règles (<see cref="MedicRules"/>) : meurtre annulé, contour
+/// dessiné ou non, éclair à la tentative. S'y ajoute le rapport du Médecin : en signalant un
+/// corps, il apprend depuis combien de temps la victime est morte.
+/// </summary>
+[RegisterEventContainer]
+[HarmonyPatch]
+public static class MedicShield
+{
+    private static readonly Dictionary<byte, float> KillTimes = new();
+
+    private static byte? _shielded;
+    private static byte? _medic;
+    private static bool _active;
+    private static bool _meetingPassed;
+    private static float _placedAt;
+    private static bool _seenLogged;
+    private static byte? _outlined;
+    private static bool _failed;
+
+    private static MedicOptions Options => OptionGroupSingleton<MedicOptions>.Instance;
+
+    /// <summary>Joueur sous bouclier actif, ou nul. Sert aux autres rôles (Chasseur de primes, Devin).</summary>
+    public static byte? Protected => IsProtecting() ? _shielded : null;
+
+    /// <summary>Le Médecin pose son bouclier sur ce joueur, chez tous les joueurs.</summary>
+    [MethodRpc((uint)ModRpc.MedicShield)]
+    public static void RpcMedicShield(this PlayerControl medic, byte targetId)
+    {
+        try
+        {
+            var activation = Options.Activation;
+            _shielded = targetId;
+            _medic = medic.PlayerId;
+            _active = MedicRules.ActiveOnClick(activation);
+            _meetingPassed = false;
+            _placedAt = Time.time;
+            _seenLogged = false;
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Médecin : {NameOf(medic.PlayerId)} pose son bouclier sur {NameOf(targetId)} ; " +
+                (_active ? "il protège tout de suite" : "il ne protégera qu'après la prochaine réunion") +
+                $" (réglage « {activation} »), contour vu par « {Options.ShowShield} » après {Options.DisplayDelay:0} s (Médecin et fantômes : tout de suite), " +
+                    $"perdu à la mort du Médecin : {(Options.ShieldLostOnDeath ? "oui" : "non")}.");
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Médecin : bouclier non posé : {exception}");
+        }
+    }
+
+    /// <summary>Une tentative de meurtre vient d'être arrêtée par le bouclier : éclair chez qui de droit.</summary>
+    [MethodRpc((uint)ModRpc.MedicAttempt)]
+    public static void RpcMedicShieldAttempt(this PlayerControl killer, byte targetId)
+    {
+        try
+        {
+            var local = PlayerControl.LocalPlayer;
+            if (local == null || local.Data == null) return;
+
+            var sees = MedicRules.SeesAttempt(
+                viewerIsKiller: local.PlayerId == killer.PlayerId,
+                viewerIsMedic: _medic.HasValue && local.PlayerId == _medic.Value,
+                viewerIsShielded: local.PlayerId == targetId,
+                viewerIsDead: local.Data.IsDead,
+                medicSees: Options.MedicSeesAttempt,
+                shieldedSees: Options.ShieldedSeesAttempt);
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Médecin : le bouclier de {NameOf(targetId)} arrête un meurtre de {NameOf(killer.PlayerId)} ; " +
+                (sees ? "éclair affiché ici." : "rien d'affiché ici (ni tueur, ni fantôme, ni prévenu par les réglages)."));
+            if (sees) ScreenFlash.Show(MedicRole.ShieldColor, 0.6f);
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Médecin : tentative de meurtre non signalée : {exception}");
+        }
+    }
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    public static void AfterShipStart()
+    {
+        _shielded = null;
+        _medic = null;
+        _active = false;
+        _meetingPassed = false;
+        _outlined = null;
+        _failed = false;
+        KillTimes.Clear();
+        try
+        {
+            CustomButtonSingleton<MedicShieldButton>.Instance.SetUses(1);
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Médecin : usage du bouclier non remis à 1 : {exception}");
+        }
+    }
+
+    // Fin de réunion : un bouclier en attente devient actif, un bouclier « visible après une
+    // réunion » devient visible. Chaque joueur le fait de son côté, au même moment.
+    [RegisterEvent]
+    public static void OnEndMeeting(EndMeetingEvent e)
+    {
+        if (!_shielded.HasValue) return;
+
+        if (!_active)
+        {
+            _active = true;
+            ProjetMogusPlugin.Logger.LogInfo($"Médecin : la réunion est finie, le bouclier de {NameOf(_shielded.Value)} protège maintenant.");
+        }
+
+        _meetingPassed = true;
+    }
+
+    // Avant un meurtre : chez l'hôte pour un meurtre du jeu, chez tous pour un meurtre du mod
+    // (Shérif, Ninja). Seul l'hôte prévient les joueurs, pour un seul éclair.
+    [RegisterEvent]
+    public static void OnBeforeMurder(BeforeMurderEvent e)
+    {
+        try
+        {
+            var target = e.Target;
+            var killer = e.Source;
+            if (target == null || killer == null) return;
+
+            // Une mort que le protégé s'inflige (Shérif qui s'est trompé) n'est pas une attaque.
+            if (!MedicRules.IsAttack(killer.PlayerId, target.PlayerId)) return;
+            if (!MedicRules.BlocksMurder(_shielded.HasValue && target.PlayerId == _shielded.Value, _active, MedicIsDead(), Options.ShieldLostOnDeath)) return;
+
+            e.Cancel();
+            if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
+            {
+                killer.RpcMedicShieldAttempt(target.PlayerId);
+            }
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Médecin : bouclier non appliqué à un meurtre : {exception}");
+        }
+    }
+
+    // Heure de chaque meurtre, pour le rapport du Médecin.
+    [RegisterEvent]
+    public static void OnAfterMurder(AfterMurderEvent e)
+    {
+        if (e.Target != null) KillTimes[e.Target.PlayerId] = Time.time;
+    }
+
+    /// <summary>Le Médecin signale un corps : il apprend depuis combien de temps la victime est morte.</summary>
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CmdReportDeadBody))]
+    public static void BeforeReport(PlayerControl __instance, NetworkedPlayerInfo? target)
+    {
+        try
+        {
+            if (target == null || !__instance.AmOwner || !MedicRole.Is(__instance.Data)) return;
+            if (!KillTimes.TryGetValue(target.PlayerId, out var killTime))
+            {
+                ProjetMogusPlugin.Logger.LogInfo($"Médecin : corps de {target.PlayerName} signalé, heure de la mort inconnue (pas un meurtre vu par le mod) ; pas de rapport.");
+                return;
+            }
+
+            var seconds = MedicRules.SecondsSinceKill(Time.time, killTime);
+            var text = Texts.Format(TextKeys.MedicReport, ("%name%", target.PlayerName), ("%seconds%", seconds.ToString()));
+            ProjetMogusPlugin.Logger.LogInfo($"Médecin : corps de {target.PlayerName} signalé, mort depuis {seconds} s ; rapport écrit dans la discussion du Médecin seul.");
+            Coroutines.Start(CoReport(text));
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Médecin : rapport du corps non écrit : {exception}");
+        }
+    }
+
+    // Le message est écrit une fois la réunion ouverte, chez le Médecin seulement.
+    private static IEnumerator CoReport(string text)
+    {
+        for (var waited = 0f; waited < 10f && MeetingHud.Instance == null; waited += Time.deltaTime) yield return null;
+
+        var hud = HudManager.Instance;
+        var local = PlayerControl.LocalPlayer;
+        if (MeetingHud.Instance == null || hud == null || hud.Chat == null || local == null) yield break;
+
+        hud.Chat.AddChat(local, text, false);
+    }
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
+    public static void AfterHudUpdate()
+    {
+        if (_failed) return;
+
+        try
+        {
+            var local = PlayerControl.LocalPlayer;
+            byte? wanted = null;
+            if (local != null && local.Data != null && ShipStatus.Instance != null && _shielded.HasValue && ShieldStands())
+            {
+                var sees = MedicRules.SeesShield(
+                    Options.ShowShield,
+                    Options.Activation,
+                    _meetingPassed,
+                    Time.time - _placedAt,
+                    Options.DisplayDelay,
+                    viewerIsMedic: _medic.HasValue && local.PlayerId == _medic.Value,
+                    viewerIsShielded: local.PlayerId == _shielded.Value,
+                    viewerIsDead: local.Data.IsDead);
+                if (sees) wanted = _shielded;
+                if (sees && !_seenLogged)
+                {
+                    _seenLogged = true;
+                    ProjetMogusPlugin.Logger.LogInfo(
+                        $"Médecin : contour du bouclier de {NameOf(_shielded.Value)} affiché ici, {Time.time - _placedAt:0.0} s après la pose.");
+                }
+            }
+
+            if (_outlined.HasValue && _outlined != wanted) SetOutline(_outlined.Value, false);
+
+            // Redessiné à chaque image : le jeu efface le contour quand un bouton change de cible.
+            if (wanted.HasValue) SetOutline(wanted.Value, true);
+            _outlined = wanted;
+        }
+        catch (Exception exception)
+        {
+            _failed = true;
+            ProjetMogusPlugin.Logger.LogError($"Médecin : contour du bouclier abandonné pour cette partie : {exception}");
+        }
+    }
+
+    // Le bouclier existe encore : le protégé est vivant, et le Médecin aussi si le réglage le demande.
+    private static bool ShieldStands()
+    {
+        if (!_shielded.HasValue) return false;
+
+        var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(_shielded.Value) : null;
+        if (info == null || info.IsDead || info.Disconnected) return false;
+
+        return !(MedicIsDead() && Options.ShieldLostOnDeath);
+    }
+
+    private static bool IsProtecting() => _active && ShieldStands();
+
+    private static bool MedicIsDead()
+    {
+        if (!_medic.HasValue) return false;
+
+        var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(_medic.Value) : null;
+        return info == null || info.IsDead || info.Disconnected;
+    }
+
+    private static void SetOutline(byte playerId, bool on)
+    {
+        var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
+        var player = info != null ? info.Object : null;
+        if (player == null || player.cosmetics == null) return;
+
+        player.cosmetics.SetOutline(on, new Il2CppSystem.Nullable<Color>(MedicRole.ShieldColor));
+    }
+
+    private static string NameOf(byte playerId)
+    {
+        var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
+        return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+}

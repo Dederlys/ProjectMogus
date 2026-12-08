@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="469" viewBox="0 0 680 469" font-family="Segoe UI, Arial, sans-serif">
+  <title>The Airship : réseau d'évents du jeu (relevé le 3 décembre 2026)</title>
+  <rect width="680" height="469" fill="#ffffff"/>
+  <text x="20" y="24" font-size="14" font-weight="600" fill="#2c2c2a">The Airship : réseau d'évents du jeu (relevé le 3 décembre 2026)</text>
+  <line x1="148.6" y1="56" x2="40" y2="170.3" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="40" y1="170.3" x2="113.1" y2="286.9" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="294.9" y1="181.7" x2="262.9" y2="259.4" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="294.9" y1="181.7" x2="372.6" y2="195.4" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="262.9" y1="259.4" x2="372.6" y2="195.4" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="404.6" y1="116.6" x2="333.7" y2="74.3" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="404.6" y1="116.6" x2="437.7" y2="85.7" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="333.7" y1="74.3" x2="437.7" y2="85.7" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="566.9" y1="169.1" x2="558.9" y2="58.3" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="566.9" y1="169.1" x2="640" y2="194.3" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <line x1="558.9" y1="58.3" x2="640" y2="194.3" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <circle cx="148.6" cy="56" r="13" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+  <text x="148.6" y="56" font-size="14" font-weight="600" fill="#791F1F" text-anchor="middle" dominant-baseline="central">1</text>
+  <circle cx="40" cy="170.3" r="13" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+  <text x="40" y="170.3" font-size="14" font-weight="600" fill="#791F1F" text-anchor="middle" dominant-baseline="central">2</text>
+  <circle cx="113.1" cy="286.9" r="13" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+  <text x="113.1" y="286.9" font-size="14" font-weight="600" fill="#791F1F" text-anchor="middle" dominant-baseline="central">3</text>
+  <circle cx="294.9" cy="181.7" r="13" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+  <text x="294.9" y="181.7" font-size="14" font-weight="600" fill="#0C447C" text-anchor="middle" dominant-baseline="central">4</text>
+  <circle cx="262.9" cy="259.4" r="13" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+  <text x="262.9" y="259.4" font-size="14" font-weight="600" fill="#0C447C" text-anchor="middle" dominant-baseline="central">5</text>
+  <circle cx="372.6" cy="195.4" r="13" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+  <text x="372.6" y="195.4" font-size="14" font-weight="600" fill="#0C447C" text-anchor="middle" dominant-baseline="central">6</text>
+  <circle cx="404.6" cy="116.6" r="13" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+  <text x="404.6" y="116.6" font-size="14" font-weight="600" fill="#27500A" text-anchor="middle" dominant-baseline="central">7</text>
+  <circle cx="437.7" cy="85.7" r="13" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+  <text x="437.7" y="85.7" font-size="14" font-weight="600" fill="#27500A" text-anchor="middle" dominant-baseline="central">8</text>
+  <circle cx="333.7" cy="74.3" r="13" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+  <text x="333.7" y="74.3" font-size="14" font-weight="600" fill="#27500A" text-anchor="middle" dominant-baseline="central">9</text>
+  <circle cx="566.9" cy="169.1" r="13" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+  <text x="566.9" y="169.1" font-size="14" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">10</text>
+  <circle cx="558.9" cy="58.3" r="13" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+  <text x="558.9" y="58.3" font-size="14" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">11</text>
+  <circle cx="640" cy="194.3" r="13" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.5"/>
+  <text x="640" y="194.3" font-size="14" font-weight="600" fill="#633806" text-anchor="middle" dominant-baseline="central">12</text>
+  <text x="20" y="316.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#791F1F">1</tspan>  VaultVent : Coffre</text>
+  <text x="20" y="334.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#791F1F">2</tspan>  CockpitVent : Cockpit</text>
+  <text x="20" y="352.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#791F1F">3</tspan>  EjectionVent : Éjection</text>
+  <text x="20" y="370.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#0C447C">4</tspan>  EngineVent : Salle des moteurs</text>
+  <text x="20" y="388.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#0C447C">5</tspan>  KitchenVent : Cuisine</text>
+  <text x="20" y="406.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#0C447C">6</tspan>  HallwayVent1 : Couloir principal, bas</text>
+  <text x="355" y="316.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#27500A">7</tspan>  HallwayVent2 : Couloir principal, haut</text>
+  <text x="355" y="334.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#27500A">8</tspan>  GaproomVent2 : Salle du vide, droite</text>
+  <text x="355" y="352.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#27500A">9</tspan>  GaproomVent1 : Salle du vide, gauche</text>
+  <text x="355" y="370.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#633806">10</tspan>  ShowersVent : Douches</text>
+  <text x="355" y="388.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#633806">11</tspan>  RecordsVent : Archives</text>
+  <text x="355" y="406.857142857143" font-size="12" fill="#444441"><tspan font-weight="600" fill="#633806">12</tspan>  StorageVent : Soute</text>
+  <line x1="30" y1="434.857142857143" x2="60" y2="434.857142857143" stroke="#888780" stroke-width="1.5" fill="none"/>
+  <text x="68" y="438.857142857143" font-size="12" fill="#444441">Lien d'origine</text>
+</svg>

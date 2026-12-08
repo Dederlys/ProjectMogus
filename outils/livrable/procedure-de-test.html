@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ProjetMogus — procédure de test {VERSION}</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --accent: #6b3fa0; --doux: #f3eefa; --gris: #666; --ok: #2e7d32; --alerte: #b45309; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.3pt; line-height: 1.42; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 26pt; color: var(--accent); margin: 0 0 4mm; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 1.5mm; margin: 7mm 0 3mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  h3 .id { color: var(--accent); font-weight: 700; margin-right: 2mm; }
+  p { margin: 1.5mm 0; }
+  .page { break-after: page; }
+  .couverture { padding-top: 30mm; }
+  .sous-titre { font-size: 14pt; color: var(--gris); margin-bottom: 12mm; }
+  .meta td { padding: 1mm 6mm 1mm 0; vertical-align: top; }
+  .meta td:first-child { color: var(--gris); }
+  .encadre { background: var(--doux); border-left: 4px solid var(--accent); padding: 2.5mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .attention { background: #fff7ed; border-left: 4px solid var(--alerte); padding: 2.5mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .reglages { border: 1px solid #d9cfe8; border-radius: 2mm; padding: 2mm 4mm; margin: 2mm 0 3mm; break-inside: avoid; }
+  .reglages b.titre { color: var(--accent); display: block; margin-bottom: 1mm; }
+  .reglages ul { margin: 0; padding-left: 5mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0; }
+  th, td { text-align: left; vertical-align: top; }
+  table.grille th { background: var(--accent); color: white; padding: 1.5mm 2.5mm; font-weight: 600; }
+  table.grille td { border-bottom: 1px solid #ddd; padding: 1.5mm 2.5mm; }
+  ol.etapes, ul.cases { padding-left: 0; list-style: none; margin: 1mm 0 2mm; }
+  ol.etapes { counter-reset: etape; }
+  ol.etapes > li { counter-increment: etape; position: relative; padding-left: 8mm; margin: 1.2mm 0; break-inside: avoid; }
+  ol.etapes > li::before { content: counter(etape); position: absolute; left: 0; top: 0.2mm; width: 5mm; height: 5mm; border-radius: 50%; background: var(--accent); color: white; font-size: 8pt; font-weight: 700; text-align: center; line-height: 5mm; }
+  ul.cases > li { position: relative; padding-left: 7mm; margin: 1.2mm 0; break-inside: avoid; }
+  ul.cases > li::before { content: ""; position: absolute; left: 0; top: 1mm; width: 3.6mm; height: 3.6mm; border: 1.3px solid #555; border-radius: 0.6mm; }
+  .verif { display: block; margin-top: 0.6mm; padding-left: 0; }
+  .verif::before { content: "✓ À vérifier : "; color: var(--ok); font-weight: 600; }
+  .ref { color: var(--accent); font-weight: 700; font-size: 9pt; margin-right: 1mm; }
+  .btn { display: inline-block; border: 1px solid #999; border-bottom-width: 2px; border-radius: 1.2mm; padding: 0 1.6mm; font-size: 9.3pt; background: #fafafa; white-space: nowrap; }
+  .opt { font-style: italic; color: #3b2a55; }
+  .val { font-weight: 700; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f1f1; padding: 0 1mm; border-radius: 0.8mm; word-break: break-all; }
+  .petit { font-size: 9pt; color: var(--gris); }
+  .deux-col { columns: 2; column-gap: 8mm; }
+  .deux-col > * { break-inside: avoid; }
+  .deux-col h3 { margin-top: 3.2mm; }
+  .resultats td { border: 1px solid #bbb; height: 7.5mm; padding: 1mm 2mm; }
+  .resultats th { border: 1px solid #bbb; background: var(--doux); padding: 1.5mm 2mm; }
+  .etat { display: inline-block; font-size: 7.8pt; font-weight: 700; border-radius: 1mm; padding: 0 1.5mm; margin-left: 1.5mm; white-space: nowrap; vertical-align: 0.2mm; }
+  .etat.ok { background: #e6f4ea; color: var(--ok); }
+  .etat.corrige { background: #efe7fa; color: var(--accent); }
+  .etat.change { background: #e3effd; color: #1d4ed8; }
+  .etat.bug { background: #fde8e8; color: #b91c1c; }
+  .etat.retest { background: #fff7ed; color: var(--alerte); }
+  .etat.reserve { background: #ececec; color: #555; }
+  ul.cases > li.fait { color: #6d6d6d; }
+  ul.cases > li.fait::before { content: "✓"; color: var(--ok); font-weight: 700; font-size: 8pt; line-height: 3.4mm; text-align: center; border-color: var(--ok); }
+  .podium td { border-bottom: 1px solid #ddd; padding: 2mm 2.5mm; }
+  .podium .score { font-size: 14pt; font-weight: 800; color: var(--accent); text-align: right; }
+  .podium .rang { font-size: 16pt; font-weight: 800; text-align: center; }
+  .petit-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; font-size: 8.3pt; line-height: 1.3; }
+  .petit-detail .reglages { margin: 0; padding: 1.5mm 3mm; break-inside: auto; }
+  .petit-detail ul { padding-left: 4mm; }
+  .podium td { padding: 1.5mm 2.5mm; }
+  table.serre { font-size: 9.3pt; }
+  table.serre th, table.serre td { padding: 0.8mm 2.5mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 : COUVERTURE ============ -->
+<section class="page couverture">
+  <h1>ProjetMogus</h1>
+  <div class="sous-titre">Procédure de test — version {VERSION}</div>
+
+  <table class="meta">
+    <tr><td>Version du mod</td><td><b>{VERSION}</b> du 8 décembre 2026</td></tr>
+    <tr><td>Jeu</td><td>Among Us {JEU}, Steam, Windows (PC uniquement)</td></tr>
+    <tr><td>Contenu technique</td><td>BepInEx {BEPINEX}, Reactor {REACTOR}, MiraAPI {MIRAAPI}</td></tr>
+  </table>
+
+  <div class="encadre">
+    <p><b>But de ce document.</b> Tout ce qui est ajouté au mod passe des tests automatiques, mais une bonne partie n'a <b>pas encore été vue en jeu</b>.
+    Ce document vous guide pas à pas : quels réglages mettre, sur quels boutons cliquer, et ce qu'il faut regarder.</p>
+    <p>Les <b>premières séances</b> sont très détaillées pour que vous preniez vos repères. Les <b>suivantes</b> sont plus courtes : une liste de choses à vérifier,
+    en réutilisant les gestes appris au début.</p>
+  </div>
+
+  <h3>Sommaire</h3>
+  <table class="grille">
+    <tr><th>Partie</th><th>Contenu</th><th>Durée</th></tr>
+    <tr><td>Page 2</td><td>Historique des versions</td><td></td></tr>
+    <tr><td>Page 3</td><td><b>Quoi tester en premier dans cette version</b>, et ce qui est déjà validé</td><td></td></tr>
+    <tr><td>A</td><td>Préparer : installation, presets, premiers repères dans le jeu</td><td>15 min</td></tr>
+    <tr><td>B</td><td>Séances détaillées 1 à 4 (seul, avec des joueurs de test)</td><td>4 × 30 min</td></tr>
+    <tr><td>C</td><td>Séances rapides (seul) : un rôle ou une fonction par bloc</td><td>à votre rythme</td></tr>
+    <tr><td>D</td><td>Tests à plusieurs (vrais joueurs, en ligne)</td><td>soirées de jeu</td></tr>
+    <tr><td>E</td><td>Signaler un problème, envoyer les journaux, feuille de résultats</td><td></td></tr>
+    <tr><td>F</td><td>Classement des testeurs : tests faits, bugs trouvés, score</td><td>gloire éternelle</td></tr>
+  </table>
+
+  <p class="petit" style="margin-top:10mm">Chaque vérification porte un repère (par exemple <span class="ref">B1.4</span>). Pour signaler un problème, il suffit de donner ce repère,
+  ce qui s'est passé et l'heure approximative, avec le zip des journaux (partie E).</p>
+</section>
+
+<!-- ============ PAGE 2 : VERSIONS ============ -->
+<section class="page">
+  <h2>Historique des versions</h2>
+  <table class="grille" style="font-size:8.5pt; line-height:1.25">
+    <tr><th style="width:18mm">Version</th><th style="width:34mm">Date</th><th>Contenu</th></tr>
+    <tr>
+      <td><b>0.1.4</b></td>
+      <td>8 décembre 2026</td>
+      <td>Demandes et corrections de la séance de Dederlys (8 décembre).
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Réglages ignorés</b> : certains effets gardaient la valeur par défaut, quel que soit le réglage (corps à manger du Vautour ; durées du Morphling, du Ninja et du Farceur ; certains réglages du Médecin, de l'Adjoint et du Trappeur). Corrigé (<b>C8.5</b>, <b>C11.5</b>).</li>
+          <li><b>Menus</b> : une icône par rôle et par modificateur ; onglet Modificateurs présenté comme celui des rôles, Amoureux compris, nombre 0 possible. Cocher les réglages propres à une carte repart des réglages de base.</li>
+          <li><b>Tirage</b> : modificateurs et rôles à 100 % partagés équitablement quand il n'y a pas assez de places.</li>
+          <li><b>En partie</b> : description du rôle sur plusieurs lignes ; <span class="btn">Entrer</span> n'est plus gris quand le portail est utilisable ; les repères des tâches en double ne restent plus sur la carte (<b>B1.19</b>).</li>
+          <li><b>Modificateurs</b> : on ne voit plus le sien pendant une vraie partie (<b>D45</b>). Le Caméléon est visible au départ et à la sortie d'une réunion (<b>C12.6</b>).</li>
+          <li><b>Accueil</b> : Projet Mogus et sa version dans la liste des mods.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td><b>0.1.3</b></td>
+      <td>7 décembre 2026, au soir</td>
+      <td>Corrections de la première soirée à quatre (Z-Storm, Asthmatix, La Menace et Dederlys) et de la séance de La Menace du 6 décembre.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Parties en ligne</b> : serveur moddé ajouté et choisi tout seul ; les serveurs officiels expulsaient les joueurs (<b>D38</b>). Plantage à l'ouverture des réglages du mod corrigé (<b>B1.13</b>).</li>
+          <li><b>Rôles</b> : piège du Trappeur plus petit ; portails invisibles avant leur activation ; boîtes du Farceur plus petites, « Lumières » à la place de « Boîte » (<b>C1.3</b>), coupure progressive et une seule fois par partie ; bouclier du Médecin discret et perdu à sa mort, éclair bleu qui ne reste plus.</li>
+          <li><b>Adjoint</b> : devient Shérif après la réunion qui suit la mort du Shérif, et rend ses menottes.</li>
+          <li><b>Échangeur</b> : les deux cartes changent de place sous les yeux de tous. <b>Amoureux</b> : discussion privée pendant la manche.</li>
+          <li><b>Caméléon et Ninja</b> : le nom de couleur (aide aux daltoniens) disparaît avec eux. Un seul modificateur par joueur.</li>
+          <li><b>Jumelles de The Fungle</b> : vue commune qui ne sort plus de la carte, reflet limité au cadran et après 2 s, morts qui ne dérangent plus les vivants.</li>
+          <li><b>Résumé de fin</b> : « tué par X » même pour la dernière mort, « Déchu » pour la victime du Voleur, « Adjoint → Shérif ». <b>Scan</b> : il n'est plus réservé au même joueur.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td><b>0.1.2</b></td>
+      <td>7 décembre 2026</td>
+      <td>Demandes et corrections de la séance d'essais de Dederlys (7 décembre).
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Devin</b> (maléfique et gentil) : cases sur fond blanc, liste qui défile au lieu des pages, plus de confirmation, bruit d'un meurtre à chaque devinette.</li>
+          <li><b>Faiseur de portails</b> : un bouton par portail, au nom de sa salle, pour choisir où aller ; le bouton <span class="btn">Portail</span> disparaît une fois les deux posés ; même portail violet sur toutes les cartes (corrige <b>B2.13</b>).
+          Pour les autres rôles, <span class="btn">Utiliser</span> devient <span class="btn">Entrer</span> près d'un portail.</li>
+          <li><b>Voleur</b> : après le vol d'un imposteur, les pseudos des autres imposteurs passent en rouge (corrige <b>B4.2</b>).</li>
+          <li><b>Réglages</b> : jamais plus de rôles d'imposteur que d'imposteurs ; le nombre d'imposteurs ne se règle plus par carte ; Vautour à 3 corps pour gagner ; listes de rôles par ordre alphabétique.</li>
+          <li><b>Affichage</b> : boutons <span class="btn">Fin</span> et <span class="btn">Rôle</span> en haut à droite ; résumé de fin à gauche, avec une nouvelle présentation et les tâches du Voleur.</li>
+          <li>Consignes de B1.3, B3.6 et B3.9 corrigées.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td><b>0.1.1</b></td>
+      <td>6 décembre 2026</td>
+      <td>Corrections après le premier bêta-test (Asthmatix, 5 décembre) : couleur du rôle dans le résumé de fin (<b>B1.10</b>), fenêtre du Devin maléfique qui répond aux clics (<b>B3.2</b>), consignes de B2.3, B2.4 et B2.11. État de chaque vérification et classement des testeurs.</td>
+    </tr>
+    <tr>
+      <td><b>0.1.0</b></td>
+      <td>5 décembre 2026</td>
+      <td>Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai, installation dans une copie du jeu.</td>
+    </tr>
+  </table>
+  <p class="petit">Tous les joueurs d'une même partie doivent avoir la même version.</p>
+
+  <h2 style="break-before: page">Quoi tester en premier dans la version {VERSION}</h2>
+  <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
+  <table class="grille" style="font-size:9.3pt">
+    <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>Seul</b>, changé en 0.1.4</td><td><b>C8.5</b> et <b>C11.5</b> d'abord (réglages ignorés), puis B1.19 et C12.6</td></tr>
+    <tr><td><b>À plusieurs</b>, changé en 0.1.3 et 0.1.4</td><td><b>D38</b> d'abord (connexion), puis D19 à D37, et D45</td></tr>
+    <tr><td><b>Seul</b>, changé en 0.1.3</td><td>C1.1, C1.3, C3.2, C4.2, C9.2, C11.2, C12.1, C16.1, C16.3</td></tr>
+    <tr><td><b>Médecin</b>, nouveaux cas</td><td>Seul : C9.4 à C9.11. À plusieurs : D39 à D44</td></tr>
+    <tr><td>À plusieurs, à finir</td><td>D5, D11, D12, D13, D15, D16, D18</td></tr>
+    <tr><td>Seul, changé en 0.1.2</td><td>A3.6 (boutons), C11.4 (Devin gentil)</td></tr>
+  </table>
+
+  <h2>Ce qui est déjà validé (inutile de le retester)</h2>
+  <p>Tirage des cartes et ses curseurs de chances, profils de réglages, joueurs de test, The Skeld (table d'administration, signes vitaux en Communications, évents),
+  Polus (signes vitaux au Laboratoire, consoles déplacées, évents), et les rôles Shérif, Bouffon, Maire, Ninja ainsi que le modificateur Appât <i>dans leurs cas simples</i>.
+  Le scan à position aléatoire a aussi été vu.</p>
+  <p><b>Validé par Asthmatix le 5 décembre :</b> les repères A3.3 et A3.4, toute la séance B1 sauf la couleur du résumé, la séance B2 sauf les cartes sans scanner,
+  le bouton cible du Devin (B3.1) et la séance B4 sauf deux points. Chaque vérification porte son étiquette (légende en tête de la partie B).</p>
+  <p><b>Validé par Dederlys le 7 décembre (version 0.1.1) :</b> B1.3 avec la bonne consigne, la couleur du rôle dans le résumé (B1.10), la séance du Devin maléfique (B3.2 à B3.9) et les tâches fermées du Voleur devenu imposteur (B4.4).</p>
+  <p><b>Validé par La Menace le 6 décembre (version 0.1.1) :</b> B1.10, B3.2 à B3.5, B3.7, B3.8, B4.4, les boîtes du Farceur (C1.1) et leur passage en évents (C1.2). Ceux qui ont changé depuis gardent leur étiquette et restent à revoir.</p>
+  <p><b>Validé à quatre le 7 décembre (version 0.1.2) :</b> D1 à D4, D6 à D10, D14, D17, les portails sur The Fungle (B2.1 à B2.5, B2.13), le Poseur de bombe (C2.1, C2.3 à C2.5), le Croque-mort (C5.1 à C5.3), les Amoureux (C6.1, C6.2), la pose du bouclier (C9.1), le Morphling (C11.1), le Sanglant (C12.2), le Départage (C12.4), le scan (C14.2), les jumelles réclamées (C16.2), le jeu en anglais (C17.1), les pseudos en rouge après un vol (B4.2) et le tirage des rôles en ligne.</p>
+  <p><b>Validé par Dederlys le 8 décembre :</b> le reste des séances B1 (sauf B1.19), B2, B3 et B4, les signes vitaux après un corps mangé (C8.6), le modificateur montré en partie de test (C12.5) et les listes de rôles en anglais (C17.2).</p>
+</section>
+
+<!-- ============ A : PRÉPARER ============ -->
+<h2>A. Préparer</h2>
+
+<h3><span class="id">A1</span>Installer</h3>
+<ol class="etapes">
+  <li>Décompressez <code>ProjetMogus-testeur-{VERSION}.zip</code> (clic droit, <i>Extraire tout</i>).</li>
+  <li>Double-cliquez sur <span class="btn">Installer.bat</span>. Si Windows affiche « Windows a protégé votre ordinateur » : <i>Informations complémentaires</i> puis <i>Exécuter quand même</i>.</li>
+  <li>L'installation copie le jeu dans <code>%LOCALAPPDATA%\ProjetMogus\Among Us</code> (environ 1,5 Go), y met le mod, crée le raccourci
+      <b>« Among Us - ProjetMogus »</b> sur le Bureau et installe les deux presets d'essai. Le jeu Steam n'est pas touché.</li>
+</ol>
+
+<h3><span class="id">A2</span>Les presets d'essai</h3>
+<p>Un preset est un jeu de réglages complet, prêt à charger en un clic. Deux sont fournis :</p>
+<table class="grille">
+  <tr><th style="width:32mm">Preset</th><th>Pour quoi</th><th>Ce qu'il règle</th></tr>
+  <tr><td><b>Essais-solo</b></td><td>Parties B et C, seul en partie locale</td>
+      <td>9 joueurs de test ; rôle de l'hôte « Aléatoire » ; vote des joueurs de test « Blanc » ; tous les rôles à nombre 1, chance 50 ; familiers des morts cachés ; tirage de la carte coupé (vous choisissez la carte).</td></tr>
+  <tr><td><b>Essais-groupe</b></td><td>Partie D, en ligne avec d'autres</td>
+      <td>Pas de joueur de test ; carte tirée au sort sans répétition ; tous les rôles à nombre 1, chance 50 ; Appât, Sanglant, Caméléon, Départage à 30 % ; Amoureux à 20 % ; familiers des morts cachés.</td></tr>
+</table>
+<div class="encadre">
+  <p><b>Où sont les presets ?</b> <code>%USERPROFILE%\AppData\LocalLow\Innersloth\Among Us\mira_presets\fr.projetmogus.mod\</code>
+  (collez ce chemin dans la barre d'adresse de l'Explorateur). L'installation les y copie toute seule.</p>
+  <p>Si on vous envoie un autre preset (fichier <code>.cfg</code>), déposez-le dans ce dossier, <b>jeu fermé</b>, puis lancez le jeu : il apparaît dans l'onglet Presets sous le nom du fichier.</p>
+  <p><b>Après une mise à jour, rechargez le preset.</b> Le mod garde vos anciens réglages : sans cela, les nouvelles valeurs (Médecin, Adjoint…) ne s'appliquent pas. En ligne, seuls les réglages de l'hôte comptent.</p>
+  <p>Une réinstallation remplace <i>Essais-solo</i> et <i>Essais-groupe</i> : si vous les modifiez, enregistrez-les sous un autre nom.</p>
+</div>
+
+<h3><span class="id">A3</span>Premiers repères dans le jeu</h3>
+<div class="attention">Mettez le jeu <b>en français</b> (menu principal, <i>Paramètres</i>, langue) : ce document utilise les libellés français. L'anglais sera testé à part (C17).</div>
+<ol class="etapes">
+  <li>Lancez <b>« Among Us - ProjetMogus »</b>. Le premier lancement reste <b>une à deux minutes sur un écran noir</b> : c'est normal.</li>
+  <li>Menu principal : <span class="btn">Jouer</span>, puis <span class="btn">Local</span>, puis <span class="btn">Créer une partie</span>. Choisissez la carte (The Skeld pour commencer), <b>2 imposteurs</b>, 15 joueurs au maximum, puis confirmez.
+      Vous arrivez dans le <b>salon</b> (le vaisseau d'attente).</li>
+  <li>Ouvrez les <b>réglages de la partie</b> (bouton de réglages de l'hôte en bas de l'écran du salon).<span class="etat ok">Validé 5/12</span>
+      <span class="verif">le menu s'ouvre directement sur les réglages de <b>ProjetMogus</b>, pas sur ceux du jeu de base.</span></li>
+  <li>Allez dans l'onglet <span class="btn">Presets</span> et cliquez sur <b>Essais-solo</b>.<span class="etat ok">Validé 5/12</span>
+      <span class="verif">la ligne « Profil actif : Essais-solo » s'affiche, et le bouton « Enregistrer dans Essais-solo » est visible.</span></li>
+  <li>Retournez sur les réglages du mod et descendez jusqu'au groupe <b>Développement</b>. Vous y trouvez les outils d'essai :
+    <ul>
+      <li><span class="opt">Joueurs de test (partie locale)</span> : des faux joueurs immobiles (9 avec le preset). Ils ne bougent pas, ne font pas de tâches et n'appuient sur rien.</li>
+      <li><span class="opt">Rôle de l'hôte (partie de test)</span> : le rôle que <b>vous</b> aurez.</li>
+      <li><span class="opt">Forcer le rôle d'un joueur de test</span>, <span class="opt">Rôle forcé : joueur de test n°</span>, <span class="opt">Rôle forcé de ce joueur de test</span> : donner un rôle précis à un faux joueur (Test 1, Test 2…).</li>
+      <li><span class="opt">Vote des joueurs de test</span> : Aléatoire, Blanc, Contre l'hôte, Comme l'hôte.</li>
+      <li><span class="opt">L'hôte est l'un des Amoureux</span>.</li>
+    </ul></li>
+  <li><span class="ref">A3.6</span><span class="etat change">Modifié en 0.1.2</span> Cliquez <span class="btn">Commencer</span>. En partie, en <b>haut à droite</b>, au bout de la rangée des paramètres et de la carte, deux boutons d'essai :
+    <ul>
+      <li><span class="btn">Fin</span> termine la partie tout de suite (pour voir l'écran de fin).</li>
+      <li><span class="btn">Rôle</span> change votre rôle sur-le-champ ou vous ajoute/retire un modificateur. Pas pendant une réunion.</li>
+    </ul>
+    <span class="verif">les deux boutons sont lisibles, à la taille des boutons voisins, et répondent au clic ; rien ne se chevauche, même une fois mort, quand le bouton de discussion s'ajoute à la rangée.</span></li>
+</ol>
+<div class="encadre"><b>Astuce qui sert partout :</b> pour tester un rôle qui a besoin de cadavres, prenez d'abord <b>Imposteur</b> avec <span class="btn">Rôle</span>, tuez,
+puis reprenez le rôle à tester avec <span class="btn">Rôle</span>. Gardez <b>2 imposteurs et 9 joueurs de test</b> pour que la partie ne s'arrête pas trop tôt.
+Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne repartent pas de zéro : <b>ce n'est pas un défaut</b>.</div>
+
+<!-- ============ B : SÉANCES DÉTAILLÉES ============ -->
+<h2 style="break-before: page">B. Séances détaillées (seul)</h2>
+<p>Pour chaque séance : partie locale, preset <b>Essais-solo</b> chargé, 2 imposteurs. Cochez les cases au fur et à mesure. Après chaque séance, fermez le jeu et lancez <span class="btn">Envoyer-journaux.bat</span> si quelque chose a cloché.</p>
+
+<h3>Lire les étiquettes</h3>
+  <table class="grille" style="font-size:9.3pt">
+    <tr><th style="width:52mm">Étiquette</th><th>Ce qu'il faut faire</th></tr>
+    <tr><td><span class="etat ok" style="margin:0">Validé 5/12</span></td><td>Déjà vu en jeu. Case cochée et texte grisé : passez si vous manquez de temps.</td></tr>
+    <tr><td><span class="etat corrige" style="margin:0">Corrigé en 0.1.3</span></td><td>Bug trouvé puis corrigé : <b>à retester en priorité</b>.</td></tr>
+    <tr><td><span class="etat change" style="margin:0">Modifié en 0.1.3</span> <span class="etat change">Nouveau</span></td><td>Fonction changée ou ajoutée, pas encore vue en jeu : <b>à tester en priorité</b>, même si l'ancienne version était validée. Même chose pour les étiquettes 0.1.2 : elles attendent encore un essai.</td></tr>
+    <tr><td><span class="etat retest" style="margin:0">À retester</span></td><td>Pas encore vu, ou résultat à préciser (la consigne dit quoi noter).</td></tr>
+    <tr><td><span class="etat bug" style="margin:0">Bug ouvert</span></td><td>Défaut connu, pas encore corrigé. Rien à faire, sauf si vous voyez autre chose.</td></tr>
+    <tr><td><span class="etat reserve" style="margin:0">Réservé à Dederlys</span></td><td>Demande une préparation que seul le développeur peut faire. Ne pas tester.</td></tr>
+  </table>
+
+<h3><span class="id">B1</span>Séance 1 — Répartition des rôles et résumé de fin (30 min)</h3>
+<div class="reglages"><b class="titre">Réglages de départ</b>
+<ul>
+  <li>Preset <b>Essais-solo</b>, carte The Skeld, 2 imposteurs.</li>
+  <li>Groupe Développement : <span class="opt">Rôle de l'hôte</span> = <span class="val">Aléatoire</span>, <span class="opt">Forcer le rôle d'un joueur de test</span> = <span class="val">décoché</span>.</li>
+  <li>Onglet Rôles : Bouffon, Pyromane, Vautour à nombre <span class="val">1</span>, chance <span class="val">50</span> (déjà le cas avec le preset). <b>À changer vous-même</b> : Voleur, le quatrième rôle neutre, à nombre <span class="val">0</span> (le preset le met à 1).</li>
+</ul></div>
+<ul class="cases">
+  <li class="fait"><span class="ref">B1.1</span><span class="etat ok">Validé 5/12</span> Dans les réglages du mod, trouvez le groupe <b>Répartition des rôles</b> : <span class="opt">Rôles d'équipier</span> (4), <span class="opt">Rôles neutres</span> (1), <span class="opt">Imposteurs avec un rôle spécial</span> (1).
+    <span class="verif">les trois réglages sont là, textes lisibles.</span></li>
+  <li class="fait"><span class="ref">B1.2</span><span class="etat ok">Validé 5/12</span> Mettez <span class="opt">Rôles neutres</span> sur <span class="val">2</span>. Cliquez <span class="btn">Commencer</span>, regardez votre rôle, puis <span class="btn">Fin</span>. Recommencez 3 fois.
+    <span class="verif">sur l'écran de fin, le « Résumé de la partie » en haut à gauche montre <b>exactement 2 rôles neutres</b> à chaque partie (Bouffon, Pyromane ou Vautour).</span></li>
+  <li class="fait"><span class="ref">B1.3</span><span class="etat ok">Validé 7/12</span> <span class="opt">Rôles neutres</span> toujours sur <span class="val">2</span>. Onglet Rôles : Pyromane, Vautour <b>et Voleur</b> à nombre <span class="val">0</span>, seul le Bouffon reste à 1. Une partie, puis <span class="btn">Fin</span>.
+    <span class="verif">un seul neutre (le Bouffon). La ligne orange « Répartition des rôles : tout ne pourra pas être donné » dans le salon est <b>normale ici</b> : 2 neutres demandés, 1 seul réglé.</span></li>
+  <li class="fait"><span class="ref">B1.4</span><span class="etat ok">Validé 5/12</span> Remettez Pyromane et Vautour à 1. Mettez le <b>Maire</b> à chance <span class="val">100</span> et le <b>Shérif</b> à chance <span class="val">0</span>. Deux parties.
+    <span class="verif">le Maire est présent à chaque partie, le Shérif jamais.</span></li>
+  <li class="fait"><span class="ref">B1.5</span><span class="etat ok">Validé 5/12</span> <span class="opt">Imposteurs avec un rôle spécial</span> sur <span class="val">1</span>, <b>Ninja</b> et <b>Poseur de bombe</b> à chance <span class="val">100</span>. Deux parties.
+    <span class="verif">un seul des deux à chaque partie ; l'autre imposteur est un simple « Imposteur ».</span></li>
+  <li class="fait"><span class="ref">B1.6</span><span class="etat ok">Validé 5/12</span> <b>Avertissement dans le salon.</b> Remettez <span class="opt">Rôles neutres</span> = 2 et 9 joueurs de test : aucune ligne orange en haut de l'écran.
+    Baissez <span class="opt">Joueurs de test</span> à <span class="val">2</span>.
+    <span class="verif">en moins d'une seconde, une ligne orange « Répartition des rôles : tout ne pourra pas être donné » apparaît en haut ; elle ne cache ni le bouton Commencer ni le compte des joueurs.</span></li>
+  <li class="fait"><span class="ref">B1.7</span><span class="etat ok">Validé 8/12</span> Remettez 9 joueurs de test. Réglage <span class="opt">Imposteurs</span> du jeu sur <span class="val">1</span> : essayez de monter <span class="opt">Imposteurs avec un rôle spécial</span> à 2.
+    Passez ensuite <span class="opt">Imposteurs</span> à <span class="val">3</span>, montez <span class="opt">Imposteurs avec un rôle spécial</span> à <span class="val">3</span> en ne laissant qu'un seul rôle d'imposteur au-dessus de 0, et fermez le menu. Enfin, remettez <span class="opt">Imposteurs</span> sur <span class="val">1</span> et fermez le menu.
+    <span class="verif">avec 1 imposteur, le réglage reste bloqué à 1 ; avec 3, une ligne « 3 rôle(s) d'imposteur demandé(s), 1 réglé(s)… » ; de retour à 1, <b>le réglage redescend tout seul à 1</b>, une ligne orange « … réduit de 3 à 1 » l'annonce une dizaine de secondes, et l'autre ligne disparaît. Remettez 2 imposteurs pour la suite.</span></li>
+  <li class="fait"><span class="ref">B1.8</span><span class="etat ok">Validé 5/12</span> Laissez un avertissement affiché et lancez la partie.
+    <span class="verif">après l'introduction, la même ligne orange (« … tout n'a pas pu être donné ») reste une dizaine de secondes, puis disparaît.</span></li>
+  <li class="fait"><span class="ref">B1.9</span><span class="etat ok">Validé 5/12</span> Dernier essai : <span class="opt">Rôle de l'hôte</span> = <span class="val">Maire</span> avec le Maire à nombre 0.
+    <span class="verif">vous êtes Maire quand même.</span></li>
+  <li class="fait"><span class="ref">B1.10</span><span class="etat ok">Validé 8/12</span> <b>Résumé de fin</b>, à regarder sur l'un des écrans de fin.
+    <span class="verif">bloc collé en haut à gauche, sans mordre sur le titre ni sur les personnages ; pseudo blanc pour un vivant, gris pour un mort ; <b>rôle écrit à la couleur du rôle, sans code entre chevrons</b> ;
+    parties séparées par un tiret, tâches entre parenthèses : « Bleu - Shérif (Appât) - tué par Rouge - (3/8) » ; vivants d'abord, morts ensuite. Les joueurs de test n'ont pas de tâches.</span></li>
+  <li class="fait"><span class="ref">B1.11</span><span class="etat ok">Validé 8/12</span> Réglages du mod, groupe <b>The Skeld</b> : cochez <span class="opt">Meurtre propre à la carte</span> et mettez <span class="opt">Délai entre deux meurtres</span> à <span class="val">60</span>. <span class="opt">Rôle de l'hôte</span> = <span class="val">Imposteur</span>, une partie sur The Skeld, tuez un joueur.
+    <span class="verif">sous cette case, il n'y a plus que le délai et la distance de meurtre, <b>pas de nombre d'imposteurs</b> ; après le meurtre, le délai repart de 60 s ; le résumé montre bien 2 imposteurs, comme dans les réglages du jeu.</span></li>
+  <li class="fait"><span class="ref">B1.12</span><span class="etat ok">Validé 8/12</span> Groupe Développement : parcourez <span class="opt">Rôle de l'hôte</span>, puis <span class="opt">Rôle forcé de ce joueur de test</span>.
+    <span class="verif">« Aléatoire » en premier, puis tous les rôles par ordre alphabétique ; le rôle choisi est bien celui que vous recevez.</span></li>
+  <li class="fait"><span class="ref">B1.13</span><span class="etat ok">Validé 8/12</span> <b>Réglages du mod.</b> Dans le salon, ouvrez une fois les réglages du mod et dépliez les groupes.
+    <span class="petit">Le plantage à l'ouverture, vu une seule fois en 0.1.2, ne se provoque pas exprès : il est surveillé au fil des parties. <b>Si le jeu se ferme tout seul</b>, à n'importe quel moment, notez l'heure et lancez <span class="btn">Envoyer-journaux.bat</span>.</span>
+    <span class="verif">les chances de carte ont toujours leur curseur et la ligne « Total des chances » ; avec <span class="opt">Imposteurs</span> sur <span class="val">1</span>, <span class="opt">Imposteurs avec un rôle spécial</span> ne dépasse toujours pas 1.</span></li>
+  <li class="fait"><span class="ref">B1.14</span><span class="etat ok">Validé 8/12</span> <b>Réglages propres à une carte.</b> Dans les réglages du jeu, mettez la distance de meurtre sur <span class="val">Courte</span> et le délai sur <span class="val">22,5</span>. Groupe <b>The Skeld</b> du mod : décochez puis cochez <span class="opt">Meurtre propre à la carte</span>.
+    Changez ensuite le délai de la carte, puis décochez et recochez la case. Essayez aussi les trois autres cases (vision, tâches, réunions) et une autre carte.
+    Enfin, réglez le délai de la carte sur <span class="val">60</span>, enregistrez un preset, décochez la case et rechargez ce preset.
+    <span class="verif">à chaque fois qu'on coche, les valeurs sont celles des réglages de base (ici Courte et 22,5 s) ; pour les tâches, celles du groupe « Tâches (toutes les cartes) » s'il est activé. Le preset rechargé remet bien <b>60</b>.</span></li>
+  <li class="fait"><span class="ref">B1.15</span><span class="etat ok">Validé 8/12</span> <b>Onglet Modificateurs</b> des réglages du mod. Changez un nombre et une chance, dépassez une limite, ouvrez la <b>roue</b> de l'Appât puis revenez par « Retour aux modificateurs ». Fermez aussi le menu depuis cette page, puis rouvrez-le. Rechargez enfin un preset.
+    <span class="verif">présenté comme l'onglet Rôles : une ligne pour Amoureux, Appât, Caméléon, Départage et Sanglant, avec nombre et chance bien alignés ; Amoureux (nombre de couples) et Départage se règlent sur <b>0 ou 1</b>, les autres de <b>0 à 15</b>, et Départage n'a pas de roue ; le retour a une <b>flèche vers la gauche</b>, devant le texte, qui s'éclaire au survol ; au-delà d'une limite, on repart de l'autre ; la roue montre les autres réglages ; les lignes suivent le preset. Les Amoureux ne sont plus dans les réglages généraux.</span></li>
+  <li class="fait"><span class="ref">B1.16</span><span class="etat ok">Validé 8/12</span> <b>Icônes des rôles et des modificateurs.</b> Parcourez les onglets <b>Rôles</b> et <b>Modificateurs</b> des réglages du mod, jusqu'en bas.
+    <span class="verif">chaque ligne a son icône à gauche du nom, de la même taille partout, sans toucher le texte ; en faisant défiler, elle disparaît au bord de la liste comme le reste de la ligne.</span></li>
+  <li class="fait"><span class="ref">B1.17</span><span class="etat ok">Validé 8/12</span> <b>Partage des modificateurs.</b> Réglez Appât, Sanglant et Caméléon sur <span class="val">15</span> et <span class="val">100 %</span>, Amoureux et Départage sur <span class="val">1</span> et <span class="val">100 %</span>. Lancez une partie à 10 joueurs, puis finissez-la avec le bouton <span class="btn">Fin</span>.
+    <span class="verif">dans le résumé de fin : un couple, un Départage, et 2 ou 3 joueurs pour chacun des trois autres ; jamais deux modificateurs sur un joueur.</span></li>
+  <li class="fait"><span class="ref">B1.18</span><span class="etat ok">Validé 8/12</span> <b>Panneau du rôle.</b> En partie, ouvrez le panneau sous la liste des tâches, avec deux ou trois rôles différents.
+    <span class="verif">la description tient sur plusieurs lignes, à peu près dans la largeur du panneau des tâches, sans sortir de l'écran ; l'onglet à droite reste accessible pour refermer ; jeu en français, le titre est « Ton rôle : … ».</span></li>
+  <li><span class="ref">B1.19</span><span class="etat change">Corrigé en 0.1.4</span> <b>Tâches en double sur la carte.</b> The Skeld, <b>3 tâches communes</b> (il n'y en a que deux différentes, l'une est donc en double). Ouvrez et fermez la carte plusieurs fois, faites la tâche en double <b>autant de fois que demandé</b>, puis rouvrez la carte.
+    <span class="verif">une fois les deux exemplaires faits, le repère jaune a disparu ; après le premier seulement, il est encore là.</span></li>
+</ul>
+<p class="petit">À la fin de la séance, rechargez le preset Essais-solo (onglet Presets) pour repartir des bons réglages.</p>
+
+<h3><span class="id">B2</span>Séance 2 — Faiseur de portails et bouton « Rôle » (30 min)</h3>
+<div class="reglages"><b class="titre">Réglages de départ</b>
+<ul>
+  <li>Preset <b>Essais-solo</b>, carte <b>The Skeld</b>, 2 imposteurs.</li>
+  <li><span class="opt">Rôle de l'hôte</span> = <span class="val">Faiseur de portails</span>.</li>
+</ul></div>
+<ul class="cases">
+  <li class="fait"><span class="ref">B2.1</span><span class="etat ok">Validé 7/12</span> En partie, cliquez <span class="btn">Portail</span> (en bas à droite) pour poser le premier portail.
+    <span class="verif">le socle posé ressemble au scanner de l'infirmerie de Polus, <b>en violet</b>, sous vos pieds, à moitié transparent tant que les portails ne sont pas actifs.</span></li>
+  <li class="fait"><span class="ref">B2.2</span><span class="etat ok">Validé 7/12</span> Éloignez-vous (une salle plus loin), attendez la fin du délai du bouton, posez le second portail.
+    <span class="verif">le bouton <span class="btn">Portail</span> disparaît aussitôt.</span></li>
+  <li class="fait"><span class="ref">B2.3</span><span class="etat ok">Validé 7/12</span> Appelez une réunion (bouton d'urgence de la cafétéria), passez le vote (Blanc).
+    <span class="verif">après la réunion, <b>deux boutons</b> apparaissent, chacun au nom de la salle d'un portail, texte lisible.</span></li>
+  <li class="fait"><span class="ref">B2.4</span><span class="etat ok">Validé 7/12</span> Sur un portail, cliquez le bouton de l'autre salle (celui du portail où vous êtes est grisé).
+    <span class="verif">vous restez immobile 2 s avec un décompte sur le bouton, puis arrivez au portail choisi et pouvez marcher aussitôt ; les deux boutons repartent avec leur délai ; les <b>anneaux de l'animation sont violets</b> (pas verts), rapides, et <b>c'est l'animation</b> qui s'arrête à l'arrivée, pas vous.</span></li>
+  <li class="fait"><span class="ref">B2.5</span><span class="etat ok">Validé 7/12</span> Loin des portails, essayez chacun des deux boutons.
+    <span class="verif">le Faiseur peut rejoindre le portail de son choix de n'importe où (réglage <span class="opt">Le Faiseur rejoint un portail de n'importe où</span>, coché par défaut).</span></li>
+  <li class="fait"><span class="ref">B2.6</span><span class="etat ok">Validé 5/12</span> Réunion suivante :
+    <span class="verif">dans la discussion, une ligne « Portails : un joueur de couleur claire/sombre est passé il y a N s ».</span></li>
+  <li class="fait"><span class="ref">B2.7</span><span class="etat ok">Validé 5/12</span> Allez à l'infirmerie : <span class="verif">le vrai scanner reste vert et fonctionne (faites la tâche Scan si vous l'avez : <b>pas encore vu avec la tâche</b>).</span></li>
+  <li class="fait"><span class="ref">B2.8</span><span class="etat ok">Validé 8/12</span> <b>Bouton « Rôle »</b>, hors réunion : cliquez <span class="btn">Rôle</span>.
+    <span class="verif">une fenêtre s'ouvre, cases <b>sur fond blanc</b> ; la liste <b>défile</b> à la molette, en la faisant glisser ou par la barre à droite (rôles, puis modificateurs « Appât : non porté »…).</span></li>
+  <li class="fait"><span class="ref">B2.9</span><span class="etat ok">Validé 5/12</span> Choisissez <b>Imposteur</b>, puis rouvrez et choisissez <b>Shérif</b>.
+    <span class="verif">message « Nouveau rôle : … » ; le bouton de meurtre puis le bouton <span class="btn">Tirer</span> apparaissent ; les boutons du Faiseur de portails ont disparu.</span></li>
+  <li class="fait"><span class="ref">B2.10</span><span class="etat ok">Validé 5/12</span> Rouvrez, descendez jusqu'aux modificateurs, cliquez <b>Appât</b>, puis encore une fois.
+    <span class="verif">« Modificateur ajouté : Appât » et la case passe à « porté », puis « Modificateur retiré : Appât ».</span></li>
+  <li class="fait"><span class="ref">B2.11</span><span class="etat ok">Validé 5/12</span> Pendant une réunion, cherchez le bouton <span class="btn">Rôle</span>.
+    <span class="verif">il n'est <b>pas affiché</b> pendant la réunion, et revient après.</span></li>
+  <li class="fait"><span class="ref">B2.12</span><span class="etat ok">Validé 8/12</span> Avec <span class="btn">Rôle</span>, redevenez <b>Équipier</b>, puis approchez-vous d'un portail.
+    <span class="verif">pas de bouton en plus : <b>le bouton Utiliser devient <span class="btn">Entrer</span></b> près du portail, et redevient normal quand on s'éloigne ; il vous envoie à l'autre portail.</span></li>
+  <li class="fait"><span class="ref">B2.13</span><span class="etat ok">Validé 7/12</span> Portail sur <b>The Airship</b> ou <b>The Fungle</b> (pas de scanner sur ces cartes).
+    <span class="verif">le même portail violet que sur les autres cartes.</span>
+    <span class="petit">En 0.1.0, un bol de rubis rouges (tâche de la corde, près de la carrière) remplaçait le socle sur The Fungle.</span></li>
+  <li class="fait"><span class="ref">B2.14</span><span class="etat ok">Validé 8/12</span> <b>Priorité des tâches.</b> Nouvelle partie en Faiseur de portails : posez un portail <b>tout près d'une de vos tâches</b>, l'autre ailleurs, puis réunion. Avec <span class="btn">Rôle</span>, redevenez <b>Équipier</b> et revenez à cette tâche.
+    <span class="verif">à portée de la tâche, le bouton reste <span class="btn">Utiliser</span> et ouvre la tâche ; un peu plus loin, près du portail seulement, il devient <span class="btn">Entrer</span> et, au clic, vous envoie à l'autre portail. Pareil avec une console de sabotage ou le bouton d'urgence.</span></li>
+  <li class="fait"><span class="ref">B2.15</span><span class="etat ok">Validé 8/12</span> Même chose en portant un <b>familier</b>, près d'un portail et loin des tâches.
+    <span class="verif">c'est <span class="btn">Entrer</span> qui s'affiche, pas Caresser ; loin du portail, Caresser revient.</span></li>
+  <li class="fait"><span class="ref">B2.16</span><span class="etat ok">Validé 8/12</span> <b>Noms des boutons.</b> Une partie avec les deux portails dans la <b>même salle</b>, une autre avec un portail dans un <b>couloir</b> (ou en extérieur sur Polus). Réunion à chaque fois.
+    <span class="verif">même salle : le nom est suivi de 1 et de 2 ; couloir ou extérieur : « Près : » et la salle la plus proche. Les textes tiennent sous les boutons.</span></li>
+  <li class="fait"><span class="ref">B2.17</span><span class="etat ok">Validé 8/12</span> <b>Aspect d'<span class="btn">Entrer</span>.</b> Avec un autre rôle que le Faiseur de portails, approchez-vous d'un portail actif, passez, puis restez près de l'autre portail jusqu'à la fin du délai.
+    <span class="verif">passage possible : icône <b>en couleurs, sans voile gris</b> ; pendant le délai : voile qui diminue et décompte ; à la fin du délai, l'icône redevient nette. Loin du portail, Utiliser est grisé comme d'habitude.</span></li>
+</ul>
+
+<h3><span class="id">B3</span>Séance 3 — Devin maléfique (30 min)</h3>
+<p>C'est le rôle le plus risqué : toute son interface en réunion est neuve.</p>
+<div class="reglages"><b class="titre">Réglages de départ</b>
+<ul>
+  <li>Preset <b>Essais-solo</b>, 2 imposteurs, n'importe quelle carte.</li>
+  <li><span class="opt">Rôle de l'hôte</span> = <span class="val">Devin maléfique</span>.</li>
+  <li><span class="opt">Forcer le rôle d'un joueur de test</span> = <span class="val">coché</span>, <span class="opt">Rôle forcé : joueur de test n°</span> = <span class="val">1</span>,
+      <span class="opt">Rôle forcé de ce joueur de test</span> = <span class="val">Shérif</span>.</li>
+  <li><span class="opt">Vote des joueurs de test</span> = <span class="val">Blanc</span>.</li>
+</ul></div>
+<ul class="cases">
+  <li class="fait"><span class="ref">B3.1</span><span class="etat ok">Validé 5/12</span> Appelez une réunion et attendez la <b>phase de vote</b>.
+    <span class="verif">un bouton cible apparaît à gauche du pseudo de chaque joueur vivant non imposteur, bien placé ; rien pendant la discussion.</span></li>
+  <li class="fait"><span class="ref">B3.2</span><span class="etat ok">Validé 8/12</span> Cliquez le bouton cible de <b>Test 1</b>.
+    <span class="verif">une fenêtre s'ouvre avec une case par rôle, <b>sur fond blanc</b> (pas votre plaque de pseudo) et bien lisible ; ni « Devin maléfique » ni rôle de fantôme ; la liste <b>défile</b> à la molette, en la faisant glisser ou par la barre à droite.</span></li>
+  <li class="fait"><span class="ref">B3.3</span><span class="etat ok">Validé 8/12</span> Faites d'abord glisser la liste <b>en partant d'une case</b>, puis cliquez <b>Shérif</b>.
+    <span class="verif">glisser ne tue personne ; au clic, le tir part aussitôt, <b>sans confirmation</b>, avec le <b>bruit d'un meurtre</b> : Test 1 meurt aussitôt, sa case est barrée ; le vote se termine quand tous les vivants restants ont voté.</span></li>
+  <li class="fait"><span class="ref">B3.4</span><span class="etat ok">Validé 7/12</span> Après la réunion : <span class="verif">la partie continue, pas de corps pour Test 1.</span></li>
+  <li class="fait"><span class="ref">B3.5</span><span class="etat ok">Validé 8/12</span> Réunion suivante : devinez un <b>mauvais</b> rôle sur un autre joueur.
+    <span class="verif">c'est vous qui mourez (animation de mort et <b>bruit d'un meurtre</b>), case barrée.</span></li>
+  <li class="fait"><span class="ref">B3.6</span><span class="etat ok">Validé 7/12</span> Toujours dans cette réunion, maintenant mort :
+    <span class="verif">sous chaque pseudo, le rôle de chacun. Les joueurs de test n'ont pas de tâches : le compteur « (3/8) » se vérifie à plusieurs (D17).</span></li>
+  <li class="fait"><span class="ref">B3.7</span><span class="etat ok">Validé 7/12</span> <span class="btn">Fin</span>. Sur l'écran de fin :
+    <span class="verif">résumé : « deviné par &lt;vous&gt; » pour Test 1, « s'est trompé de devinette » pour vous.</span></li>
+  <li class="fait"><span class="ref">B3.8</span><span class="etat ok">Validé 7/12</span> Nouvelle partie, Test 1 forcé en <b>Bouffon</b>, devinez-le juste.
+    <span class="verif">il meurt sans gagner.</span></li>
+  <li class="fait"><span class="ref">B3.9</span><span class="etat ok">Validé 7/12</span> Votes blancs, devinez juste sur Test 1 :
+    <span class="verif">le vote du joueur deviné ne compte plus ; il y a autant de votes blancs que de joueurs vivants.</span></li>
+  <li class="fait"><span class="ref">B3.10</span><span class="etat ok">Validé 8/12</span> Nouvelle partie, <span class="opt">Vote des joueurs de test</span> = <span class="val">Contre l'hôte</span>. En réunion, ne votez pas, attendez que tous les joueurs de test aient voté, puis devinez <b>faux</b>.
+    <span class="verif">vous mourez et les votes contre vous sont rendus ; personne n'est éliminé. Les joueurs de test ne revotent pas : le vote se termine à la fin du temps, c'est normal.</span></li>
+</ul>
+
+<h3><span class="id">B4</span>Séance 4 — Voleur (30 min)</h3>
+<p>Le Voleur change de rôle en pleine partie : une première pour le mod.</p>
+<div class="reglages"><b class="titre">Réglages de départ</b>
+<ul>
+  <li>Preset <b>Essais-solo</b>, 2 imposteurs, The Skeld.</li>
+  <li><span class="opt">Rôle de l'hôte</span> = <span class="val">Voleur</span> ; joueur de test n° 1 forcé en <span class="val">Imposteur</span>.</li>
+</ul></div>
+<ul class="cases">
+  <li class="fait"><span class="ref">B4.1</span><span class="etat ok">Validé 5/12</span> Avant tout vol, faites une ou deux tâches.
+    <span class="verif">vos consoles sont en surbrillance et s'ouvrent ; la barre de tâches de l'équipage <b>ne bouge pas</b>.</span></li>
+  <li class="fait"><span class="ref">B4.2</span><span class="etat ok">Validé 7/12</span> Allez près de Test 1, cliquez <span class="btn">Voler</span> (même touche que Tuer).
+    <span class="verif">Test 1 meurt ; <span class="btn">Voler</span> disparaît ; le bouton de meurtre et le sabotage apparaissent ; les pseudos des autres imposteurs passent en rouge aussitôt. S'il manque un bouton, notez lequel.</span></li>
+  <li class="fait"><span class="ref">B4.3</span><span class="etat ok">Validé 5/12</span> <span class="verif">juste après le vol, le bouton de meurtre est en délai complet.</span></li>
+  <li class="fait"><span class="ref">B4.4</span><span class="etat ok">Validé 8/12</span> Devenu imposteur, ouvrez la carte : les repères jaunes de vos tâches restantes sont toujours là (validé le 5/12).
+    Allez à l'une de ces tâches et appuyez sur <span class="btn">Utiliser</span>.
+    <span class="verif">la console de tâche ne s'ouvre pas. Les consoles de réparation d'un sabotage, elles, doivent toujours s'ouvrir.</span></li>
+  <li class="fait"><span class="ref">B4.5</span><span class="etat ok">Validé 5/12</span> Tuez tous les autres.
+    <span class="verif">victoire des imposteurs avec vous ; Test 1 (« rôle volé par … ») n'est pas parmi les gagnants.</span></li>
+  <li class="fait"><span class="ref">B4.6</span><span class="etat ok">Validé 5/12</span> Nouvelle partie, Test 1 forcé en <b>Shérif</b>, volez-le.
+    <span class="verif">vous avez <span class="btn">Tirer</span> en délai ; vos tâches comptent maintenant dans la barre de l'équipage.</span></li>
+  <li class="fait"><span class="ref">B4.7</span><span class="etat ok">Validé 5/12</span> Nouvelle partie, Test 1 non forcé : volez un équipier ordinaire.
+    <span class="verif">la cible survit, c'est vous qui mourez (« a voulu voler un innocent »).</span></li>
+  <li class="fait"><span class="ref">B4.8</span><span class="etat ok">Validé 8/12</span> <b>Tâches du Voleur dans le résumé.</b> Nouvelle partie en Voleur : faites une ou deux tâches, ne volez personne, puis <span class="btn">Fin</span>. Recommencez en volant un <b>Shérif</b>, puis un <b>Imposteur</b>.
+    <span class="verif">votre ligne finit par vos tâches, par exemple « (2/10) », en Voleur et en Shérif volé ; pas de compteur si vous avez volé un imposteur.</span></li>
+  <li class="fait"><span class="ref">B4.9</span><span class="etat ok">Validé 8/12</span> <b>Couleur des pseudos avec le bouton <span class="btn">Rôle</span>.</b> Nouvelle partie, <span class="opt">Rôle de l'hôte</span> = <span class="val">Équipier</span>, Test 1 forcé en Imposteur. Passez <b>Imposteur</b> avec <span class="btn">Rôle</span>, puis de nouveau <b>Équipier</b>.
+    <span class="verif">le pseudo de Test 1 passe en rouge dès que vous êtes imposteur, et redevient blanc ensuite.</span></li>
+</ul>
+
+<!-- ============ C : SÉANCES RAPIDES ============ -->
+<h2 style="break-before: page">C. Séances rapides (seul)</h2>
+<p>Même principe que la partie B, en plus court : preset <b>Essais-solo</b>, partie locale, 2 imposteurs, 9 joueurs de test. « Hôte X » veut dire <span class="opt">Rôle de l'hôte</span> = X.
+« Test 1 en Y » veut dire : forcer le joueur de test n° 1 en Y. Les boutons des rôles sont en bas à droite.</p>
+
+<div class="deux-col">
+<div>
+<h3><span class="id">C1</span>Farceur</h3>
+<p class="petit">Hôte Farceur, The Skeld puis les autres cartes.</p>
+<ul class="cases">
+  <li><span class="ref">C1.1</span><span class="etat corrige">Corrigé en 0.1.3</span> Posez trois boîtes (<span class="btn">Boîte</span>) : visibles chez vous, sous les joueurs, plus petites qu'avant.</li>
+  <li class="fait"><span class="ref">C1.2</span><span class="etat ok">Validé 6/12</span> Après une réunion, les boîtes sont des évents : entrer, suivre les flèches, sortir.</li>
+  <li><span class="ref">C1.3</span><span class="etat corrige">Corrigé en 0.1.3</span> Après cette réunion, <span class="btn">Lumières</span> <b>remplace</b> <span class="btn">Boîte</span> (avant, les deux restaient) ; décompte de 10 s sur le bouton, utilisable <b>une seule fois</b> par partie.</li>
+  <li><span class="ref">C1.4</span><span class="btn">Rôle</span> → Imposteur : impossible d'entrer dans les boîtes.</li>
+  <li><span class="ref">C1.5</span>Refaire sur MIRA HQ, Polus, The Airship, The Fungle.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C2</span>Poseur de bombe</h3>
+<p class="petit">Hôte Poseur de bombe.</p>
+<ul class="cases">
+  <li class="fait"><span class="ref">C2.1</span><span class="etat ok">Validé 7/12</span> <span class="btn">Bombe</span> au milieu de joueurs de test : clignotement qui accélère, explosion à 20 s, tous ceux du rayon meurent.</li>
+  <li><span class="ref">C2.2</span>Caché dans un évent tout près de la bombe : vous survivez. (Resté dans le rayon, vous mourez : vu le 7/12.)</li>
+  <li class="fait"><span class="ref">C2.3</span><span class="etat ok">Validé 7/12</span> Réunion pendant le compte à rebours : la bombe disparaît sans exploser.</li>
+  <li class="fait"><span class="ref">C2.4</span><span class="etat ok">Validé 7/12</span> Près de votre bombe, <span class="btn">Désamorcer</span> 3 s : elle disparaît ; s'éloigner avant annule.</li>
+  <li class="fait"><span class="ref">C2.5</span><span class="etat ok">Validé 7/12</span> Résumé : « a explosé avec la bombe de … ».</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C3</span>Échangeur</h3>
+<p class="petit">Hôte Échangeur, vote des joueurs de test « Contre l'hôte ».</p>
+<ul class="cases">
+  <li><span class="ref">C3.1</span>En réunion, cochez vous-même et Test 1, puis la coche verte de confirmation.</li>
+  <li><span class="ref">C3.2</span><span class="etat change">Nouveau en 0.1.3</span> Aux résultats, <b>les deux cartes glissent</b> l'une à la place de l'autre ; les votes contre vous vont à Test 1, qui est éliminé.</li>
+  <li><span class="ref">C3.3</span>Bouton d'urgence refusé : « L'Échangeur ne peut pas appeler de réunion d'urgence. »</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C4</span>Adjoint</h3>
+<p class="petit">Hôte Adjoint, Test 1 en Shérif, vote « Comme l'hôte ».</p>
+<ul class="cases">
+  <li><span class="ref">C4.1</span><span class="btn">Menotter</span> : 3 usages, délai 30 s.</li>
+  <li><span class="ref">C4.2</span><span class="etat change">Modifié en 0.1.3</span> Preset rechargé, votez contre Test 1 : à la sortie de réunion, vous êtes Shérif, avec <span class="btn">Tirer</span> et sans <span class="btn">Menotter</span>. <span class="btn">Fin</span> : « Adjoint → Shérif » dans le résumé.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C5</span>Croque-mort</h3>
+<p class="petit">Hôte Croque-mort.</p>
+<ul class="cases">
+  <li class="fait"><span class="ref">C5.1</span><span class="etat ok">Validé 7/12</span> Tuez, puis <span class="btn">Traîner</span> : le corps suit ; le bouton devient <span class="btn">Lâcher</span>.</li>
+  <li class="fait"><span class="ref">C5.2</span><span class="etat ok">Validé 7/12</span> En traînant, impossible de tuer.</li>
+  <li class="fait"><span class="ref">C5.3</span><span class="etat ok">Validé 7/12</span> Évent avec le corps : il disparaît, puis ressort avec vous.</li>
+  <li><span class="ref">C5.4</span>Si vous restez bloqué sur « Lâcher », notez-le. (Pas arrivé le 7/12.)</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C6</span>Amoureux</h3>
+<p class="petit"><span class="opt">L'hôte est l'un des Amoureux</span> coché, hôte Imposteur, <b>5</b> joueurs de test.</p>
+<ul class="cases">
+  <li class="fait"><span class="ref">C6.1</span><span class="etat ok">Validé 7/12</span> Ligne « ♥ Amoureux de X », cœur rose après les deux pseudos.</li>
+  <li class="fait"><span class="ref">C6.2</span><span class="etat ok">Validé 7/12</span> Tuez jusqu'à 3 vivants : écran rose « Les Amoureux gagnent ».</li>
+  <li><span class="ref">C6.3</span><span class="opt">Les deux amoureux meurent ensemble</span> : tuer son partenaire tue l'hôte aussi.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C7</span>Pyromane</h3>
+<p class="petit">Hôte Pyromane, <b>3</b> joueurs de test.</p>
+<ul class="cases">
+  <li><span class="ref">C7.1</span><span class="btn">Arroser</span> 1 s près d'un joueur ; pseudo orange ; « Arrosés : 1/3 ».</li>
+  <li><span class="ref">C7.2</span>Tous arrosés : <span class="btn">Allumer</span> ; écran orange « Le Pyromane gagne ».</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C8</span>Médium, Vautour, Traqueur, Détective</h3>
+<p class="petit">Hôte Imposteur, tuez 3 joueurs (un derrière un mur), réunion, puis <span class="btn">Rôle</span> tour à tour.</p>
+<ul class="cases">
+  <li><span class="ref">C8.1</span>Médium : âmes là où ils sont tombés ; <span class="btn">Interroger</span> 1 s : réponse en bas de l'écran.</li>
+  <li><span class="ref">C8.2</span>Vautour : flèches brunes vers les corps ; <span class="btn">Manger</span> ; le corps disparaît.</li>
+  <li><span class="ref">C8.3</span>Traqueur : <span class="btn">Traquer</span> un vivant (flèche violette) ; <span class="btn">Corps</span> : flèches blanches 5 s.</li>
+  <li><span class="ref">C8.4</span>Détective : empreintes colorées sous les joueurs ; signaler un corps récent donne un indice.</li>
+  <li><span class="ref">C8.5</span><span class="etat corrige">Corrigé en 0.1.4</span> Vautour, <span class="opt">Corps à manger pour gagner</span> = <span class="val">4</span> : tuez 4 joueurs sans réunion, <span class="btn">Rôle</span> → Vautour, mangez-les : « Corps mangés : 3/4 » et la partie continue, puis « Le Vautour gagne » au <b>quatrième</b>.</li>
+  <li class="fait"><span class="ref">C8.6</span><span class="etat ok">Validé 8/12</span> Signes vitaux : l'affichage du mort change quand le Vautour a mangé son corps.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C9</span>Médecin</h3>
+<p class="petit">Hôte Médecin. Un seul bouclier par partie : posez-le d'abord, puis changez de rôle avec <span class="btn">Rôle</span>. Une nouvelle partie par cas.</p>
+<ul class="cases">
+  <li class="fait"><span class="ref">C9.1</span><span class="etat ok">Validé 7/12</span> <span class="btn">Bouclier</span> sur un joueur : contour bleu clair.</li>
+  <li><span class="ref">C9.2</span><span class="etat corrige">Corrigé en 0.1.3</span> <span class="btn">Rôle</span> → Imposteur, cliquez très vite sur Tuer contre le protégé : échec, éclair bleu <b>qui s'éteint</b> après le dernier clic.</li>
+  <li><span class="ref">C9.3</span>Signaler un autre corps en Médecin : « Rapport du Médecin : … il y a N s ».</li>
+  <li><span class="ref">C9.4</span>Test 1 en Imposteur, protégé : <span class="btn">Tirer</span> en Shérif, puis <span class="btn">Voler</span> en Voleur : personne ne meurt, rien n'est volé, éclair bleu.</li>
+  <li><span class="ref">C9.5</span>Ninja : <span class="btn">Assassiner</span> le protégé : échec, et vous restez où vous êtes.</li>
+  <li><span class="ref">C9.6</span>Poseur de bombe : bombe près du protégé et d'un voisin : le voisin meurt, pas le protégé.</li>
+  <li><span class="ref">C9.7</span>Devin maléfique, devinez juste sur le protégé : il meurt. <span class="opt">Les devinettes ignorent le bouclier du Médecin</span> décoché : il survit, éclair bleu, devinette non comptée.</li>
+  <li><span class="ref">C9.8</span>Chasseur de primes : le protégé n'est jamais la prime.</li>
+  <li><span class="ref">C9.9</span><span class="opt">Le bouclier agit</span> = Après une réunion : avant, le protégé peut être tué ; dans une autre partie, après une réunion, il ne peut plus l'être.</li>
+  <li><span class="ref">C9.10</span><b>Mort du Médecin</b> : en Shérif, tirez sur un équipier non protégé. Vous mourez, et le contour du protégé disparaît.</li>
+  <li><span class="ref">C9.11</span>Votes « Comme l'hôte », votez contre le protégé : il est éliminé, le bouclier ne protège pas du vote.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C10</span>Ingénieur et Éclaireur</h3>
+<p class="petit">Hôte Imposteur, sabotez, puis <span class="btn">Rôle</span>.</p>
+<ul class="cases">
+  <li><span class="ref">C10.1</span>Ingénieur : <span class="btn">Réparer</span> répare à distance, le compteur baisse de 1. Essayez chaque sabotage sur chaque carte.</li>
+  <li><span class="ref">C10.2</span>Éclaireur : vision plus large ; lumières sabotées : rayon réduit, pas au minimum.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C11</span>Morphling, Trappeur, Chasseur de primes, Devin gentil</h3>
+<ul class="cases">
+  <li class="fait"><span class="ref">C11.1</span><span class="etat ok">Validé 7/12</span> Morphling : <span class="btn">Échantillon</span> puis <span class="btn">Morph</span> : apparence complète de la cible 10 s.</li>
+  <li><span class="ref">C11.2</span><span class="etat corrige">Corrigé en 0.1.3</span> Trappeur : un <span class="btn">Piège</span> à côté d'un joueur de test ne le prend pas ; il faut le poser sous ses pieds. Liste à la réunion suivant la révélation.</li>
+  <li><span class="ref">C11.3</span>Chasseur de primes : « Prime : X (60 s) » en rouge, flèche ; tuer la prime : délai court.</li>
+  <li><span class="ref">C11.4</span><span class="etat change">Modifié en 0.1.2</span> Devin gentil (Test 1 en Imposteur) : deviner « Imposteur » sur Test 1 le tue aussitôt, sans confirmation, avec le bruit d'un meurtre ; même liste blanche qui défile que le Devin maléfique.</li>
+  <li><span class="ref">C11.5</span><span class="etat corrige">Corrigé en 0.1.4</span> Morphling, <span class="opt">Durée du morph</span> = <span class="val">20</span> s : l'apparence tient 20 s, et non 10.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C12</span>Modificateurs</h3>
+<p class="petit">Chance 100 % et nombre 15 sur la ligne du modificateur (onglet Modificateurs), ou <span class="btn">Rôle</span> pour le porter.</p>
+<ul class="cases">
+  <li><span class="ref">C12.1</span><span class="etat corrige">Corrigé en 0.1.3</span> Caméléon, aide aux daltoniens activée dans les paramètres du jeu : un joueur immobile s'efface après 3 s, <b>nom de couleur compris</b>.</li>
+  <li class="fait"><span class="ref">C12.2</span><span class="etat ok">Validé 7/12</span> Sanglant : après un meurtre, gouttes à la couleur de la victime.</li>
+  <li><span class="ref">C12.3</span>Appât (délai min 2, max 8) : délais de signalement différents.</li>
+  <li class="fait"><span class="ref">C12.4</span><span class="etat ok">Validé 7/12</span> Départage (votes « Aléatoire ») : à égalité, son choix l'emporte.</li>
+  <li class="fait"><span class="ref">C12.5</span><span class="etat ok">Validé 8/12</span> Partie de test, en portant un modificateur : le bouton <span class="btn">Modificateurs</span> en haut à droite le montre toujours, et le résumé de fin aussi. En partie normale il est caché : voir D45.</li>
+  <li><span class="ref">C12.6</span><span class="etat corrige">Corrigé en 0.1.4</span> Caméléon : tous visibles quand la partie commence, puis à la sortie d'une réunion ; les 3 s d'immobilité ne comptent qu'à partir de là.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C13</span>Réunions et réglages du joueur</h3>
+<ul class="cases">
+  <li><span class="ref">C13.1</span>Roue dentée, onglet « Projet Mogus » : 4 boutons sous « Sous les pseudos en réunion », textes qui tiennent.</li>
+  <li><span class="ref">C13.2</span>En réunion vivant : votre rôle à sa couleur, vos tâches en jaune, sans chevauchement.</li>
+  <li><span class="ref">C13.3</span>Changer un réglage en pleine réunion : la ligne suit.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C14</span>Familiers et scanner</h3>
+<ul class="cases">
+  <li><span class="ref">C14.1</span>Hôte Imposteur, tuez un joueur qui a un familier : il disparaît à la réunion suivante.</li>
+  <li class="fait"><span class="ref">C14.2</span><span class="etat ok">Validé 7/12</span> <span class="opt">Scan : position aléatoire sur le scanner</span> : plusieurs scans, jamais coincé ; aussi à plusieurs en même temps.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C15</span>Cartes</h3>
+<ul class="cases">
+  <li><span class="ref">C15.1</span>The Airship avec <span class="opt">Table d'administration désactivée</span> (The Skeld) coché : la table de The Airship marche.</li>
+  <li><span class="ref">C15.2</span><span class="opt">Évents sur la carte</span> = Tout le monde : symboles d'évent colorés par réseau, sur chaque carte.</li>
+  <li><span class="ref">C15.3</span>The Fungle, groupe Développement : <span class="opt">Relevé de la carte dans un fichier</span> coché ; ouvrez une fois les jumelles du poste de guet. Envoyez ensuite les journaux.</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C16</span>Jumelles de The Fungle</h3>
+<p class="petit">The Fungle, groupe Développement : <span class="opt">Jumelles de The Fungle (essai seul)</span>.</p>
+<ul class="cases">
+  <li><span class="ref">C16.1</span><span class="etat corrige">Corrigé en 0.1.3</span> « Coupé » : fermez et rouvrez les jumelles au moins cinq fois ; la vue reprend où elle était et ne sort jamais de la carte.</li>
+  <li class="fait"><span class="ref">C16.2</span><span class="etat ok">Validé 7/12</span> « Un joueur de test les réclame » : « Quelqu'un attend les jumelles : 5 s », puis éjection.</li>
+  <li><span class="ref">C16.3</span><span class="etat corrige">Corrigé en 0.1.3</span> « … les reprend après vous » : après 2 s dans le cadran, flèche jaune et « Reflet des jumelles ».</li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C17</span>Jeu en anglais</h3>
+<ul class="cases">
+  <li class="fait"><span class="ref">C17.1</span><span class="etat ok">Validé 7/12</span> Tous les textes du mod passent en anglais. Un texte resté en français ? Signalez-le.</li>
+  <li class="fait"><span class="ref">C17.2</span><span class="etat ok">Validé 8/12</span> Listes de rôles du groupe Développement dans l'ordre alphabétique <b>anglais</b>.</li>
+</ul>
+</div>
+</div>
+
+<!-- ============ D : À PLUSIEURS ============ -->
+<h2 style="break-before: page">D. Tests à plusieurs (en ligne)</h2>
+<p>Ce qui ne se teste pas seul : ce que voient les autres joueurs. L'hôte charge le preset <b>Essais-groupe</b> (onglet Presets). Tout le monde doit avoir la même version du mod.
+Les joueurs de test ne servent qu'en partie locale ; n'utilisez pas les boutons <span class="btn">Fin</span> et <span class="btn">Rôle</span> en ligne.</p>
+<div class="encadre">
+  <p><b>Se retrouver en ligne.</b> Les serveurs officiels expulsent les joueurs moddés. Tout le monde doit être sur la région <b>« Modded EU (MEU) »</b> : le mod l'ajoute et la choisit au premier lancement.
+  Vérifiez-la dans le menu en ligne (bouton de la région) avant de créer une partie ou d'entrer un code.</p>
+  <p>Ce choix est partagé avec le jeu normal : pour jouer <b>sans le mod</b>, rechoisissez <b>« Europe »</b>, puis revenez sur « Modded EU (MEU) » pour le jeu moddé.</p>
+</div>
+<div class="attention">Pour forcer un rôle à un vrai joueur, réglez ce rôle à chance <b>100</b> dans l'onglet Rôles et mettez les autres du même camp à 0. Notez qui avait quel rôle : le résumé de fin le rappelle.</div>
+<ul class="cases">
+  <li class="fait"><span class="ref">D1</span><span class="etat ok">Validé 7/12</span> À chaque partie, <b>chez un joueur qui n'est pas l'hôte</b> : le résumé de fin et la ligne sous les pseudos en réunion s'affichent comme chez l'hôte.</li>
+  <li class="fait"><span class="ref">D2</span><span class="etat ok">Validé 7/12</span> Ligne orange de répartition dans le salon : visible aussi chez les autres joueurs.</li>
+  <li class="fait"><span class="ref">D3</span><span class="etat ok">Validé 7/12</span> Voleur (pas l'hôte) qui vole un imposteur : chez tous, il devient imposteur ; les imposteurs se voient en rouge des deux côtés, tout de suite.</li>
+  <li class="fait"><span class="ref">D4</span><span class="etat ok">Validé 7/12</span> Faiseur de portails : après la réunion, près d'un portail, Utiliser devient <span class="btn">Entrer</span> chez tout le monde, fantômes compris, sauf chez le Faiseur vivant, qui a ses deux boutons ; anneaux violets vus par les autres.</li>
+  <li><span class="ref">D5</span>Farceur, avec deux imposteurs : l'autre imposteur ne peut pas entrer dans les boîtes (un Voleur ne peut pas : vu le 7/12). <span class="etat ok">Validé 7/12</span> pour le reste : boîtes visibles après une réunion, passage de l'une à l'autre, <span class="btn">Lumières</span>.</li>
+  <li class="fait"><span class="ref">D6</span><span class="etat ok">Validé 7/12</span> Poseur de bombe : les autres voient la bombe après 3 s et peuvent la désamorcer ; l'explosion tue les mêmes joueurs sur tous les écrans.</li>
+  <li class="fait"><span class="ref">D7</span><span class="etat ok">Validé 7/12</span> Médecin : ce que voit le protégé ; un imposteur (autre joueur) échoue sur le protégé.</li>
+  <li class="fait"><span class="ref">D8</span><span class="etat ok">Validé 7/12</span> Croque-mort : le corps traîné suit chez les autres ; disparaît dans l'évent, réapparaît à la sortie.</li>
+  <li class="fait"><span class="ref">D9</span><span class="etat ok">Validé 7/12</span> Ninja : invisible pour les autres ; traces au départ et à l'arrivée.</li>
+  <li class="fait"><span class="ref">D10</span><span class="etat ok">Validé 7/12</span> Morphling : apparence prise vue par les autres ; tué pendant un morph, son corps a sa vraie couleur.</li>
+  <li><span class="ref">D11</span>Adjoint : la cible menottée est bloquée 15 s au clic sur <b>Signaler</b> (Tuer et évent : vus le 7/12).</li>
+  <li><span class="ref">D12</span>Devin et Pyromane : le déroulé vu par un autre joueur. Caméléon et Sanglant vus le 7/12 ; Échangeur, Trappeur et Amoureux : voir D33, D34 et D25.</li>
+  <li><span class="ref">D13</span>Jumelles de The Fungle : A regarde, B clique : décompte chez les deux, puis B voit là où A regardait.</li>
+  <li class="fait"><span class="ref">D14</span><span class="etat ok">Validé 7/12</span> Scanner : <span class="opt">Scan : plusieurs joueurs à la fois</span> : deux joueurs scannent ensemble.</li>
+  <li><span class="ref">D15</span>Familiers : un fantôme voit encore les familiers des morts, les vivants non.</li>
+  <li><span class="ref">D16</span>Résumé : un joueur qui quitte la partie (« a quitté la partie »).</li>
+  <li class="fait"><span class="ref">D17</span><span class="etat ok">Validé 7/12</span> Compteur de tâches « (3/8) » : chacun fait quelques tâches. Un mort le voit en réunion sous le pseudo de chaque équipier ; il est aussi dans le résumé de fin, avec les mêmes nombres chez tous.</li>
+  <li><span class="ref">D18</span><span class="etat change">Nouveau en 0.1.2</span> Devin : à chaque devinette, juste ou fausse, <b>tous</b> les joueurs entendent le bruit d'un meurtre et voient la case barrée.</li>
+  <li><span class="ref">D19</span><span class="etat corrige">Corrigé en 0.1.3</span> Faiseur de portails, <b>avant</b> l'activation : les autres joueurs vivants ne voient pas les portails posés ; le Faiseur et les fantômes les voient à moitié transparents. Après la réunion qui suit la seconde pose, tout le monde les voit.</li>
+  <li><span class="ref">D20</span><span class="etat corrige">Corrigé en 0.1.3</span> Modificateurs (Appât, Départage, Caméléon, Sanglant, Amoureux) : <b>un seul par joueur</b>, à vérifier pour chacun dans le résumé de fin.</li>
+  <li><span class="ref">D21</span><span class="etat corrige">Corrigé en 0.1.3</span> Joueur volé par le Voleur : en réunion, les morts voient « Déchu » sous son pseudo, plus son ancien rôle ; dans le résumé, « Poseur de bombe → Déchu - rôle volé par X ».</li>
+  <li><span class="ref">D22</span><span class="etat corrige">Corrigé en 0.1.3</span> Mort qui termine la partie (par exemple le dernier imposteur tué par le Shérif) : le résumé dit « tué par X », pas « mort », chez tous les joueurs.</li>
+  <li><span class="ref">D23</span><span class="etat corrige">Corrigé en 0.1.3</span> Tâche Scan : sur Polus, 30 tâches courtes, <b>tâches visuelles désactivées</b> : chaque joueur a au moins un scan dans sa liste (avant, un seul joueur les avait tous).</li>
+  <li><span class="ref">D24</span><span class="etat corrige">Corrigé en 0.1.3</span> Boîtes du Farceur : plus petites (60 % de leur ancienne taille), bien posées au sol.</li>
+  <li><span class="ref">D25</span><span class="etat change">Nouveau en 0.1.3</span> Amoureux, option <span class="opt">Discussion privée entre amoureux</span> (activée par défaut) : pendant la manche, les deux ont le bouton de discussion et s'écrivent ; leurs messages commencent par ♥. <b>Les autres vivants ne voient rien</b>, les fantômes lisent. Le bouton disparaît si l'un des deux meurt ; en réunion, la discussion redevient celle de tous.</li>
+  <li><span class="ref">D26</span><span class="etat corrige">Corrigé en 0.1.3</span> Jumelles de The Fungle, option <span class="opt">Jumelles : vue commune</span> activée : passez-vous les jumelles au moins cinq fois. La vue reprend là où le précédent l'a laissée et <b>ne sort jamais de la carte</b> (avant, elle montait à chaque ouverture, jusqu'à un écran tout rouge).</li>
+  <li><span class="ref">D27</span><span class="etat corrige">Corrigé en 0.1.3</span> Reflet des jumelles : il apparaît seulement après 2 s passées <b>dans le cadran</b> (les deux ronds) de celui qui regarde, pas dès l'entrée dans l'image. Durée réglable : <span class="opt">Reflet des jumelles : délai</span>.</li>
+  <li><span class="ref">D28</span><span class="etat corrige">Corrigé en 0.1.3</span> Un mort ouvre les jumelles pendant qu'un vivant regarde : le mort regarde de son côté ; le vivant garde les jumelles et sa vue ne bouge pas.</li>
+  <li><span class="ref">D29</span><span class="etat change">Modifié en 0.1.3</span> Farceur, <span class="btn">Lumières</span> : chez les autres, la vue baisse <b>progressivement</b> (1 s), puis revient de la même façon à la fin.</li>
+  <li><span class="ref">D30</span><span class="etat change">Modifié en 0.1.3</span> Farceur : <span class="btn">Lumières</span> ne sert qu'<b>une fois par partie</b>, même si un Voleur prend le rôle après.</li>
+  <li><span class="ref">D31</span><span class="etat corrige">Corrigé en 0.1.3</span> Imposteur qui clique très vite sur <span class="btn">Tuer</span> contre le protégé du Médecin : l'éclair bleu <b>disparaît</b> juste après le dernier clic.</li>
+  <li><span class="ref">D32</span><span class="etat change">Modifié en 0.1.3</span> Bouclier du Médecin : le protégé voit son contour seulement 15 s après la pose (<span class="opt">Délai avant de voir le bouclier</span>), les autres vivants <b>jamais</b> ; le Médecin et les fantômes, tout de suite.</li>
+  <li><span class="ref">D33</span><span class="etat change">Nouveau en 0.1.3</span> Échangeur : aux résultats, les cartes des deux joueurs <b>glissent l'une à la place de l'autre</b>, chez tout le monde, et on comprend qu'il y a eu échange.</li>
+  <li><span class="ref">D34</span><span class="etat corrige">Corrigé en 0.1.3</span> Trappeur : on est pris seulement en <b>marchant sur le piège</b>, plus en passant à côté.</li>
+  <li><span class="ref">D35</span><span class="etat corrige">Corrigé en 0.1.3</span> Caméléon immobile, puis Ninja après un assassinat, vus par un joueur qui a activé l'<b>aide aux daltoniens</b> : le nom de la couleur disparaît avec le joueur, puis revient avec lui. <i>Trouvé par Z-Storm.</i></li>
+  <li><span class="ref">D36</span><span class="etat change">Modifié en 0.1.3</span> Adjoint, <span class="opt">Promotion en Shérif</span> = Après la réunion suivante (nouvelle valeur par défaut) : le Shérif est tué ; à la fin de la réunion, l'Adjoint <b>devient Shérif</b> et n'a plus <span class="btn">Menotter</span> (les deux vus le 7/12, en changeant les réglages). Reste à voir : il <b>tire</b> avec son nouveau bouton.</li>
+  <li><span class="ref">D37</span><span class="etat corrige">Corrigé en 0.1.3</span> Adjoint promu : le résumé de fin dit « <b>Adjoint → Shérif</b> », chez tous les joueurs.</li>
+  <li><span class="ref">D38</span><span class="etat corrige">Corrigé en 0.1.3</span> Connexion : au premier lancement de la {VERSION}, la région « Modded EU (MEU) » est déjà choisie ; vos amis entrent avec le code et <b>restent</b> dans le salon.</li>
+  <li><span class="ref">D45</span><span class="etat change">Modifié en 0.1.4</span> Partie <b>sans joueur de test</b>, Appât, Sanglant, Caméléon et Départage à 100 % : <b>personne ne voit son modificateur</b>, pas de bouton <span class="btn">Modificateurs</span> en haut à droite, chez l'hôte non plus. Les Amoureux voient toujours « ♥ Amoureux de X ». Le résumé de fin montre les modificateurs de tous.</li>
+</ul>
+<h3>Médecin, cas par cas</h3>
+<p class="petit">Un autre joueur que l'hôte est Médecin, si possible. Les réglages cités sont dans l'onglet du Médecin ; rechargez le preset ensuite.</p>
+<ul class="cases">
+  <li><span class="ref">D39</span><span class="etat change">Modifié en 0.1.3</span> <b>Le Médecin meurt</b> : le contour disparaît chez le protégé, et un imposteur peut le tuer. À voir dans les trois cas : Médecin tué, éliminé au vote, parti de la partie.
+    Avec <span class="opt">Bouclier perdu à la mort du Médecin</span> décoché, le protégé reste protégé.</li>
+  <li><span class="ref">D40</span><span class="opt">Bouclier vu par</span> : essayez « Tout le monde », « Protégé et Médecin » et « Médecin seul » ; chacun dit s'il voit le contour, 15 s après la pose.</li>
+  <li><span class="ref">D41</span>Tentative de meurtre sur le protégé : l'éclair bleu se voit chez le tueur et les fantômes. Chez le Médecin et le protégé, seulement avec <span class="opt">Le Médecin voit les tentatives de meurtre</span> et <span class="opt">Le protégé voit les tentatives de meurtre</span>. Jamais chez les autres.</li>
+  <li><span class="ref">D42</span><span class="opt">Le bouclier agit</span> = Tout de suite, vu après une réunion : le meurtre échoue dès la pose, mais le protégé ne voit son contour qu'après une réunion.</li>
+  <li><span class="ref">D43</span>Imposteur <b>qui n'est pas l'hôte</b> contre le protégé : le meurtre échoue aussi (le 7/12, l'imposteur était l'hôte).</li>
+  <li><span class="ref">D44</span>Morts que le bouclier n'arrête pas : un Shérif protégé qui tire sur un innocent ; un Amoureux protégé dont le partenaire meurt, avec <span class="opt">Les deux amoureux meurent ensemble</span>.</li>
+</ul>
+
+<!-- ============ E : SIGNALER ============ -->
+<h2 style="break-before: page">E. Signaler un problème</h2>
+<ol class="etapes">
+  <li>Notez tout de suite : le <b>repère</b> (B3.2…), l'<b>heure</b>, la carte, votre rôle, si vous étiez l'hôte, et ce que vous avez vu. Une capture d'écran aide beaucoup (<span class="btn">Win</span> + <span class="btn">Maj</span> + <span class="btn">S</span>).</li>
+  <li>Fermez le jeu, double-cliquez sur <span class="btn">Envoyer-journaux.bat</span> (dans le dossier décompressé). Un fichier <code>ProjetMogus-journaux-&lt;date&gt;.zip</code> apparaît sur le Bureau.</li>
+  <li>Envoyez ce zip avec vos notes. Le journal du mod garde tous les lancements depuis l'installation : vous pouvez regrouper plusieurs séances dans un envoi.</li>
+</ol>
+<p class="petit">Le zip contient les journaux du jeu et du mod (pseudos, rôles, cartes, erreurs), vos réglages du mod et la version de Windows. La date de naissance de votre compte, que le jeu écrit dans ses journaux, est masquée dans le zip.</p>
+
+<h3>Feuille de résultats</h3>
+<table class="resultats">
+  <tr><th style="width:20mm">Repère</th><th style="width:16mm">OK / KO</th><th style="width:22mm">Heure</th><th>Ce que j'ai vu</th></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+</table>
+<p class="petit">Merci pour votre aide !</p>
+
+<!-- ============ F : CLASSEMENT ============ -->
+<h2 style="break-before: page">F. Classement des testeurs</h2>
+<p>Chaque vérification faite et chaque bug trouvé rapporte des points ; le classement est mis à jour à chaque version de ce document.
+Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par Claude en lisant vos journaux ne compte pas : Claude est hors concours.</p>
+
+<h3>Barème</h3>
+<table class="grille serre">
+  <tr><th>Action</th><th style="width:22mm">Points</th></tr>
+  <tr><td>Vérification faite (OK ou KO), avec le repère et l'heure</td><td><b>1</b></td></tr>
+  <tr><td>Bug trouvé et confirmé (corrigé ou non)</td><td><b>5</b></td></tr>
+  <tr><td>Bonus « bloquant » : le bug empêchait de continuer la séance ou toute une série de tests</td><td><b>+5</b></td></tr>
+  <tr><td>Consigne fausse ou ambiguë signalée (le document est corrigé grâce à vous)</td><td><b>2</b></td></tr>
+  <tr><td>Bug à confirmer (pas encore visible dans le journal), complété à 5 une fois confirmé</td><td><b>2</b></td></tr>
+</table>
+
+<h3>Classement au 8 décembre 2026</h3>
+<table class="grille podium">
+  <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, 3, 4, 7 et 8 décembre</span></td><td>107</td><td>30<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+6 consignes</td><td class="score">278</td></tr>
+  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5 et 7 décembre</span></td><td>66</td><td>17 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+6 consignes<br>+2 à confirmer</td><td class="score">169</td></tr>
+  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">nouveau, 6 et 7 décembre</span></td><td>46</td><td>14<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 consigne</td><td class="score">123</td></tr>
+  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">nouveau, 7 décembre</span></td><td>33</td><td>14<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">108</td></tr>
+</table>
+
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>109 points</b> de la première place, et Z-Storm à <b>15 points</b> du podium : trois bugs suffisent pour rattraper La Menace.
+Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, dont <b>49 faisables seul</b> (les premières sont en page 3), sans compter les bugs.</div>
+
+<h3 style="break-before: page">Le détail</h3>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
+<ul>
+  <li><b>Tests (33)</b> : B2.1 à B2.5, B2.13, C2.1, C2.3 à C2.5, C5.1 à C5.3, C6.1, C6.2, C9.1, C11.1, C12.2, C12.4, C14.2, C16.2, C17.1, D1 à D4, D6 à D10, D14, D17. C2.2, D5, D11, D12, D13 et D36, commencés, compteront une fois finis.</li>
+  <li><b>Bugs (13)</b> : joueurs expulsés en ligne <i>(bloquant)</i> ; plantage en ouvrant les réglages ; portails visibles trop tôt (D19) ; deux modificateurs sur un joueur (D20) ; rôle volé encore affiché (D21) ; « mort » au lieu de « tué par » (D22) ;
+  scan toujours au même joueur (D23) ; boîtes du Farceur trop grosses (D24) ; jumelles toutes rouges (D26) ; reflet trop tôt (D27) ; écran resté bleu (D31) ; piège trop large (D34) ; promotion absente du résumé (D37).</li>
+  <li>Non comptés : demandes et changements de règles (étiquettes « Modifié » et « Nouveau ») ; D28, trouvé par Claude.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 = 123 points</b>
+<ul>
+  <li>Séance seul du 6 décembre au soir, version 0.1.1.</li>
+  <li><b>Tests (13)</b> : B1.10, B3.2 à B3.5, B3.7 à B3.9, B4.2, B4.4, C1.1 à C1.3.</li>
+  <li><b>Bug (1)</b> : « Lumières » ne remplace pas « Boîte » (C1.3). Les pseudos pas en rouge (B4.2) étaient déjà connus, trouvés par Asthmatix.</li>
+  <li><b>Consigne (1)</b> : B3.9 faisait voter tout le monde contre l'hôte ; être éjecté était donc normal. Consigne refaite en 0.1.2.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 = 108 points</b>
+<ul>
+  <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
+</ul></div>
+<div class="petit-detail">
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 = 278 points</b>
+<ul>
+  <li><b>Séance seul du 8 décembre</b> : 27 + 6 × 5 + 2 = 59.</li>
+  <li><b>Tests (27)</b> : B1.7, B1.10 à B1.18, B2.8, B2.12, B2.14 à B2.17, B3.2, B3.3, B3.5, B3.10, B4.4, B4.8, B4.9, C8.5, C8.6, C12.5, C17.2.</li>
+  <li><b>Bugs (6)</b> : un seul modificateur servi à tous ; description du rôle hors de l'écran ; « Entrer » gris ; tâches en double restées sur la carte ; Vautour gagnant sans suivre le réglage ; Caméléon invisible au départ.</li>
+  <li><b>Consigne (1)</b> : B1.13 demandait de reproduire un plantage rare.</li>
+  <li>Avant la soirée : 47 + 11 × 5 + 10 + 2 × 2 = 116.</li>
+  <li><b>Tests (47)</b>, dont 12 le 7 décembre : B1.3, B1.10, B3.2 à B3.9, B4.2, B4.4. Avant : tirage des cartes (rotation, chances, ligne « Total des chances ») ; The Skeld (table d'administration, signes vitaux, évents) ; Polus (les cinq changements) ;
+  outils d'essai (profils, joueurs de test, rôle de l'hôte, votes, rôle forcé…) ; menu, évents sur la carte, scan, ligne en réunion ;
+  Shérif (3), Bouffon (3), Maire, Appât, Ninja.</li>
+  <li><b>Bugs (11)</b> : rôle de l'hôte sans effet <i>(bloquant)</i> ; partie terminée tout de suite avec les joueurs de test <i>(bloquant)</i> ; vote des joueurs de test sans effet ;
+  Bouffon sans victoire au vote, puis qui fait des tâches ; rôle forcé qui donne deux Maires ; « Mes tâches si vivant » manquant ;
+  bulle d'aide en français en jeu anglais ; évents trop petits ; compteur de tâches illisible ; fenêtre du Devin peu lisible sur la plaque du joueur.</li>
+  <li><b>Consignes (2)</b> : B1.3 (le Voleur oublié) et B3.6 (les joueurs de test n'ont pas de tâches).</li>
+  <li>Demandes de nouvelles fonctions : non comptées.</li>
+</ul></div>
+<div class="reglages"><b class="titre">Asthmatix — 66 + 103 = 169 points</b>
+<ul>
+  <li>Avant la soirée : 33 + 4 × 5 + 2 + 5 + 3 × 2 = 66.</li>
+  <li><b>Tests (33)</b> : A3.3, A3.4, B1.1 à B1.10, B2.1 et B2.3 à B2.13, B3.1, B3.2, B4.1 à B4.7. B3.3 à B3.9 n'ont pas pu être faits, à cause de B3.2 (corrigé depuis, et validé).</li>
+  <li><b>Bugs (4)</b> : B1.10 couleur du rôle dans le résumé ; B2.13 bol de rubis à la place du portail sur The Fungle ; B3.2 fenêtre du Devin sans réaction <i>(bloquant : 7 tests empêchés)</i> ; B4.2 pseudos des imposteurs pas en rouge. Tous corrigés et revus en jeu.</li>
+  <li><b>À confirmer (1)</b> : B4.4 console qui s'ouvre encore après le vol. Pas reproduit le 7 décembre : les 2 points restent acquis, et passent à 5 si vous retrouvez la console.</li>
+  <li><b>Consignes (3)</b> : B2.3, B2.4 et B2.11 étaient mal écrites ; elles sont corrigées.</li>
+  <li>Record de vitesse : 33 vérifications en un peu plus de deux heures.</li>
+</ul></div>
+</div>
+
+
+
+</body>
+</html>

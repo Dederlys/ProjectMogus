@@ -1,0 +1,79 @@
+ProjetMogus — version de test {VERSION} (PC, Steam)
+=====================================================
+
+Le jeu installé par Steam n'est PAS modifié. L'installation en fait une copie à part,
+où elle met le mod. Vous gardez donc les deux :
+- Among Us normal : depuis Steam, comme avant ;
+- Among Us moddé : raccourci « Among Us - ProjetMogus » (Bureau, menu Démarrer).
+
+Ce qu'il faut
+-------------
+- Windows 10 ou 11, Among Us acheté sur Steam (pas Epic, pas Microsoft Store).
+- Environ {TAILLE} Go de libre sur le disque C: pour la copie du jeu.
+- Le jeu en version {JEU}. Si Steam met le jeu à jour, la copie moddée reste à
+  l'ancienne version ; le raccourci vous prévient. Il faudra alors une nouvelle
+  version du livrable.
+- Tous les joueurs d'une même partie doivent avoir la même version de ProjetMogus.
+
+Installer
+---------
+1. Décompressez ce zip où vous voulez (clic droit > Extraire tout). Ne lancez rien
+   depuis l'intérieur du zip.
+2. Double-cliquez sur « Installer.bat ». La copie du jeu prend une à deux minutes.
+   Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur
+   « Informations complémentaires » puis « Exécuter quand même ».
+3. Lancez le raccourci « Among Us - ProjetMogus ». Steam doit être ouvert (le
+   raccourci l'ouvre si besoin). Le PREMIER lancement reste une à deux minutes sur
+   un écran noir : c'est normal, BepInEx prépare le jeu.
+   On sait que ça marche quand, en créant une partie, le menu des réglages de partie
+   s'ouvre sur ceux de ProjetMogus.
+
+Quoi tester : suivez « ProjetMogus-procedure-de-test-{VERSION}.pdf » (dans ce dossier).
+L'installation ajoute deux presets de réglages, « Essais-solo » et « Essais-groupe »,
+à charger dans les réglages de partie, onglet Presets.
+
+Pour installer une nouvelle version : décompressez-la et relancez « Installer.bat ».
+Vos réglages du mod et vos journaux sont conservés.
+
+Jouer en ligne
+--------------
+Les serveurs officiels expulsent les joueurs moddés. Le mod ajoute et choisit tout seul
+la région « Modded EU (MEU) » au premier lancement : tout le monde doit y être.
+Ce choix est partagé avec le jeu normal : pour jouer sans le mod, rechoisissez
+« Europe » dans le menu en ligne.
+
+Après une mise à jour, l'hôte recharge le preset « Essais-groupe » : sans cela, ses
+anciens réglages restent en place.
+
+Envoyer les journaux (très utile !)
+-----------------------------------
+Après une partie où quelque chose a cloché :
+1. Fermez le jeu.
+2. Double-cliquez sur « Envoyer-journaux.bat ».
+3. Un fichier « ProjetMogus-journaux-<date>.zip » apparaît sur votre Bureau.
+   Envoyez-le avec quelques mots : ce qui s'est passé, vers quelle heure, quel rôle
+   vous aviez, si vous étiez l'hôte.
+
+Le journal du mod garde tous les lancements depuis l'installation : pas besoin de
+l'envoyer tout de suite, mais ne désinstallez pas avant de l'avoir envoyé.
+Le journal Unity, lui, ne garde que les deux derniers lancements (moddé ou non).
+
+Ce que contient ce zip de journaux : ce que le jeu et le mod écrivent pendant les
+parties (pseudos des joueurs, rôles, cartes, erreurs), vos réglages du mod, la version
+de Windows. Le jeu écrit aussi la date de naissance de votre compte dans ses journaux :
+elle est masquée dans ce zip.
+Pas de mot de passe ni de fichier personnel.
+
+Tout retirer
+------------
+Double-cliquez sur « Desinstaller.bat » : la copie moddée et le raccourci sont
+supprimés. Le jeu Steam n'a jamais été touché.
+
+Où sont les fichiers ?
+----------------------
+- Copie moddée du jeu : %LOCALAPPDATA%\ProjetMogus\Among Us
+- Journal du mod : %LOCALAPPDATA%\ProjetMogus\Among Us\BepInEx\LogOutput.log
+- Historique des décisions (cartes, rôles) : %LOCALAPPDATA%\ProjetMogus\Among Us\BepInEx\config\ProjetMogus-decisions.log
+- Journal Unity du jeu : %USERPROFILE%\AppData\LocalLow\Innersloth\Among Us\Player.log
+
+Contenu : BepInEx {BEPINEX} (64 bits), Reactor {REACTOR}, MiraAPI {MIRAAPI}, ProjetMogus {VERSION}.

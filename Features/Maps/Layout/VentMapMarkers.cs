@@ -1,0 +1,201 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using HarmonyLib;
+using MiraAPI.GameOptions;
+using ProjetMogus.Ui;
+using UnityEngine;
+
+namespace ProjetMogus.Features.Maps.Layout;
+
+/// <summary>
+/// Option « Évents sur la carte » : chaque évent est montré sur la carte du jeu par le
+/// symbole de l'évent fermé de The Skeld, et tous les évents qui communiquent entre eux ont la même couleur. Les liens sont
+/// lus sur les évents au moment où la carte s'ouvre : les réseaux modifiés par le mod (Polus,
+/// The Skeld) sont donc montrés tels qu'ils sont réellement. Voir <see cref="VentGroups"/>.
+/// </summary>
+[HarmonyPatch(typeof(MapBehaviour), nameof(MapBehaviour.Show))]
+public static class VentMapMarkers
+{
+    /// <summary>Hauteur d'un symbole par rapport au repère « vous êtes ici ».</summary>
+    // Mesuré sur la capture de référence de l'utilisateur (3 décembre) : l'évent fait environ
+    // les deux tiers de la hauteur du personnage, pour une largeur à peu près égale à la sienne.
+    // Réglé en comparant deux captures : à 0,65 le rendu en jeu était 1,5 fois trop petit
+    // (l'image du repère « vous êtes ici » est plus haute que le personnage visible).
+    private const float SizeComparedToHerePoint = 0.98f;
+
+    /// <summary>Hauteur d'un symbole si le repère « vous êtes ici » n'a pas d'image.</summary>
+    private const float FallbackSize = 0.2f;
+
+    /// <summary>
+    /// Couleur des réseaux, dans l'ordre voulu par l'utilisateur : réseau 1 rouge, réseau 2
+    /// bleu, réseau 3 vert. Les suivantes servent aux cartes qui ont plus de trois réseaux
+    /// (The Skeld d'origine en a six). Les réseaux sont numérotés dans l'ordre des
+    /// identifiants de leur premier évent.
+    /// </summary>
+    private static readonly (string Name, Color Color)[] Palette =
+    {
+        ("rouge", new Color(0.95f, 0.20f, 0.20f)),
+        ("bleu", new Color(0.20f, 0.50f, 1.00f)),
+        ("vert", new Color(0.25f, 0.85f, 0.30f)),
+        ("jaune", new Color(1.00f, 0.90f, 0.15f)),
+        ("orange", new Color(1.00f, 0.55f, 0.10f)),
+        ("violet", new Color(0.65f, 0.35f, 0.95f)),
+        ("rose", new Color(1.00f, 0.50f, 0.80f)),
+        ("cyan", new Color(0.20f, 0.90f, 0.90f)),
+    };
+
+    private static readonly (string Name, Color Color) AloneColor = ("gris", new Color(0.60f, 0.60f, 0.60f));
+
+    private static readonly Dictionary<int, Sprite> Sprites = new();
+    private static GameObject? _container;
+    private static string _lastJournal = string.Empty;
+
+    public static void Postfix(MapBehaviour __instance, MapOptions opts)
+    {
+        // Refait à chaque ouverture : les liens et le rôle du joueur peuvent avoir changé.
+        if (_container != null) Object.Destroy(_container);
+        _container = null;
+
+        var ship = ShipStatus.Instance;
+        if (ship == null || !__instance.IsOpen) return;
+
+        var setting = OptionGroupSingleton<MapDisplayOptions>.Instance.VentsOnMap;
+        var mode = opts != null ? opts.Mode : MapOptions.Modes.Normal;
+        var reason = WhyHidden(setting, mode);
+        if (reason != null)
+        {
+            Journal($"Évents sur la carte : non affichés ({reason}).");
+            return;
+        }
+
+        var vents = ship.GetComponentsInChildren<Vent>(true).OrderBy(vent => vent.Id).ToList();
+        var groups = VentGroups.Components(vents.Count, Links(vents));
+
+        var here = __instance.HerePoint;
+        var height = here.sprite != null
+            ? here.sprite.bounds.size.y * here.transform.localScale.y * SizeComparedToHerePoint
+            : FallbackSize;
+
+        // L'image de l'évent fermé de The Skeld, teintée ; à défaut, le symbole dessiné par le mod.
+        var gameSprite = SkeldVentSprite.Sprite;
+
+        _container = new GameObject("ProjetMogusEvents") { layer = here.gameObject.layer };
+        _container.transform.SetParent(here.transform.parent, false);
+
+        // Même conversion que le jeu pour le repère « vous êtes ici » (MapBehaviour.FixedUpdate).
+        var mirror = Mathf.Sign(ship.transform.localScale.x);
+        for (var i = 0; i < vents.Count; i++)
+        {
+            var position = vents[i].transform.position / ship.MapScale;
+            var marker = new GameObject("Event " + vents[i].name) { layer = here.gameObject.layer };
+            marker.transform.SetParent(_container.transform, false);
+            // Juste derrière le repère du joueur (z = -1), devant le dessin de la carte.
+            marker.transform.localPosition = new Vector3(position.x * mirror, position.y, -0.9f);
+
+            var renderer = marker.AddComponent<SpriteRenderer>();
+            if (gameSprite != null)
+            {
+                renderer.sprite = gameSprite;
+                renderer.color = ColorOf(groups[i]).Color;
+            }
+            else
+            {
+                renderer.sprite = SpriteFor(groups[i]);
+            }
+
+            // Même hauteur à l'écran quelle que soit la taille d'origine de l'image.
+            var scale = height / renderer.sprite.bounds.size.y;
+            marker.transform.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        var symbol = gameSprite != null
+            ? $"image du jeu « {gameSprite.name} » teintée"
+            : "symbole dessiné par le mod (image de The Skeld pas encore disponible)";
+        Journal(Describe(vents, groups, setting, mode, symbol));
+    }
+
+    /// <summary>Raison de ne pas afficher les évents, ou null s'il faut les afficher.</summary>
+    private static string? WhyHidden(VentMapVisibility setting, MapOptions.Modes mode)
+    {
+        // La table d'administration et la carte du détective ont leur propre affichage.
+        if (mode != MapOptions.Modes.Normal && mode != MapOptions.Modes.Sabotage) return $"carte en mode {mode}";
+
+        switch (setting)
+        {
+            case VentMapVisibility.Everyone:
+                return null;
+            case VentMapVisibility.Impostors:
+                var player = PlayerControl.LocalPlayer;
+                var impostor = player != null && player.Data != null && player.Data.Role != null && player.Data.Role.IsImpostor;
+                return impostor ? null : "réglage « imposteurs seulement » et le joueur n'est pas imposteur";
+            default:
+                return "réglage « masqués »";
+        }
+    }
+
+    private static List<(int From, int To)> Links(List<Vent> vents)
+    {
+        var rankById = new Dictionary<int, int>();
+        for (var i = 0; i < vents.Count; i++) rankById[vents[i].Id] = i;
+
+        var links = new List<(int From, int To)>();
+        for (var i = 0; i < vents.Count; i++)
+        {
+            foreach (var exit in new[] { vents[i].Left, vents[i].Right, vents[i].Center })
+            {
+                if (exit != null && rankById.TryGetValue(exit.Id, out var rank)) links.Add((i, rank));
+            }
+        }
+
+        return links;
+    }
+
+    private static (string Name, Color Color) ColorOf(int group) =>
+        group == VentGroups.Alone ? AloneColor : Palette[group % Palette.Length];
+
+    private static Sprite SpriteFor(int group)
+    {
+        var key = group == VentGroups.Alone ? VentGroups.Alone : group % Palette.Length;
+        if (Sprites.TryGetValue(key, out var sprite) && sprite != null) return sprite;
+
+        // Hauteur de 1 unité : la taille réelle est donnée par l'échelle du symbole.
+        sprite = ShapeSprites.CreateVent(66, 46, 1f, ColorOf(group).Color);
+        Sprites[key] = sprite;
+        return sprite;
+    }
+
+    private static string Describe(List<Vent> vents, int[] groups, VentMapVisibility setting, MapOptions.Modes mode, string symbol)
+    {
+        var log = new StringBuilder($"Évents sur la carte : {vents.Count} évents affichés (réglage {setting}, carte en mode {mode}).\n  symbole : {symbol}\n");
+        foreach (var group in groups.Distinct().OrderBy(group => group == VentGroups.Alone ? int.MaxValue : group))
+        {
+            var names = Enumerable.Range(0, vents.Count).Where(i => groups[i] == group).Select(i => vents[i].name).ToList();
+            var label = group == VentGroups.Alone ? "sans lien" : $"réseau {group + 1}";
+            log.Append($"  {ColorOf(group).Name} ({label}, {names.Count} évents) : {string.Join(", ", names)}\n");
+        }
+
+        // De quoi redessiner le schéma du réseau d'après le journal seul.
+        log.Append("  position et sorties de chaque évent (gauche, droite, centre) :\n");
+        foreach (var vent in vents)
+        {
+            var position = vent.transform.position;
+            log.Append(string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "    {0} ({1:0.#}, {2:0.#}) : {3}, {4}, {5}\n",
+                vent.name, position.x, position.y, NameOf(vent.Left), NameOf(vent.Right), NameOf(vent.Center)));
+        }
+
+        return log.ToString().TrimEnd();
+    }
+
+    private static string NameOf(Vent? vent) => vent != null ? vent.name : "aucun";
+
+    /// <summary>N'écrit que si quelque chose a changé depuis la dernière ouverture de la carte.</summary>
+    private static void Journal(string text)
+    {
+        if (text == _lastJournal) return;
+        _lastJournal = text;
+        ProjetMogusPlugin.Logger.LogInfo(text);
+    }
+}

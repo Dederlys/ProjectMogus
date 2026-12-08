@@ -1,0 +1,192 @@
+using System;
+using HarmonyLib;
+using MiraAPI.Events;
+using MiraAPI.Events.Vanilla.Meeting;
+using MiraAPI.GameOptions;
+using MiraAPI.Hud;
+using ProjetMogus.Localization;
+using ProjetMogus.Ui;
+using Reactor.Networking.Attributes;
+using UnityEngine;
+
+namespace ProjetMogus.Features.Roles.Morphling;
+
+/// <summary>
+/// L'apparence empruntée du Morphling, chez tous les joueurs : à l'annonce (message Reactor),
+/// il reçoit la tenue complète de sa cible par le mécanisme du jeu pour les changements de
+/// forme (tenue « Shapeshifted »), et chacun la lui retire à la fin de la durée réglée, à sa
+/// mort ou quand une réunion commence. Les décisions suivent <see cref="MorphlingRules"/>.
+/// </summary>
+[RegisterEventContainer]
+[HarmonyPatch]
+public static class MorphlingState
+{
+    private const byte None = 255;
+
+    private static readonly HudLine Line = new("ProjetMogusMorphlingLine", MorphlingRole.Color);
+
+    // Morph en cours, connu de tous : qui, sous l'apparence de qui, jusqu'à quand.
+    private static byte _morphling = None;
+    private static byte _target = None;
+    private static float _until;
+    private static bool _failed;
+
+    private static MorphlingOptions Options => OptionGroupSingleton<MorphlingOptions>.Instance;
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    public static void AfterShipStart()
+    {
+        _morphling = None;
+        _target = None;
+        _until = 0f;
+        _failed = false;
+    }
+
+    /// <summary>Le Morphling prend l'apparence de ce joueur, chez tous, pour la durée réglée.</summary>
+    [MethodRpc((uint)ModRpc.MorphlingMorph)]
+    public static void RpcMorphlingMorph(this PlayerControl morphling, byte targetId)
+    {
+        try
+        {
+            var target = InfoOf(targetId);
+            var alive = morphling.Data != null && !morphling.Data.IsDead;
+            if (!MorphlingRules.AcceptsMorph(MorphlingRole.Is(morphling.Data), alive, target != null, MeetingHud.Instance != null))
+            {
+                ProjetMogusPlugin.Logger.LogWarning(
+                    $"Morphling : changement d'apparence de {NameOf(morphling.PlayerId)} refusé (pas le Morphling vivant, cible inconnue, ou réunion en cours).");
+                return;
+            }
+
+            // Tenue de base de la cible : pseudo, couleur, chapeau, visière, tenue, animal.
+            morphling.RawSetOutfit(target!.DefaultOutfit, PlayerOutfitType.Shapeshifted);
+            _morphling = morphling.PlayerId;
+            _target = targetId;
+            _until = Time.time + Options.Duration;
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Morphling : {NameOf(morphling.PlayerId)} prend l'apparence de {target.PlayerName} pour {Options.Duration:0.#} s.");
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Morphling : apparence non appliquée : {exception}");
+        }
+    }
+
+    // Chez tous : fin de l'apparence empruntée. Chez le Morphling : rappel de l'échantillon ou du morph.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
+    public static void AfterHudUpdate()
+    {
+        if (_failed) return;
+
+        try
+        {
+            if (_morphling != None)
+            {
+                var info = InfoOf(_morphling);
+                var alive = info != null && !info.IsDead && !info.Disconnected;
+                var left = _until - Time.time;
+                if (MorphlingRules.MorphEnds(left, alive, MeetingHud.Instance != null))
+                {
+                    ResetLook(left <= 0f ? "durée écoulée" : (alive ? "une réunion commence" : "le Morphling est mort"));
+                }
+            }
+
+            var local = PlayerControl.LocalPlayer;
+            var isMorphling = local != null && local.Data != null && ShipStatus.Instance != null
+                && !local.Data.IsDead && MorphlingRole.Is(local.Data) && MeetingHud.Instance == null;
+            if (!isMorphling)
+            {
+                Line.Hide();
+                return;
+            }
+
+            var sample = MorphlingButton.SampleName;
+            if (_morphling == local!.PlayerId)
+            {
+                Line.Show(Texts.Format(TextKeys.MorphlingHudMorph,
+                    ("%name%", NameOf(_target)), ("%seconds%", Mathf.CeilToInt(Mathf.Max(0f, _until - Time.time)).ToString())));
+            }
+            else if (sample != null)
+            {
+                Line.Show(Texts.Format(TextKeys.MorphlingHudSample, ("%name%", sample)));
+            }
+            else
+            {
+                Line.Hide();
+            }
+        }
+        catch (Exception exception)
+        {
+            // Une seule ligne au journal : l'apparence en cours est rendue, le suivi s'arrête.
+            _failed = true;
+            ProjetMogusPlugin.Logger.LogError($"Morphling : suivi de l'apparence abandonné pour cette partie : {exception}");
+            ResetLook("suivi en échec");
+        }
+    }
+
+    // Une réunion commence : chacun retrouve sa vraie apparence, le bouton se libère.
+    [RegisterEvent]
+    public static void OnStartMeeting(StartMeetingEvent e)
+    {
+        ResetLook("une réunion commence");
+        if (IsLocalMorphling()) CustomButtonSingleton<MorphlingButton>.Instance.StopForMeeting();
+    }
+
+    // Fin de réunion : l'échantillon est perdu, le délai repart.
+    [RegisterEvent]
+    public static void OnEndMeeting(EndMeetingEvent e)
+    {
+        if (IsLocalMorphling()) CustomButtonSingleton<MorphlingButton>.Instance.ResetAfterMeeting();
+    }
+
+    // Le Morphling tué sous une apparence empruntée la rend avant que son corps apparaisse.
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
+    public static void BeforeMurder(PlayerControl target, MurderResultFlags resultFlags)
+    {
+        if (target == null || _morphling == None || target.PlayerId != _morphling) return;
+        if ((resultFlags & MurderResultFlags.Succeeded) == 0) return;
+
+        ResetLook("le Morphling est tué");
+    }
+
+    private static void ResetLook(string why)
+    {
+        if (_morphling == None) return;
+
+        var id = _morphling;
+        _morphling = None;
+        _target = None;
+        try
+        {
+            var info = InfoOf(id);
+            var player = info != null ? info.Object : null;
+            if (player != null && player.Data != null && player.CurrentOutfitType == PlayerOutfitType.Shapeshifted)
+            {
+                player.RawSetOutfit(player.Data.DefaultOutfit, PlayerOutfitType.Default);
+            }
+
+            ProjetMogusPlugin.Logger.LogInfo($"Morphling : {NameOf(id)} retrouve sa vraie apparence ({why}).");
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Morphling : vraie apparence non rendue : {exception}");
+        }
+    }
+
+    private static bool IsLocalMorphling()
+    {
+        var local = PlayerControl.LocalPlayer;
+        return local != null && local.Data != null && MorphlingRole.Is(local.Data);
+    }
+
+    private static NetworkedPlayerInfo? InfoOf(byte id) =>
+        GameData.Instance != null ? GameData.Instance.GetPlayerById(id) : null;
+
+    private static string NameOf(byte playerId)
+    {
+        var info = InfoOf(playerId);
+        return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+}

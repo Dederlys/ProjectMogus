@@ -1,0 +1,272 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+// Lecture seule d'un paquet UnityFS : paquet.dll <fichier> <champ repere> [dossier de sortie des images]
+var path = args[0];
+var marker = args[1];
+using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+var br = new BinaryReader(fs);
+string Z() { var l = new List<byte>(); byte b; while ((b = br.ReadByte()) != 0) l.Add(b); return Encoding.UTF8.GetString(l.ToArray()); }
+uint U32() => BinaryPrimitives.ReadUInt32BigEndian(br.ReadBytes(4));
+long I64() => BinaryPrimitives.ReadInt64BigEndian(br.ReadBytes(8));
+Z(); var ver = U32(); Z(); Z(); I64(); var cs = (int)U32(); var us = (int)U32(); var flags = U32();
+if (ver >= 7) fs.Position = (fs.Position + 15) & ~15L;
+var info = Lz4(br.ReadBytes(cs), us);
+if ((flags & 0x200) != 0) fs.Position = (fs.Position + 15) & ~15L;
+var p = 16;
+int BI32() { var v = BinaryPrimitives.ReadInt32BigEndian(info.AsSpan(p)); p += 4; return v; }
+long BI64() { var v = BinaryPrimitives.ReadInt64BigEndian(info.AsSpan(p)); p += 8; return v; }
+var blocks = new List<(int u, int c, int f)>();
+var nb = BI32();
+for (var i = 0; i < nb; i++) { var u = BI32(); var c = BI32(); var f = (info[p] << 8) | info[p + 1]; p += 2; blocks.Add((u, c, f)); }
+var nodes = new List<(long off, long size, string name)>();
+var nn = BI32();
+for (var i = 0; i < nn; i++) { var o = BI64(); var s = BI64(); BI32(); var e = Array.IndexOf(info, (byte)0, p); nodes.Add((o, s, Encoding.UTF8.GetString(info, p, e - p))); p = e + 1; }
+foreach (var n in nodes) Console.WriteLine($"fichier {n.name} {n.size} @ {n.off}");
+var starts = new List<(long u, long c)>(); long uo = 0, co = fs.Position;
+foreach (var b in blocks) { starts.Add((uo, co)); uo += b.u; co += b.c; }
+
+byte[] Range(long off, long size)
+{
+    var r = new byte[size];
+    for (var i = 0; i < blocks.Count; i++)
+    {
+        var (u, c) = starts[i]; var b = blocks[i];
+        if (u + b.u <= off || u >= off + size) continue;
+        fs.Position = c;
+        var raw = br.ReadBytes(b.c);
+        var d = (b.f & 0x3f) == 0 ? raw : Lz4(raw, b.u);
+        var from = Math.Max(u, off); var to = Math.Min(u + b.u, off + size);
+        Buffer.BlockCopy(d, (int)(from - u), r, (int)(from - off), (int)(to - from));
+    }
+    return r;
+}
+
+foreach (var n in nodes.Where(n => !n.name.EndsWith(".resS") && !n.name.EndsWith(".resource")))
+{
+    var sf = new SFile(Range(n.off, n.size));
+    Console.WriteLine($"{n.name} : {sf.Objs.Count} objets, externes : {string.Join(", ", sf.Ext.Select(Path.GetFileName))}");
+    foreach (var t in sf.Types.Where(t => t.cls == 114 && t.tree != null && t.tree.Children.Any(c => c.Name == marker)))
+    {
+        foreach (var o in sf.Objs.Values.Where(o => o.type == t))
+        {
+            var v = sf.Read(o.id);
+            Console.WriteLine($"\n==== {o.id}");
+            foreach (var kv in v) Console.WriteLine($"  {kv.Key} = {Show(kv.Value)}");
+            var go = sf.Deref(v["m_GameObject"]);
+            var tr = Comps(sf, go).First(c => c.cls is 4 or 224);
+            while (true) { var par = sf.Deref(tr.v["m_Father"]); if (par == null) break; tr = (4, par, tr.id); }
+            Tree(sf, tr.v, 0, (0, 0, 0), (1, 1));
+        }
+    }
+    if (marker == "LIMITES")
+    {
+        foreach (var o in sf.Objs.Values.Where(o => o.type.cls is 61 or 68 or 60 or 58 or 70 or 66))
+        {
+            var v = sf.Read(o.id); if (v["m_IsTrigger"] is true) continue; var g = sf.Deref(v["m_GameObject"]); if (g == null) continue;
+            var tr = Comps(sf, g).First(c => c.cls is 4 or 224); var chain = new List<string>(); var cur = tr.v; double x = 0, y = 0; while (cur != null) { chain.Add((string)sf.Deref(cur["m_GameObject"])["m_Name"]); var lp = V(cur["m_LocalPosition"]); x += lp.x; y += lp.y; cur = sf.Deref(cur["m_Father"]); }
+            chain.Reverse(); if (!chain[0].StartsWith("Fungle")) continue;
+            var pts = v.ContainsKey("m_Points") ? Show(v["m_Points"]) : v.ContainsKey("m_Size") ? Show(v["m_Size"]) : "";
+            Console.WriteLine($"  SOLIDE couche={g["m_Layer"]} classe={o.type.cls} actif={v["m_Enabled"]} pos~({x:0.0};{y:0.0}) {string.Join("/", chain)} decal={Show(v["m_Offset"])} {pts}");
+        }
+    }
+    if (marker == "cameraOrthographicSize")
+    {
+        var tex = sf.Read(-7258982877783379256);
+        foreach (var kv in tex) Console.WriteLine($"  TEX {kv.Key} = {Show(kv.Value)}");
+        var st = (Dictionary<string, object>)tex["m_StreamData"];
+        var res = nodes.First(q => q.name.EndsWith(".resS"));
+        var bytes = Convert.ToInt64(st["size"]) > 0 ? Range(res.off + Convert.ToInt64(st["offset"]), Convert.ToInt64(st["size"])) : (byte[])tex["image data"];
+        File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, "binoculars.bin"), bytes);
+        foreach (var o in sf.Objs.Values.Where(o => o.type.cls == 70)) { var v = sf.Read(o.id); var g = sf.Deref(v["m_GameObject"]); if ((string)g["m_Name"] == "Camera") Console.WriteLine($"  CAPSULE {Show(v)}"); }
+        foreach (var o in sf.Objs.Values.Where(o => o.type.cls == 1))
+        {
+            var v = sf.Read(o.id); if (Convert.ToInt32(v["m_Layer"]) != 15) continue;
+            var tr = Comps(sf, v).First(c => c.cls is 4 or 224); var chain = new List<string>(); var cur = tr.v; while (cur != null) { chain.Add((string)sf.Deref(cur["m_GameObject"])["m_Name"]); cur = sf.Deref(cur["m_Father"]); }
+            chain.Reverse(); Console.WriteLine("  COUCHE15 " + string.Join("/", chain));
+        }
+    }
+    if (args.Length > 2)
+    {
+        foreach (var o in sf.Objs.Values.Where(o => o.type.cls == 1))
+        {
+            var v = sf.Read(o.id);
+            if (!args.Skip(2).Any(a => ((string)v["m_Name"]).Contains(a, StringComparison.OrdinalIgnoreCase))) continue;
+            var tr = Comps(sf, v).First(c => c.cls is 4 or 224);
+            var chain = new List<Dictionary<string, object>>(); var cur = tr.v;
+            while (cur != null) { chain.Add(cur); cur = sf.Deref(cur["m_Father"]); }
+            chain.Reverse();
+            (double x, double y, double z) w = (0, 0, 0); (double x, double y) sc = (1, 1);
+            foreach (var c in chain.Take(chain.Count - 1)) { var lp = V(c["m_LocalPosition"]); var ls = V(c["m_LocalScale"]); w = (w.x + lp.x * sc.x, w.y + lp.y * sc.y, w.z + lp.z); sc = (sc.x * ls.x, sc.y * ls.y); }
+            Console.WriteLine($"\n---- objet {v["m_Name"]} sous {string.Join("/", chain.Take(chain.Count - 1).Select(c => sf.Deref(c["m_GameObject"])["m_Name"]))}");
+            Tree(sf, tr.v, 0, w, sc);
+        }
+    }
+}
+
+static List<(int cls, Dictionary<string, object> v, long id)> Comps(SFile sf, Dictionary<string, object> go)
+{
+    var l = new List<(int, Dictionary<string, object>, long)>();
+    foreach (var c in (List<object>)go["m_Component"])
+    {
+        var pp = (Dictionary<string, object>)((Dictionary<string, object>)c)["component"];
+        var id = Convert.ToInt64(pp["m_PathID"]);
+        if (Convert.ToInt32(pp["m_FileID"]) == 0 && sf.Objs.TryGetValue(id, out var o)) l.Add((o.type.cls, sf.Read(id), id));
+    }
+    return l;
+}
+static (double x, double y, double z) V(object o) { var d = (Dictionary<string, object>)o; return (Convert.ToDouble(d["x"]), Convert.ToDouble(d["y"]), d.ContainsKey("z") ? Convert.ToDouble(d["z"]) : 0); }
+
+static void Tree(SFile sf, Dictionary<string, object> tr, int depth, (double x, double y, double z) w, (double x, double y) sc)
+{
+    var go = sf.Deref(tr["m_GameObject"]);
+    var lp = V(tr["m_LocalPosition"]); var ls = V(tr["m_LocalScale"]); var rot = (Dictionary<string, object>)tr["m_LocalRotation"];
+    w = (w.x + lp.x * sc.x, w.y + lp.y * sc.y, w.z + lp.z); sc = (sc.x * ls.x, sc.y * ls.y);
+    var pad = new string(' ', depth * 2 + 2);
+    Console.WriteLine($"{pad}{go["m_Name"]} actif={go["m_IsActive"]} couche={go["m_Layer"]} local=({lp.x:0.###};{lp.y:0.###};{lp.z:0.###}) echelle=({ls.x:0.###};{ls.y:0.###}) cumul pos=({w.x:0.###};{w.y:0.###};{w.z:0.###}) ech=({sc.x:0.###};{sc.y:0.###}) rotzw=({Convert.ToDouble(rot["z"]):0.###};{Convert.ToDouble(rot["w"]):0.###})");
+    foreach (var (cls, v, id) in Comps(sf, go))
+    {
+        if (cls is 4 or 224) continue;
+        var s = cls switch
+        {
+            212 => $"SpriteRenderer actif={v["m_Enabled"]} ordre={v["m_SortingOrder"]} masque={v.GetValueOrDefault("m_MaskInteraction")} taille={Show(v["m_Size"])} mode={v["m_DrawMode"]} couleur={Show(v["m_Color"])} sprite={Sprite(sf, v["m_Sprite"])}",
+            331 => $"SpriteMask actif={v["m_Enabled"]} alpha={v.GetValueOrDefault("m_MaskAlphaCutoff")} sprite={Sprite(sf, v["m_Sprite"])}",
+            33 => "MeshFilter " + Mesh(sf, v["m_Mesh"]),
+            23 => $"MeshRenderer actif={v["m_Enabled"]} ordre={v["m_SortingOrder"]} materiaux={Show(v["m_Materials"])}",
+            20 => $"Camera ortho={v["orthographic size"]} masque={Show(v["m_CullingMask"])} rect={Show(v["m_NormalizedViewPortRect"])} fond={Show(v["m_BackGroundColor"])} drapeaux={v["m_ClearFlags"]}",
+            61 => $"BoxCollider2D actif={v["m_Enabled"]} declencheur={v["m_IsTrigger"]} decalage={Show(v["m_Offset"])} taille={Show(v["m_Size"])}",
+            58 => $"CircleCollider2D actif={v["m_Enabled"]} declencheur={v["m_IsTrigger"]} decalage={Show(v["m_Offset"])} rayon={v["m_Radius"]}",
+            68 => $"EdgeCollider2D actif={v["m_Enabled"]} declencheur={v["m_IsTrigger"]} decalage={Show(v["m_Offset"])} points={Show(v["m_Points"])}",
+            60 => $"PolygonCollider2D actif={v["m_Enabled"]} declencheur={v["m_IsTrigger"]} points={Show(v["m_Points"])}",
+            50 => $"Rigidbody2D type={v["m_BodyType"]} {string.Join(" ", v.Where(k => k.Key is "m_GravityScale" or "m_Constraints" or "m_Interpolate").Select(k => k.Key + "=" + Show(k.Value)))}",
+            114 => "Script " + string.Join(", ", v.Keys.Skip(4).Take(8)),
+            _ => $"classe {cls}"
+        };
+        Console.WriteLine($"{pad}  - {s}");
+    }
+    foreach (var c in (List<object>)tr["m_Children"]) { var ch = sf.Deref(c); if (ch != null) Tree(sf, ch, depth + 1, w, sc); }
+}
+static string Sprite(SFile sf, object pp)
+{
+    var s = sf.Deref(pp); if (s == null) return "externe/aucun " + Show(pp);
+    var rd = (Dictionary<string, object>)s["m_RD"];
+    return $"« {s["m_Name"]} » rect={Show(s["m_Rect"])} pivot={Show(s["m_Pivot"])} ppu={s["m_PixelsToUnits"]} texRect={Show(rd["textureRect"])} texDecal={Show(rd["textureRectOffset"])} tex={Show(rd["texture"])} atlas={Show(s["m_SpriteAtlas"])} drapeaux={rd["settingsRaw"]}";
+}
+static string Mesh(SFile sf, object pp)
+{
+    var s = sf.Deref(pp); return s == null ? "externe/aucun " + Show(pp) : $"« {s["m_Name"]} » boite={Show(s["m_LocalAABB"])}";
+}
+static string Show(object o) => o switch
+{
+    null => "nul",
+    float f => f.ToString("0.####"),
+    Dictionary<string, object> d => "{" + string.Join(" ", d.Select(k => k.Key + ":" + Show(k.Value))) + "}",
+    List<object> l => "[" + string.Join(", ", l.Take(60).Select(Show)) + (l.Count > 60 ? "…" : "") + "]",
+    byte[] b => $"octets[{b.Length}]",
+    _ => o.ToString()
+};
+
+static byte[] Lz4(byte[] s, int size)
+{
+    var d = new byte[size]; int i = 0, o = 0;
+    while (i < s.Length)
+    {
+        int t = s[i++]; int l = t >> 4; if (l == 15) { int b; do { b = s[i++]; l += b; } while (b == 255); }
+        Buffer.BlockCopy(s, i, d, o, l); i += l; o += l; if (i >= s.Length) break;
+        int off = s[i] | (s[i + 1] << 8); i += 2; int m = t & 15; if (m == 15) { int b; do { b = s[i++]; m += b; } while (b == 255); }
+        m += 4; for (var k = 0; k < m; k++) { d[o] = d[o - off]; o++; }
+    }
+    return d;
+}
+
+class Node { public string Type, Name; public int Size, Level; public uint Meta; public bool IsArray; public List<Node> Children = new(); }
+class SType { public int cls; public Node tree; }
+class SObj { public long id, start; public uint size; public SType type; }
+class SFile
+{
+    readonly byte[] d; int p; public List<SType> Types = new(); public Dictionary<long, SObj> Objs = new(); public List<string> Ext = new();
+    static readonly string[] Common = "AABB|AnimationClip|AnimationCurve|AnimationState|Array|Base|BitField|bitset|bool|char|ColorRGBA|Component|data|deque|double|dynamic_array|FastPropertyName|first|float|Font|GameObject|Generic Mono|GradientNEW|GUID|GUIStyle|int|list|long long|map|Matrix4x4f|MdFour|MonoBehaviour|MonoScript|m_ByteSize|m_Curve|m_EditorClassIdentifier|m_EditorHideFlags|m_Enabled|m_ExtensionPtr|m_GameObject|m_Index|m_IsArray|m_IsStatic|m_MetaFlag|m_Name|m_ObjectHideFlags|m_PrefabInternal|m_PrefabParentObject|m_Script|m_StaticEditorFlags|m_Type|m_Version|Object|pair|PPtr<Component>|PPtr<GameObject>|PPtr<Material>|PPtr<MonoBehaviour>|PPtr<MonoScript>|PPtr<Object>|PPtr<Prefab>|PPtr<Sprite>|PPtr<TextAsset>|PPtr<Texture>|PPtr<Texture2D>|PPtr<Transform>|Prefab|Quaternionf|Rectf|RectInt|RectOffset|second|set|short|size|SInt16|SInt32|SInt64|SInt8|staticvector|string|TextAsset|TextMesh|Texture|Texture2D|Transform|TypelessData|UInt16|UInt32|UInt64|UInt8|unsigned int|unsigned long long|unsigned short|vector|Vector2f|Vector3f|Vector4f|m_ScriptingClassIdentifier|Gradient|Type*|int2_storage|int3_storage|BoundsInt|m_CorrespondingSourceObject|m_PrefabInstance|m_PrefabAsset|FileSize|Hash128".Split('|');
+    static readonly Dictionary<int, string> Off = Build();
+    static Dictionary<int, string> Build() { var r = new Dictionary<int, string>(); var o = 0; foreach (var s in Common) { r[o] = s; o += s.Length + 1; } return r; }
+    int I32() { var v = BitConverter.ToInt32(d, p); p += 4; return v; }
+    string Z() { var e = Array.IndexOf(d, (byte)0, p); var s = Encoding.UTF8.GetString(d, p, e - p); p = e + 1; return s; }
+
+    public SFile(byte[] data)
+    {
+        d = data; var version = BinaryPrimitives.ReadUInt32BigEndian(d.AsSpan(8));
+        var dataOff = BinaryPrimitives.ReadInt64BigEndian(d.AsSpan(32)); p = 48;
+        Z(); I32(); var tree = d[p++] != 0; Console.WriteLine($"  version {version}, arbres de types {tree}");
+        var n = I32();
+        for (var i = 0; i < n; i++)
+        {
+            var t = new SType { cls = I32() }; p++; var si = BitConverter.ToInt16(d, p); p += 2;
+            if (t.cls == 114) p += 16; p += 16;
+            if (tree)
+            {
+                var nc = I32(); var sl = I32(); var np = p; var sp = p + nc * 32; p = sp + sl;
+                string S(uint o) { if ((o & 0x80000000) != 0) return Off.TryGetValue((int)(o & 0x7fffffff), out var c) ? c : "?" + (o & 0x7fffffff); var a = sp + (int)o; var e = Array.IndexOf(d, (byte)0, a); return Encoding.UTF8.GetString(d, a, e - a); }
+                var stack = new List<Node>();
+                for (var k = 0; k < nc; k++)
+                {
+                    var q = np + k * 32;
+                    var node = new Node { Level = d[q + 2], IsArray = (d[q + 3] & 1) != 0, Type = S(BitConverter.ToUInt32(d, q + 4)), Name = S(BitConverter.ToUInt32(d, q + 8)), Size = BitConverter.ToInt32(d, q + 12), Meta = BitConverter.ToUInt32(d, q + 20) };
+                    while (stack.Count > node.Level) stack.RemoveAt(stack.Count - 1);
+                    if (stack.Count > 0) stack[^1].Children.Add(node); else t.tree = node;
+                    stack.Add(node);
+                }
+                var dep = I32(); p += dep * 4;
+            }
+            Types.Add(t);
+        }
+        var no = I32();
+        for (var i = 0; i < no; i++)
+        {
+            p = (p + 3) & ~3; var id = BitConverter.ToInt64(d, p); p += 8; var st = BitConverter.ToInt64(d, p); p += 8; var sz = (uint)I32(); var ty = I32();
+            Objs[id] = new SObj { id = id, start = dataOff + st, size = sz, type = Types[ty] };
+        }
+        var ns = I32(); for (var i = 0; i < ns; i++) { I32(); p = (p + 3) & ~3; p += 8; }
+        var ne = I32(); for (var i = 0; i < ne; i++) { Z(); p += 16; I32(); Ext.Add(Z()); }
+    }
+    public Dictionary<string, object> Read(long id) { var o = Objs[id]; p = (int)o.start; return (Dictionary<string, object>)Val(o.type.tree); }
+    public Dictionary<string, object> Deref(object pp)
+    {
+        if (pp is not Dictionary<string, object> x) return null; var id = Convert.ToInt64(x["m_PathID"]);
+        return Convert.ToInt32(x["m_FileID"]) == 0 && Objs.ContainsKey(id) ? Read(id) : null;
+    }
+    object Val(Node n)
+    {
+        object r;
+        switch (n.Type)
+        {
+            case "bool": r = d[p++] != 0; break;
+            case "SInt8": r = (sbyte)d[p++]; break;
+            case "UInt8": case "char": r = d[p++]; break;
+            case "SInt16": case "short": r = BitConverter.ToInt16(d, p); p += 2; break;
+            case "UInt16": case "unsigned short": r = BitConverter.ToUInt16(d, p); p += 2; break;
+            case "SInt32": case "int": r = I32(); break;
+            case "UInt32": case "unsigned int": case "Type*": r = BitConverter.ToUInt32(d, p); p += 4; break;
+            case "SInt64": case "long long": r = BitConverter.ToInt64(d, p); p += 8; break;
+            case "UInt64": case "unsigned long long": case "FileSize": r = BitConverter.ToUInt64(d, p); p += 8; break;
+            case "float": r = BitConverter.ToSingle(d, p); p += 4; break;
+            case "double": r = BitConverter.ToDouble(d, p); p += 8; break;
+            case "string": { var l = I32(); r = Encoding.UTF8.GetString(d, p, l); p += l; p = (p + 3) & ~3; break; }
+            case "TypelessData": { var l = I32(); var b = new byte[l]; Buffer.BlockCopy(d, p, b, 0, l); p += l; r = b; p = (p + 3) & ~3; break; }
+            default:
+                if (n.Children.Count == 1 && n.Children[0].Type == "Array") { r = Val(n.Children[0]); }
+                else if (n.Type == "Array" || n.IsArray)
+                {
+                    var l = I32(); var e = n.Children[1];
+                    if (e.Type is "UInt8" or "char") { var b = new byte[l]; Buffer.BlockCopy(d, p, b, 0, l); p += l; r = b; }
+                    else { var li = new List<object>(l); for (var i = 0; i < l; i++) li.Add(Val(e)); r = li; }
+                }
+                else { var m = new Dictionary<string, object>(); foreach (var c in n.Children) m[c.Name] = Val(c); r = m; }
+                break;
+        }
+        if ((n.Meta & 0x4000) != 0) p = (p + 3) & ~3;
+        return r;
+    }
+}
