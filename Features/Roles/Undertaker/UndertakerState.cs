@@ -52,10 +52,6 @@ public static class UndertakerState
     private static bool _killBlockLogged;
     private static bool _ventBlockLogged;
 
-    // Corps présents sur la carte, relevés quatre fois par seconde au plus (comme le Vautour).
-    private static readonly List<DeadBody> Bodies = new();
-    private static float _nextBodies;
-
     private static UndertakerOptions Options => OptionGroupSingleton<UndertakerOptions>.Instance;
 
     /// <summary>Vrai si ce joueur traîne un cadavre en ce moment.</summary>
@@ -76,8 +72,7 @@ public static class UndertakerState
     {
         RestoreSpeed(PlayerControl.LocalPlayer, "nouvelle partie");
         Forget();
-        Bodies.Clear();
-        _nextBodies = 0f;
+        Corpses.Forget();
         _failed = false;
         _killBlockLogged = false;
         _ventBlockLogged = false;
@@ -91,7 +86,7 @@ public static class UndertakerState
         DeadBody? best = null;
         var bestDistance = radius;
         Vector2 origin = from.GetTruePosition();
-        foreach (var body in CurrentBodies())
+        foreach (var body in Corpses.Current())
         {
             if (body == null || IsHidden(body)) continue;
 
@@ -107,20 +102,6 @@ public static class UndertakerState
         }
 
         return best;
-    }
-
-    private static List<DeadBody> CurrentBodies()
-    {
-        if (Time.time < _nextBodies) return Bodies;
-
-        _nextBodies = Time.time + 0.25f;
-        Bodies.Clear();
-        foreach (var body in Object.FindObjectsOfType<DeadBody>())
-        {
-            if (body != null) Bodies.Add(body);
-        }
-
-        return Bodies;
     }
 
     /// <summary>Le Croque-mort saisit le cadavre de ce joueur, chez tous les joueurs.</summary>

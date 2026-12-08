@@ -28,6 +28,10 @@ public static class PortalUsePatches
 
     private static bool _failed;
 
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    public static void AfterShipStart() => _failed = false;
+
     // Vrai si « Utiliser » doit montrer le portail, quand le jeu ne vise rien d'autre.
     private static bool Shows(PlayerControl? local) =>
         !_failed && PortalState.Active && local != null && local.Data != null
@@ -116,6 +120,6 @@ public static class PortalUsePatches
     private static void Fail(Exception exception)
     {
         _failed = true;
-        ProjetMogusPlugin.Logger.LogError($"Faiseur de portails : « Entrer » abandonné sur le bouton « Utiliser », qui redevient celui du jeu : {exception}");
+        ProjetMogusPlugin.Logger.LogError($"Faiseur de portails : « Entrer » abandonné pour cette partie sur le bouton « Utiliser », qui redevient celui du jeu : {exception}");
     }
 }

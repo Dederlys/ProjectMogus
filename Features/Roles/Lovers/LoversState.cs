@@ -232,7 +232,7 @@ public static class LoversState
 
             if (mine.HasValue && !local.Data.IsDead && MeetingHud.Instance == null)
             {
-                Line.Show(Texts.Format(TextKeys.LoversHud, ("%name%", NameOf(mine.Value))));
+                Line.Show(TextKeys.LoversHud, NameOf(mine.Value), static (text, name) => text.Replace("%name%", name));
             }
             else
             {
@@ -254,12 +254,8 @@ public static class LoversState
     // Un cœur après le pseudo des deux amoureux, en jeu et en réunion ; remis si le jeu réécrit le pseudo.
     private static void ShowHearts()
     {
-        foreach (var id in new[] { _first!.Value, _second!.Value })
-        {
-            var player = PlayerById(id);
-            var name = player != null && player.cosmetics != null ? player.cosmetics.nameText : null;
-            if (name != null && !name.text.Contains("♥")) name.text += Heart;
-        }
+        ShowHeart(_first!.Value);
+        ShowHeart(_second!.Value);
 
         var meeting = MeetingHud.Instance;
         if (meeting == null) return;
@@ -271,6 +267,13 @@ public static class LoversState
             byte id = area.PlayerId;
             if (IsLover(id) && !area.NameText.text.Contains("♥")) area.NameText.text += Heart;
         }
+    }
+
+    private static void ShowHeart(byte playerId)
+    {
+        var player = PlayerById(playerId);
+        var name = player != null && player.cosmetics != null ? player.cosmetics.nameText : null;
+        if (name != null && !name.text.Contains("♥")) name.text += Heart;
     }
 
     // Hôte seul, hors réunion : le couple vivant gagne seul à trois joueurs vivants ou moins.

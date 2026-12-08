@@ -27,6 +27,16 @@ public static class NinjaArrow
     private static int _bodyOf = -1;
     private static float _nextBodySearch;
 
+    // Nouvelle partie : une erreur de la précédente ne prive pas celle-ci de la flèche.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    public static void AfterShipStart()
+    {
+        _failed = false;
+        _body = null;
+        _bodyOf = -1;
+    }
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
@@ -42,7 +52,7 @@ public static class NinjaArrow
         catch (Exception exception)
         {
             _failed = true;
-            ProjetMogusPlugin.Logger.LogError($"Ninja : flèche abandonnée : {exception}");
+            ProjetMogusPlugin.Logger.LogError($"Ninja : flèche abandonnée pour cette partie : {exception}");
         }
     }
 

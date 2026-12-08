@@ -215,9 +215,9 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de tes
 - [ ] Tuer deux joueurs de test (dont un derrière un mur) ; « Rôle » → Vautour. Regarder : flèches brunes vers les corps ; ligne « Corps mangés : 0/2 ».
 - [ ] « Manger » : vise un corps proche, pas à travers un mur ; le corps disparaît et ne peut plus être signalé.
 - [ ] Second corps : écran de fin brun « Le Vautour gagne ».
-- [ ] (C8.5, corrigé en 0.1.4) « Corps à manger pour gagner » sur 4 : la partie continue à « 3/4 », victoire au quatrième corps. Le 8 décembre, victoire à 3 malgré un réglage à 4.
+- [x] (C8.5, corrigé en 0.1.4, validé le 8 décembre 2026) « Corps à manger pour gagner » sur 4 : la partie continue à « 3/4 », victoire au quatrième corps. Le 8 décembre, victoire à 3 malgré un réglage à 4.
 - [x] (C8.6, validé le 8 décembre) Signes vitaux : l'affichage change quand le corps est mangé.
-- [ ] (C11.5, corrigé en 0.1.4) Même défaut ailleurs : « Durée du morph » sur 20 s, l'apparence tient 20 s. Journal : « prend l'apparence de … pour 20 s ».
+- [x] (C11.5, corrigé en 0.1.4, validé le 8 décembre 2026) Même défaut ailleurs : « Durée du morph » sur 20 s, l'apparence tient 20 s. Journal : « prend l'apparence de … pour 20 s ».
 - [ ] Évent permis, puis refusé avec « Peut emprunter les évents » décoché (réglage peut-être lu une seule fois : relancer le jeu si besoin et le noter).
 
 ### Traqueur
@@ -380,7 +380,7 @@ Réglages de carte de The Fungle : les six réglages « Jumelles : … » et « 
 - [x] (B1.16, validé le 8 décembre sur PC ; à revoir sur un petit écran et sur Android) Icône à gauche du nom, onglets Rôles et Modificateurs : présente sur les 24 rôles et les 5 modificateurs, même taille, ne touche pas le nom, coupée au bord en faisant défiler. Voir aussi le résumé des réglages du salon et le guide des rôles, où MiraAPI la reprend. Journal, s'il en manque une : « pas d'icône pour ».
 - [x] (B1.17, validé le 8 décembre pour les modificateurs ; la partie « Rôles » ne sera pas essayée : l'utilisateur ne mélange pas les rôles du jeu et ceux du mod) Partage des modificateurs : Appât, Sanglant et Caméléon à 15 et 100 %, Départage et Amoureux à 1 et 100 %, 10 joueurs : 1 Départage, 1 couple, et 2 ou 3 de chacun des autres. Journal : « Tirage des modificateurs », « Partage par tours ». Rôles : Ingénieur du jeu à 15 et 100 %, deux rôles d'équipier du mod à 100 %, 3 rôles d'équipier : un de chaque.
 - [x] (B1.18, validé le 8 décembre sur PC, jeu en anglais ; reste Android) Panneau du rôle, sous les tâches : description sur plusieurs lignes, dans les deux langues, onglet accessible pour refermer. Textes les plus longs : Ninja, Poseur de bombe, Médecin. À voir aussi sur Android.
-- [ ] (B1.19) Tâches en double (The Skeld, 3 communes) : carte ouverte et fermée plusieurs fois, les deux exemplaires faits, le repère jaune disparaît. Journal : « Carte : N repère(s) de tâches en double enlevé(s) ».
+- [x] (B1.19, validé le 8 décembre 2026) Tâches en double (The Skeld, 3 communes) : carte ouverte et fermée plusieurs fois, les deux exemplaires faits, le repère jaune disparaît. Journal : « Carte : N repère(s) de tâches en double enlevé(s) ».
 - [x] (C12.5, validé le 8 décembre) Partie de test : le bouton « Modificateurs » montre le modificateur porté ; il est aussi dans le résumé de fin.
 - [ ] (D45, à plusieurs) Partie normale : pas de bouton « Modificateurs », chez l'hôte comme chez les autres ; la ligne des Amoureux reste ; le résumé de fin montre les modificateurs de tous. Journal : « Bouton « Modificateurs » : … caché : … ».
 - [x] (validé le 8 décembre) Couleur des pseudos avec le bouton « Rôle » (B4.9) : hôte Équipier, Test 1 forcé en Imposteur ; « Rôle » → Imposteur : pseudo de Test 1 en rouge ; → Équipier : de nouveau blanc.

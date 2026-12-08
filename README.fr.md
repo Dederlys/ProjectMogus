@@ -4,7 +4,7 @@
 
 Un mod pour [Among Us](https://www.innersloth.com/games/among-us/) qui ajoute des rôles, retouche les cartes et donne à l'hôte des réglages plus fins. Il est pensé pour rester amusant en petit groupe. Textes en français et en anglais, selon la langue du jeu.
 
-> **Version de test (0.1.4).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu.
+> **Version de test (0.1.5).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu.
 
 ## Rôles
 
@@ -79,6 +79,6 @@ Merci aussi aux bêta-testeurs, pour leurs soirées et leurs rapports de bugs.
 
 Le code est distribué sous [licence publique générale GNU, version 3](LICENSE).
 
-Les éléments issus d'Among Us, dont l'image `Resources/PortailCarte.png` tirée du jeu, appartiennent à Innersloth et ne sont pas couverts par cette licence.
+Les éléments issus d'Among Us appartiennent à Innersloth et ne sont pas couverts par cette licence. Le mod ne contient aucune image du jeu : celles qu'il réutilise, comme le scanner de Polus pour les portails, sont lues dans votre propre copie du jeu.
 
 *This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.*

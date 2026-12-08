@@ -75,25 +75,6 @@ public static class VultureState
 
     private static VultureOptions Options => OptionGroupSingleton<VultureOptions>.Instance;
 
-    // Corps présents sur la carte, relevés quatre fois par seconde au plus : chercher dans toute
-    // la scène à chaque image (bouton et flèches) coûterait cher, surtout sur téléphone.
-    private static readonly List<DeadBody> Bodies = new();
-    private static float _nextBodies;
-
-    private static List<DeadBody> CurrentBodies()
-    {
-        if (Time.time < _nextBodies) return Bodies;
-
-        _nextBodies = Time.time + 0.25f;
-        Bodies.Clear();
-        foreach (var body in Object.FindObjectsOfType<DeadBody>())
-        {
-            if (body != null) Bodies.Add(body);
-        }
-
-        return Bodies;
-    }
-
     // Le corps de ce joueur peut ne pas encore exister chez un joueur en retard sur le meurtre :
     // on le retire dès qu'il apparaît, pendant quelques secondes.
     private static IEnumerator CoRemoveLater(byte bodyOwnerId)
@@ -106,7 +87,7 @@ public static class VultureState
                 if (body == null || body.ParentId != bodyOwnerId) continue;
 
                 Object.Destroy(body.gameObject);
-                _nextBodies = 0f;
+                Corpses.Forget();
                 ProjetMogusPlugin.Logger.LogInfo($"Vautour : le corps de {NameOf(bodyOwnerId)} est apparu après coup ; retiré.");
                 yield break;
             }
@@ -121,7 +102,7 @@ public static class VultureState
         DeadBody? best = null;
         var bestDistance = radius;
         Vector2 origin = from.GetTruePosition();
-        foreach (var body in CurrentBodies())
+        foreach (var body in Corpses.Current())
         {
             // Un cadavre caché dans un évent avec le Croque-mort ne se mange pas.
             if (body == null || Undertaker.UndertakerState.IsHidden(body)) continue;
@@ -156,7 +137,7 @@ public static class VultureState
                 found = true;
             }
 
-            _nextBodies = 0f;
+            Corpses.Forget();
             if (!found)
             {
                 // Compté quand même : tous les joueurs doivent garder le même compte.
@@ -188,8 +169,7 @@ public static class VultureState
     {
         _eaten = 0;
         _failed = false;
-        _nextBodies = 0f;
-        Bodies.Clear();
+        Corpses.Forget();
         _taskLockLogged = false;
         VultureGameOver.WinnerIds.Clear();
     }
@@ -208,13 +188,20 @@ public static class VultureState
             var alive = isVulture && !local!.Data!.IsDead;
             var inMeeting = MeetingHud.Instance != null;
 
-            if (alive && !inMeeting) Line.Show(Texts.Format(TextKeys.VultureHud, ("%eaten%", _eaten.ToString()), ("%needed%", ((int)Options.NumberToWin).ToString())));
-            else Line.Hide();
+            if (alive && !inMeeting)
+            {
+                Line.Show(TextKeys.VultureHud, (Eaten: _eaten, Needed: (int)Options.NumberToWin),
+                    static (text, values) => text.Replace("%eaten%", values.Eaten.ToString()).Replace("%needed%", values.Needed.ToString()));
+            }
+            else
+            {
+                Line.Hide();
+            }
 
             var used = 0;
             if (VultureRules.ShowsArrows(Options.ShowArrows, isVulture, alive, inMeeting))
             {
-                foreach (var body in CurrentBodies())
+                foreach (var body in Corpses.Current())
                 {
                     if (body == null) continue;
 

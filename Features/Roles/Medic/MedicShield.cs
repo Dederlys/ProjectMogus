@@ -266,13 +266,16 @@ public static class MedicShield
         return info == null || info.IsDead || info.Disconnected;
     }
 
+    // Gardée : le contour est redessiné à chaque image.
+    private static Il2CppSystem.Nullable<Color>? _outlineColor;
+
     private static void SetOutline(byte playerId, bool on)
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         var player = info != null ? info.Object : null;
         if (player == null || player.cosmetics == null) return;
 
-        player.cosmetics.SetOutline(on, new Il2CppSystem.Nullable<Color>(MedicRole.ShieldColor));
+        player.cosmetics.SetOutline(on, _outlineColor ??= new Il2CppSystem.Nullable<Color>(MedicRole.ShieldColor));
     }
 
     private static string NameOf(byte playerId)

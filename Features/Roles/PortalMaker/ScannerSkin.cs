@@ -10,7 +10,7 @@ namespace ProjetMogus.Features.Roles.PortalMaker;
 /// Les anneaux de l'animation du scanner de l'infirmerie, le vert passé au violet, pendant
 /// l'attente avant un passage (demande de l'utilisateur, 4 décembre 2026) : l'image du jeu est
 /// relue en mémoire, point par point, et recolorée (<see cref="PortalRules.ToViolet"/>). Le socle
-/// posé sur la carte, lui, est une image du mod (<c>PortailCarte.png</c>).
+/// posé sur la carte est recoloré de la même façon, une fois pour toutes : voir <see cref="PortalPad"/>.
 /// </summary>
 [HarmonyPatch]
 public static class ScannerSkin
@@ -53,7 +53,7 @@ public static class ScannerSkin
         Sprite? made = null;
         try
         {
-            made = Recolor(source);
+            made = Recolor(source, PortalRules.LastGreenHue, out _);
         }
         catch (Exception exception)
         {
@@ -65,8 +65,14 @@ public static class ScannerSkin
         return made;
     }
 
-    private static Sprite? Recolor(Sprite source)
+    /// <summary>
+    /// Copie recolorée d'une image du jeu, indépendante de l'original ; nul si elle ne peut pas être
+    /// relue. À l'appelant de la garder ou de la détruire.
+    /// </summary>
+    /// <param name="changed">Nombre de points passés au violet.</param>
+    internal static Sprite? Recolor(Sprite source, float lastGreenHue, out int changed)
     {
+        changed = 0;
         var texture = source.texture;
         if (texture == null) return null;
 
@@ -100,13 +106,12 @@ public static class ScannerSkin
         }
 
         var points = copy.GetPixels32();
-        var changed = 0;
         for (var index = 0; index < points.Length; index++)
         {
             var point = points[index];
             if (point.a == 0) continue;
 
-            var (r, g, b) = PortalRules.ToViolet(point.r, point.g, point.b);
+            var (r, g, b) = PortalRules.ToViolet(point.r, point.g, point.b, lastGreenHue);
             if (r == point.r && g == point.g && b == point.b) continue;
 
             points[index] = new Color32(r, g, b, point.a);

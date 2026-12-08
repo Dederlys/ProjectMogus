@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using MiraAPI.Hud;
@@ -22,7 +23,11 @@ public static class KeyLabelPatch
     private static readonly List<(TextMeshPro Text, int ActionId)> VanillaIcons = new();
     private static readonly Dictionary<CustomActionButton, TextMeshPro> CustomIcons = new();
     private static readonly HashSet<string> Logged = new();
+    // Texte de chaque touche dans la disposition en cours ; nul si celui de MiraAPI convient.
+    private static readonly Dictionary<KeyboardKeyCode, string?> Labels = new();
+    private static int _layoutVersion = -1;
     private static HudManager? _hud;
+    private static bool _failed;
 
     [HarmonyPostfix]
     [HarmonyPriority(Priority.Last)]
@@ -31,7 +36,31 @@ public static class KeyLabelPatch
         if (!KeyboardLayout.IsSupported) return;
         if (ActiveInputManager.currentControlType != ActiveInputManager.InputType.Keyboard) return;
 
-        if (_hud != __instance || VanillaIcons.Count == 0) FindIcons(__instance);
+        // Une erreur vaut pour cette interface seulement : le jeu en crée une autre à chaque salon.
+        if (_failed && _hud == __instance) return;
+
+        try
+        {
+            RelabelAll(__instance);
+        }
+        catch (Exception exception)
+        {
+            _failed = true;
+            _hud = __instance;
+            ProjetMogusPlugin.Logger.LogError($"Pastilles de touches : noms du jeu gardés après une erreur : {exception}");
+        }
+    }
+
+    private static void RelabelAll(HudManager hud)
+    {
+        if (_hud != hud || VanillaIcons.Count == 0) FindIcons(hud);
+
+        var version = KeyboardLayout.Version;
+        if (version != _layoutVersion)
+        {
+            _layoutVersion = version;
+            Labels.Clear();
+        }
 
         foreach (var (text, actionId) in VanillaIcons)
         {
@@ -59,6 +88,7 @@ public static class KeyLabelPatch
     private static void FindIcons(HudManager hud)
     {
         _hud = hud;
+        _failed = false;
         VanillaIcons.Clear();
         CustomIcons.Clear();
 
@@ -85,15 +115,30 @@ public static class KeyLabelPatch
     {
         if (key == KeyboardKeyCode.None) return;
 
+        if (!Labels.TryGetValue(key, out var label))
+        {
+            label = Translate(key);
+            Labels[key] = label;
+        }
+
+        // MiraAPI vient de réécrire le nom du jeu : inutile de relire le texte avant de le remplacer.
+        if (label != null) text.text = label;
+    }
+
+    /// <summary>Texte à mettre à la place du nom du jeu, ou nul si ce nom convient déjà.</summary>
+    private static string? Translate(KeyboardKeyCode key)
+    {
         var name = key.ToString();
         var label = KeyLabels.Resolve((int)key, name, KeyboardLayout.CharForScanCode);
-        if (text.text != label) text.text = label;
+        if (label == name) return null;
 
-        // Une ligne de journal par touche réellement renommée, pas une par image.
-        if (label != name && Logged.Add($"{name}>{label}"))
+        // Une ligne de journal par touche réellement renommée, même si la disposition change et revient.
+        if (Logged.Add($"{name}>{label}"))
         {
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Pastille de touche : le jeu dit « {name} » (position sur un clavier américain), affiché « {label} » d'après la disposition du clavier.");
         }
+
+        return label;
     }
 }

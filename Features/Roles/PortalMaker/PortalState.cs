@@ -25,12 +25,6 @@ namespace ProjetMogus.Features.Roles.PortalMaker;
 [HarmonyPatch]
 public static class PortalState
 {
-    // Le scanner de l'infirmerie de Polus, en violet, à sa taille d'origine (100 points par unité) :
-    // le même sur toutes les cartes (choix de l'utilisateur, 7 décembre 2026 ; celui de The Skeld
-    // est trop gros).
-    private static readonly LoadableAsset<Sprite> PortalImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.PortailCarte.png", typeof(PortalState).Assembly);
-
     private static readonly List<(Vector2 Position, GameObject? Object, SpriteRenderer? Renderer)> Portals = new();
     private static readonly List<(byte Player, float Time)> Journal = new();
     // Textes des deux boutons du Faiseur ; nul tant qu'ils sont à refaire.
@@ -447,7 +441,7 @@ public static class PortalState
                 {
                     portal = new GameObject("ProjetMogusPortal");
                     renderer = portal.AddComponent<SpriteRenderer>();
-                    renderer.sprite = PortalImage.LoadAsset();
+                    renderer.sprite = PortalPad.Image;
                     // À plat sous les pieds : derrière les joueurs qui marchent dessus.
                     portal.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) + 0.01f);
                     Portals[index] = (position, portal, renderer);

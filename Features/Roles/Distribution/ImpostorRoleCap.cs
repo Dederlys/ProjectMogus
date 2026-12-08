@@ -43,7 +43,7 @@ public static class ImpostorRoleCap
         {
             _failed = true;
             _notice = null;
-            ProjetMogusPlugin.Logger.LogError($"Répartition des rôles : plafond des rôles d'imposteur arrêté après une erreur : {exception}");
+            ProjetMogusPlugin.Logger.LogError($"Répartition des rôles : plafond des rôles d'imposteur arrêté jusqu'au prochain salon après une erreur : {exception}");
         }
 
         if (_notice is not { } notice) return null;
@@ -63,6 +63,9 @@ public static class ImpostorRoleCap
 
     /// <summary>Sortie du salon : l'avertissement ne doit pas revenir au salon suivant.</summary>
     internal static void Forget() => _notice = null;
+
+    /// <summary>Nouveau salon : le plafond reprend, même après une erreur.</summary>
+    internal static void Rearm() => _failed = false;
 
     /// <summary>
     /// La ligne du réglage vient d'être créée (<see cref="Maps.WeightSliderPatches"/>) : son bouton +

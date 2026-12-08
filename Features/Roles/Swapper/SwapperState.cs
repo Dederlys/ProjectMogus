@@ -65,6 +65,7 @@ public static class SwapperState
 
     private static float _nextRefresh;
     private static bool _failed;
+    private static bool _lineFailed;
     private static bool _meetingLockLogged;
     private static bool _repairLockLogged;
 
@@ -76,6 +77,7 @@ public static class SwapperState
     {
         _spent = 0;
         _failed = false;
+        _lineFailed = false;
         _meetingLockLogged = false;
         _repairLockLogged = false;
         ResetMeeting();
@@ -456,16 +458,20 @@ public static class SwapperState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
+        if (_lineFailed) return;
+
         try
         {
             var local = PlayerControl.LocalPlayer;
             var show = local != null && local.Data != null && ShipStatus.Instance != null && !local.Data.IsDead && SwapperRole.Is(local.Data);
-            if (show) Line.Show(Texts.Format(TextKeys.SwapperHud, ("%count%", ChargesOf(local!.Data!).ToString())));
+            if (show) Line.Show(TextKeys.SwapperHud, ChargesOf(local!.Data!), static (text, count) => text.Replace("%count%", count.ToString()));
             else Line.Hide();
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            // Affichage seulement : rien à rattraper.
+            // Affichage seulement : l'échange lui-même continue de marcher.
+            _lineFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Échangeur : compte des échanges abandonné pour cette partie : {exception}");
         }
     }
 

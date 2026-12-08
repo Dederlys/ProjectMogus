@@ -32,19 +32,22 @@ public static class ArsonistState
     /// <summary>Vrai si ce joueur est arrosé.</summary>
     public static bool IsDoused(byte playerId) => DousedIds.Contains(playerId);
 
-    /// <summary>Joueurs vivants et présents, hors Pyromane.</summary>
+    // Demandée à chaque image : toujours la même liste, remplie à nouveau.
+    private static readonly List<int> Others = new();
+
+    /// <summary>Joueurs vivants et présents, hors Pyromane ; liste refaite au prochain appel, à ne pas garder.</summary>
     public static List<int> LivingOthers(byte arsonistId)
     {
-        var others = new List<int>();
+        Others.Clear();
         foreach (var player in PlayerControl.AllPlayerControls)
         {
             if (player == null || player.PlayerId == arsonistId) continue;
 
             var data = player.Data;
-            if (data != null && !data.IsDead && !data.Disconnected) others.Add(player.PlayerId);
+            if (data != null && !data.IsDead && !data.Disconnected) Others.Add(player.PlayerId);
         }
 
-        return others;
+        return Others;
     }
 
     /// <summary>Vrai si le Pyromane peut allumer le feu, d'après la liste connue ici.</summary>
@@ -139,7 +142,8 @@ public static class ArsonistState
                 return;
             }
 
-            Line.Show(Texts.Format(TextKeys.ArsonistHud, ("%doused%", dousedAlive.ToString()), ("%total%", others.Count.ToString())));
+            Line.Show(TextKeys.ArsonistHud, (Doused: dousedAlive, Total: others.Count),
+                static (text, values) => text.Replace("%doused%", values.Doused.ToString()).Replace("%total%", values.Total.ToString()));
         }
         catch (Exception exception)
         {

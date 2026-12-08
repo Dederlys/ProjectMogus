@@ -106,8 +106,19 @@
 <!-- ============ PAGE 2 : VERSIONS ============ -->
 <section class="page">
   <h2>Historique des versions</h2>
-  <table class="grille" style="font-size:8.5pt; line-height:1.25">
-    <tr><th style="width:18mm">Version</th><th style="width:34mm">Date</th><th>Contenu</th></tr>
+  <table class="grille" style="font-size:8pt; line-height:1.2">
+    <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
+    <tr>
+      <td><b>0.1.5</b></td>
+      <td>8 décembre 2026, après-midi</td>
+      <td>Rien de nouveau à l'écran : le mod est allégé et plus solide.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Moins de calculs à chaque image</b> : lignes de texte des rôles, flèches vers les corps, lettres sur les boutons.</li>
+          <li><b>Erreurs</b> : une erreur dans la flèche du Ninja, <span class="btn">Entrer</span> ou l'avertissement de répartition ne les coupe plus jusqu'à la fermeture du jeu.</li>
+          <li><b>Portails</b> : leur image est prise dans votre copie du jeu au lancement, elle n'est plus dans le mod.</li>
+        </ul>
+      </td>
+    </tr>
     <tr>
       <td><b>0.1.4</b></td>
       <td>8 décembre 2026</td>
@@ -169,7 +180,8 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
-    <tr><td><b>Seul</b>, changé en 0.1.4</td><td><b>C8.5</b> et <b>C11.5</b> d'abord (réglages ignorés), puis B1.19 et C12.6</td></tr>
+    <tr><td><b>Coup d'œil en jouant</b>, retouché en 0.1.5</td><td>L'affichage doit être <b>le même qu'avant</b> : textes en bas de l'écran (Chasseur de primes, Pyromane, Amoureux, Adjoint, Trappeur, Échangeur, jumelles de The Fungle), évents surlignés par l'Ingénieur, contour du bouclier du Médecin, corps traîné par le Croque-mort, familiers des morts</td></tr>
+    <tr><td><b>Seul</b>, changé en 0.1.4</td><td><b>C12.6</b> (Caméléon)</td></tr>
     <tr><td><b>À plusieurs</b>, changé en 0.1.3 et 0.1.4</td><td><b>D38</b> d'abord (connexion), puis D19 à D37, et D45</td></tr>
     <tr><td><b>Seul</b>, changé en 0.1.3</td><td>C1.1, C1.3, C3.2, C4.2, C9.2, C11.2, C12.1, C16.1, C16.3</td></tr>
     <tr><td><b>Médecin</b>, nouveaux cas</td><td>Seul : C9.4 à C9.11. À plusieurs : D39 à D44</td></tr>
@@ -186,7 +198,7 @@
   <p><b>Validé par Dederlys le 7 décembre (version 0.1.1) :</b> B1.3 avec la bonne consigne, la couleur du rôle dans le résumé (B1.10), la séance du Devin maléfique (B3.2 à B3.9) et les tâches fermées du Voleur devenu imposteur (B4.4).</p>
   <p><b>Validé par La Menace le 6 décembre (version 0.1.1) :</b> B1.10, B3.2 à B3.5, B3.7, B3.8, B4.4, les boîtes du Farceur (C1.1) et leur passage en évents (C1.2). Ceux qui ont changé depuis gardent leur étiquette et restent à revoir.</p>
   <p><b>Validé à quatre le 7 décembre (version 0.1.2) :</b> D1 à D4, D6 à D10, D14, D17, les portails sur The Fungle (B2.1 à B2.5, B2.13), le Poseur de bombe (C2.1, C2.3 à C2.5), le Croque-mort (C5.1 à C5.3), les Amoureux (C6.1, C6.2), la pose du bouclier (C9.1), le Morphling (C11.1), le Sanglant (C12.2), le Départage (C12.4), le scan (C14.2), les jumelles réclamées (C16.2), le jeu en anglais (C17.1), les pseudos en rouge après un vol (B4.2) et le tirage des rôles en ligne.</p>
-  <p><b>Validé par Dederlys le 8 décembre :</b> le reste des séances B1 (sauf B1.19), B2, B3 et B4, les signes vitaux après un corps mangé (C8.6), le modificateur montré en partie de test (C12.5) et les listes de rôles en anglais (C17.2).</p>
+  <p><b>Validé par Dederlys le 8 décembre :</b> le reste des séances B1, B2, B3 et B4 (dont les tâches en double, B1.19), le nombre de corps du Vautour (C8.5), les signes vitaux après un corps mangé (C8.6), la durée du morph (C11.5), le modificateur montré en partie de test (C12.5) et les listes de rôles en anglais (C17.2).</p>
 </section>
 
 <!-- ============ A : PRÉPARER ============ -->
@@ -311,7 +323,7 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
     <span class="verif">dans le résumé de fin : un couple, un Départage, et 2 ou 3 joueurs pour chacun des trois autres ; jamais deux modificateurs sur un joueur.</span></li>
   <li class="fait"><span class="ref">B1.18</span><span class="etat ok">Validé 8/12</span> <b>Panneau du rôle.</b> En partie, ouvrez le panneau sous la liste des tâches, avec deux ou trois rôles différents.
     <span class="verif">la description tient sur plusieurs lignes, à peu près dans la largeur du panneau des tâches, sans sortir de l'écran ; l'onglet à droite reste accessible pour refermer ; jeu en français, le titre est « Ton rôle : … ».</span></li>
-  <li><span class="ref">B1.19</span><span class="etat change">Corrigé en 0.1.4</span> <b>Tâches en double sur la carte.</b> The Skeld, <b>3 tâches communes</b> (il n'y en a que deux différentes, l'une est donc en double). Ouvrez et fermez la carte plusieurs fois, faites la tâche en double <b>autant de fois que demandé</b>, puis rouvrez la carte.
+  <li class="fait"><span class="ref">B1.19</span><span class="etat ok">Validé 8/12</span> <b>Tâches en double sur la carte.</b> The Skeld, <b>3 tâches communes</b> (il n'y en a que deux différentes, l'une est donc en double). Ouvrez et fermez la carte plusieurs fois, faites la tâche en double <b>autant de fois que demandé</b>, puis rouvrez la carte.
     <span class="verif">une fois les deux exemplaires faits, le repère jaune a disparu ; après le premier seulement, il est encore là.</span></li>
 </ul>
 <p class="petit">À la fin de la séance, rechargez le preset Essais-solo (onglet Presets) pour repartir des bons réglages.</p>
@@ -499,7 +511,7 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li><span class="ref">C8.2</span>Vautour : flèches brunes vers les corps ; <span class="btn">Manger</span> ; le corps disparaît.</li>
   <li><span class="ref">C8.3</span>Traqueur : <span class="btn">Traquer</span> un vivant (flèche violette) ; <span class="btn">Corps</span> : flèches blanches 5 s.</li>
   <li><span class="ref">C8.4</span>Détective : empreintes colorées sous les joueurs ; signaler un corps récent donne un indice.</li>
-  <li><span class="ref">C8.5</span><span class="etat corrige">Corrigé en 0.1.4</span> Vautour, <span class="opt">Corps à manger pour gagner</span> = <span class="val">4</span> : tuez 4 joueurs sans réunion, <span class="btn">Rôle</span> → Vautour, mangez-les : « Corps mangés : 3/4 » et la partie continue, puis « Le Vautour gagne » au <b>quatrième</b>.</li>
+  <li class="fait"><span class="ref">C8.5</span><span class="etat ok">Validé 8/12</span> Vautour, <span class="opt">Corps à manger pour gagner</span> = <span class="val">4</span> : tuez 4 joueurs sans réunion, <span class="btn">Rôle</span> → Vautour, mangez-les : « Corps mangés : 3/4 » et la partie continue, puis « Le Vautour gagne » au <b>quatrième</b>.</li>
   <li class="fait"><span class="ref">C8.6</span><span class="etat ok">Validé 8/12</span> Signes vitaux : l'affichage du mort change quand le Vautour a mangé son corps.</li>
 </ul>
 </div>
@@ -535,7 +547,7 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li><span class="ref">C11.2</span><span class="etat corrige">Corrigé en 0.1.3</span> Trappeur : un <span class="btn">Piège</span> à côté d'un joueur de test ne le prend pas ; il faut le poser sous ses pieds. Liste à la réunion suivant la révélation.</li>
   <li><span class="ref">C11.3</span>Chasseur de primes : « Prime : X (60 s) » en rouge, flèche ; tuer la prime : délai court.</li>
   <li><span class="ref">C11.4</span><span class="etat change">Modifié en 0.1.2</span> Devin gentil (Test 1 en Imposteur) : deviner « Imposteur » sur Test 1 le tue aussitôt, sans confirmation, avec le bruit d'un meurtre ; même liste blanche qui défile que le Devin maléfique.</li>
-  <li><span class="ref">C11.5</span><span class="etat corrige">Corrigé en 0.1.4</span> Morphling, <span class="opt">Durée du morph</span> = <span class="val">20</span> s : l'apparence tient 20 s, et non 10.</li>
+  <li class="fait"><span class="ref">C11.5</span><span class="etat ok">Validé 8/12</span> Morphling, <span class="opt">Durée du morph</span> = <span class="val">20</span> s : l'apparence tient 20 s, et non 10.</li>
 </ul>
 </div>
 <div>
@@ -708,14 +720,14 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
 <h3>Classement au 8 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, 3, 4, 7 et 8 décembre</span></td><td>107</td><td>30<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+6 consignes</td><td class="score">278</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, 3, 4, 7 et 8 décembre</span></td><td>110</td><td>30<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+6 consignes</td><td class="score">281</td></tr>
   <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5 et 7 décembre</span></td><td>66</td><td>17 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+6 consignes<br>+2 à confirmer</td><td class="score">169</td></tr>
   <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">nouveau, 6 et 7 décembre</span></td><td>46</td><td>14<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 consigne</td><td class="score">123</td></tr>
   <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">nouveau, 7 décembre</span></td><td>33</td><td>14<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">108</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>109 points</b> de la première place, et Z-Storm à <b>15 points</b> du podium : trois bugs suffisent pour rattraper La Menace.
-Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, dont <b>49 faisables seul</b> (les premières sont en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>112 points</b> de la première place, et Z-Storm à <b>15 points</b> du podium : trois bugs suffisent pour rattraper La Menace.
+Il reste <b>80 vérifications</b> à faire dans la version {VERSION}, dont <b>46 faisables seul</b> (les premières sont en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -737,9 +749,10 @@ Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, dont <b>49
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 = 278 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 = 281 points</b>
 <ul>
-  <li><b>Séance seul du 8 décembre</b> : 27 + 6 × 5 + 2 = 59.</li>
+  <li><b>Après-midi du 8 décembre (3 tests)</b>, corrections de la 0.1.4 revues en jeu : B1.19, C8.5, C11.5.</li>
+  <li><b>Séance seul du 8 décembre, le matin</b> : 27 + 6 × 5 + 2 = 59.</li>
   <li><b>Tests (27)</b> : B1.7, B1.10 à B1.18, B2.8, B2.12, B2.14 à B2.17, B3.2, B3.3, B3.5, B3.10, B4.4, B4.8, B4.9, C8.5, C8.6, C12.5, C17.2.</li>
   <li><b>Bugs (6)</b> : un seul modificateur servi à tous ; description du rôle hors de l'écran ; « Entrer » gris ; tâches en double restées sur la carte ; Vautour gagnant sans suivre le réglage ; Caméléon invisible au départ.</li>
   <li><b>Consigne (1)</b> : B1.13 demandait de reproduire un plantage rare.</li>

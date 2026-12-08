@@ -18,6 +18,8 @@ internal sealed class ShipPrefabLoader
     private readonly string _label;
     private GameObject? _prefab;
     private bool _loading;
+    // Vrai si c'est ce chargeur qui a demandé le modèle au jeu : lui seul peut alors le rendre.
+    private bool _ours;
 
     /// <param name="label">Nom de la carte pour le journal, par exemple « Polus ».</param>
     public ShipPrefabLoader(MapNames map, string label)
@@ -57,6 +59,28 @@ internal sealed class ShipPrefabLoader
         _loading = false;
     }
 
+    /// <summary>
+    /// Rend le modèle au jeu, qui peut libérer sa mémoire ; il sera rechargé à la prochaine demande.
+    /// Seulement quand plus rien ne se sert de ses objets ni de ses images.
+    /// </summary>
+    public void Release()
+    {
+        if (_loading || !_ours) return;
+
+        _ours = false;
+        _prefab = null;
+        try
+        {
+            var reference = Reference();
+            if (reference != null && reference.IsValid()) reference.ReleaseAsset();
+            ProjetMogusPlugin.Logger.LogInfo($"Modèle de {_label} rendu au jeu.");
+        }
+        catch (Exception e)
+        {
+            ProjetMogusPlugin.Logger.LogWarning($"Modèle de {_label} : non rendu, il reste en mémoire : {e.Message}");
+        }
+    }
+
     private UnityEngine.AddressableAssets.AssetReference? Reference()
     {
         var client = AmongUsClient.Instance;
@@ -78,7 +102,12 @@ internal sealed class ShipPrefabLoader
             }
 
             // Déjà demandé par le jeu ou par un autre mod : on se contente d'attendre.
-            if (!reference.IsValid()) reference.LoadAssetAsync<GameObject>();
+            if (!reference.IsValid())
+            {
+                reference.LoadAssetAsync<GameObject>();
+                _ours = true;
+            }
+
             return true;
         }
         catch (Exception e)

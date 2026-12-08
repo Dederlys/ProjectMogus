@@ -136,5 +136,10 @@ public static class PortalRulesTests
         Check.Equal(((byte)200, (byte)30, (byte)30), PortalRules.ToViolet(200, 30, 30), "Rouge : inchangé");
         Check.Equal(((byte)30, (byte)60, (byte)220), PortalRules.ToViolet(30, 60, 220), "Bleu : inchangé");
         Check.Equal(((byte)100, (byte)104, (byte)102), PortalRules.ToViolet(100, 104, 102), "Gris à peine verdâtre : inchangé");
+
+        // Socle de Polus : le métal bleu-vert reste tel quel, le disque vert change comme les anneaux.
+        Check.Equal(((byte)129, (byte)154, (byte)153), PortalRules.ToViolet(129, 154, 153, PortalRules.PadLastGreenHue), "Métal du socle : inchangé");
+        Check.True(PortalRules.ToViolet(129, 154, 153) != ((byte)129, (byte)154, (byte)153), "Même couleur dans les anneaux : changée");
+        Check.Equal(PortalRules.ToViolet(90, 190, 130), PortalRules.ToViolet(90, 190, 130, PortalRules.PadLastGreenHue), "Vert du disque : violet");
     }
 }

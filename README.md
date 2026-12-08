@@ -4,7 +4,7 @@
 
 A mod for [Among Us](https://www.innersloth.com/games/among-us/) that adds roles, tweaks the maps and gives the host finer control over the settings. It is designed to stay fun in small groups. In-game text is available in English and French, following the game's language.
 
-> **Test version (0.1.4).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned.
+> **Test version (0.1.5).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned.
 
 ## Roles
 
@@ -81,6 +81,6 @@ Thanks also to the beta testers for their evenings and their bug reports.
 
 The code is released under the [GNU General Public License, version 3](LICENSE).
 
-Material from Among Us, including the image `Resources/PortailCarte.png` taken from the game, belongs to Innersloth and is not covered by this license.
+Material from Among Us belongs to Innersloth and is not covered by this license. The mod contains no image from the game: those it reuses, such as the Polus scanner for the portals, are read from your own copy of the game.
 
 *This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.*

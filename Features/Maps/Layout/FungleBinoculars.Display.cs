@@ -75,13 +75,19 @@ public static partial class FungleBinoculars
 
         // Décompte : le demandeur le voit sur l'écran, l'occupant sur la fenêtre des jumelles.
         var waiting = _waitRequester != BinocularArbiter.Nobody && !inMeeting;
-        var seconds = FungleBinocularRules.SecondsShown(_waitEnd - Time.time).ToString();
-        if (waiting && local.PlayerId == _waitRequester) WaitLine.Show(Texts.Format(TextKeys.FungleBinocularsWaiting, ("%seconds%", seconds)));
-        else WaitLine.Hide();
+        var secondsLeft = FungleBinocularRules.SecondsShown(_waitEnd - Time.time);
+        if (waiting && local.PlayerId == _waitRequester)
+        {
+            WaitLine.Show(TextKeys.FungleBinocularsWaiting, secondsLeft, static (text, seconds) => text.Replace("%seconds%", seconds.ToString()));
+        }
+        else
+        {
+            WaitLine.Hide();
+        }
 
         if (waiting && local.PlayerId == _waitOccupant)
         {
-            var text = Texts.Format(TextKeys.FungleBinocularsSomeoneWaiting, ("%seconds%", seconds));
+            var text = Texts.Format(TextKeys.FungleBinocularsSomeoneWaiting, ("%seconds%", secondsLeft.ToString()));
             if (_localViewing) ShowMinigameText(text);
             else
             {

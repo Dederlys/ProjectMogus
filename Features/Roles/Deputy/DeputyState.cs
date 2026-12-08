@@ -330,7 +330,8 @@ public static class DeputyState
 
             if (_activeLeft > 0f && MeetingHud.Instance == null && !local.Data.IsDead)
             {
-                Line.Show(Texts.Format(TextKeys.DeputyCuffed, ("%seconds%", DeputyRules.SecondsShown(_activeLeft).ToString())));
+                Line.Show(TextKeys.DeputyCuffed, DeputyRules.SecondsShown(_activeLeft),
+                    static (text, seconds) => text.Replace("%seconds%", seconds.ToString()));
             }
             else
             {

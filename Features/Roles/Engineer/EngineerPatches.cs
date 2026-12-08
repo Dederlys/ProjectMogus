@@ -52,11 +52,12 @@ public static class EngineerPatches
             if (local == null || local.Data == null || ship == null || ship.AllVents == null) return;
 
             var role = local.Data.Role;
+            // Les évents ne sont regardés que si ce joueur peut voir le surlignage.
             var show = EngineerRules.SeesVentHighlight(
                 OptionGroupSingleton<EngineerOptions>.Instance.VentsHighlighted,
                 role != null && role.IsImpostor,
                 !local.Data.IsDead,
-                EngineerInVent());
+                engineerInVent: true) && EngineerInVent();
 
             if (show)
             {

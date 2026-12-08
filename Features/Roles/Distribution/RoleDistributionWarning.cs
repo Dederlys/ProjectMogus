@@ -45,6 +45,15 @@ public static class RoleDistributionWarning
         _startUntil = 0f;
     }
 
+    // Nouveau salon : une erreur du précédent ne coupe ni l'avertissement ni le plafond.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+    public static void AfterLobbyStart()
+    {
+        _failed = false;
+        ImpostorRoleCap.Rearm();
+    }
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
@@ -61,7 +70,7 @@ public static class RoleDistributionWarning
             _failed = true;
             LobbyLine.Hide();
             StartLine.Hide();
-            ProjetMogusPlugin.Logger.LogError($"Répartition des rôles : avertissement arrêté après une erreur : {exception}");
+            ProjetMogusPlugin.Logger.LogError($"Répartition des rôles : avertissement arrêté jusqu'au prochain salon après une erreur : {exception}");
         }
     }
 

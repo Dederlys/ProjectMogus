@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using HarmonyLib;
 using MiraAPI.GameOptions;
 
@@ -21,12 +21,24 @@ public static class DeadPetPatches
     // Familiers cachés par le mod (identifiant de l'objet), pour ne réafficher que ceux-là.
     private static readonly HashSet<int> Hidden = new();
 
+    private static bool _failed;
+
     /// <summary>Nouvelle partie : personne n'est mort.</summary>
     [HarmonyPostfix]
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
         DeadSinceMeeting.Clear();
+        _failed = false;
+    }
+
+    /// <summary>Retour au salon : les familiers de la partie finie n'existent plus.</summary>
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+    public static void AfterLobbyStart()
+    {
+        DeadSinceMeeting.Clear();
+        Hidden.Clear();
     }
 
     /// <summary>Une réunion commence : les joueurs déjà morts perdent leur familier.</summary>
@@ -60,19 +72,34 @@ public static class DeadPetPatches
     [HarmonyPatch(typeof(PetBehaviour), nameof(PetBehaviour.LateUpdate))]
     public static void AfterPetUpdate(PetBehaviour __instance)
     {
-        var id = __instance.GetInstanceID();
-        var hide = ShouldHide(__instance);
+        // Appelé pour chaque familier à chaque image : rien à lire dans le jeu tant que personne
+        // n'est mort avant une réunion et qu'aucun familier n'est caché.
+        if (_failed || (DeadSinceMeeting.Count == 0 && Hidden.Count == 0)) return;
 
-        if (hide)
+        try
+        {
+            Update(__instance);
+        }
+        catch (Exception exception)
+        {
+            _failed = true;
+            ProjetMogusPlugin.Logger.LogError($"Familiers des morts : affichage laissé au jeu pour cette partie : {exception}");
+        }
+    }
+
+    private static void Update(PetBehaviour pet)
+    {
+        var id = pet.GetInstanceID();
+        if (ShouldHide(pet))
         {
             // Le jeu peut le réafficher de lui-même : on le recache tant que la règle tient.
-            if (__instance.Visible) __instance.Visible = false;
-            if (Hidden.Add(id)) Report(__instance, "caché : son joueur est mort avant la dernière réunion et vous êtes vivant");
+            if (pet.Visible) pet.Visible = false;
+            if (Hidden.Add(id)) Report(pet, "caché : son joueur est mort avant la dernière réunion et vous êtes vivant");
         }
         else if (Hidden.Remove(id))
         {
-            __instance.Visible = true;
-            Report(__instance, "réaffiché : la règle ne s'applique plus (vous êtes mort, option coupée ou nouvelle partie)");
+            pet.Visible = true;
+            Report(pet, "réaffiché : la règle ne s'applique plus (vous êtes mort, option coupée ou nouvelle partie)");
         }
     }
 

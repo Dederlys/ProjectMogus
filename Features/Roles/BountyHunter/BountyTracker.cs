@@ -191,10 +191,17 @@ public static class BountyTracker
         return role == null || !role.IsImpostor;
     }
 
-    private static void UpdateText(PlayerControl? target) =>
-        Line.Show(target != null
-            ? Texts.Format(TextKeys.BountyHud, ("%name%", NameOf(target)), ("%seconds%", Mathf.CeilToInt(Mathf.Max(0f, _timeLeft)).ToString()))
-            : Texts.Get(TextKeys.BountyHudNone));
+    private static void UpdateText(PlayerControl? target)
+    {
+        if (target == null)
+        {
+            Line.Show(Texts.Get(TextKeys.BountyHudNone));
+            return;
+        }
+
+        Line.Show(TextKeys.BountyHud, (Name: NameOf(target), Seconds: Mathf.CeilToInt(Mathf.Max(0f, _timeLeft))),
+            static (text, values) => text.Replace("%name%", values.Name).Replace("%seconds%", values.Seconds.ToString()));
+    }
 
     private static void UpdateArrow(PlayerControl? target)
     {

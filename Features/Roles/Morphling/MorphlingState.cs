@@ -104,12 +104,12 @@ public static class MorphlingState
             var sample = MorphlingButton.SampleName;
             if (_morphling == local!.PlayerId)
             {
-                Line.Show(Texts.Format(TextKeys.MorphlingHudMorph,
-                    ("%name%", NameOf(_target)), ("%seconds%", Mathf.CeilToInt(Mathf.Max(0f, _until - Time.time)).ToString())));
+                Line.Show(TextKeys.MorphlingHudMorph, (Name: NameOf(_target), Seconds: Mathf.CeilToInt(Mathf.Max(0f, _until - Time.time))),
+                    static (text, values) => text.Replace("%name%", values.Name).Replace("%seconds%", values.Seconds.ToString()));
             }
             else if (sample != null)
             {
-                Line.Show(Texts.Format(TextKeys.MorphlingHudSample, ("%name%", sample)));
+                Line.Show(TextKeys.MorphlingHudSample, sample, static (text, name) => text.Replace("%name%", name));
             }
             else
             {

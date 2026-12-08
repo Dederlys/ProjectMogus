@@ -168,7 +168,8 @@ public static class TrapperState
             if (isTrapper && !dead) UpdateCharges(local.Data);
             if (isTrapper && !dead && !inMeeting)
             {
-                Line.Show(Texts.Format(TextKeys.TrapperHud, ("%count%", _charges.ToString()), ("%max%", ((int)Options.MaxCharges).ToString())));
+                Line.Show(TextKeys.TrapperHud, (Count: _charges, Max: (int)Options.MaxCharges),
+                    static (text, values) => text.Replace("%count%", values.Count.ToString()).Replace("%max%", values.Max.ToString()));
             }
             else
             {

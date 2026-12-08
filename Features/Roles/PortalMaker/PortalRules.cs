@@ -107,13 +107,23 @@ public static class PortalRules
     /// <summary>Teinte du violet des portails, en degrés (le vert du scanner est vers 120).</summary>
     public const float VioletHue = 275f;
 
+    /// <summary>Dernière teinte prise pour du vert, en degrés : jusqu'au vert d'eau.</summary>
+    public const float LastGreenHue = 185f;
+
+    /// <summary>
+    /// La même limite pour le socle du scanner de Polus : son métal bleu-vert (170 à 185) garde sa
+    /// couleur, sinon il se couvre de points roses. Mesuré sur l'image relevée le 7 décembre 2026.
+    /// </summary>
+    public const float PadLastGreenHue = 168f;
+
     /// <summary>
     /// Couleur d'un point du scanner de l'infirmerie une fois passé au violet (demande de
     /// l'utilisateur, 4 décembre 2026 : le portail reprend le scanner, « la partie verte en
     /// violet »). Seuls les verts changent de teinte, en gardant leur éclat et leur
     /// saturation ; les gris, les blancs et les autres couleurs ne bougent pas.
     /// </summary>
-    public static (byte R, byte G, byte B) ToViolet(byte r, byte g, byte b)
+    /// <param name="lastGreenHue">Dernière teinte changée : <see cref="LastGreenHue"/> ou <see cref="PadLastGreenHue"/>.</param>
+    public static (byte R, byte G, byte B) ToViolet(byte r, byte g, byte b, float lastGreenHue = LastGreenHue)
     {
         var max = System.Math.Max(r, System.Math.Max(g, b));
         var min = System.Math.Min(r, System.Math.Min(g, b));
@@ -128,7 +138,7 @@ public static class PortalRules
         if (hue < 0f) hue += 360f;
 
         // Du jaune-vert au vert d'eau : c'est le vert du scanner.
-        if (hue < 65f || hue > 185f) return (r, g, b);
+        if (hue < 65f || hue > lastGreenHue) return (r, g, b);
 
         // Même éclat, même saturation, teinte ramenée autour du violet (un peu de variation gardée).
         var newHue = VioletHue + ((hue - 120f) * 0.25f);

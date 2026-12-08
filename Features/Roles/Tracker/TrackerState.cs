@@ -51,6 +51,7 @@ public static class TrackerState
         _tracked = null;
         _failed = false;
         CorpsesShown = false;
+        Corpses.Forget();
     }
 
     [RegisterEvent]
@@ -119,7 +120,7 @@ public static class TrackerState
         var used = 0;
         if (show)
         {
-            foreach (var body in UnityEngine.Object.FindObjectsOfType<DeadBody>())
+            foreach (var body in Corpses.Current())
             {
                 if (body == null) continue;
 
