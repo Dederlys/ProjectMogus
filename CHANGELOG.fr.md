@@ -50,6 +50,7 @@ Rien de nouveau à l'écran : le mod est allégé et plus solide.
 - Une icône par rôle et par modificateur dans les menus.
 - L'onglet Modificateurs est présenté comme celui des rôles, Amoureux compris, et un modificateur peut être mis à 0.
 - Projet Mogus et sa version apparaissent dans la liste des mods, à l'accueil.
+- **Testeurs** : le script qui rassemble les journaux masque la date de naissance du compte avant l'envoi.
 
 ### Modifié
 - **Tirage** : quand il n'y a pas assez de places, les modificateurs et les rôles à 100 % sont partagés équitablement.
@@ -60,6 +61,7 @@ Rien de nouveau à l'écran : le mod est allégé et plus solide.
 ### Corrigé
 - **Réglages ignorés** : certains effets gardaient leur valeur par défaut, quel que soit le réglage (corps à manger du Vautour ; durées du Morphling, du Ninja et du Farceur ; certains réglages du Médecin, de l'Adjoint et du Trappeur).
 - Les repères des tâches en double ne restent plus sur la carte.
+- Le bouton « Entrer » n'est plus gris quand le portail est utilisable.
 
 ## [0.1.3] - 7 décembre 2026
 
@@ -71,10 +73,10 @@ Corrections de la première soirée à quatre.
 - **Échangeur** : les deux cartes changent de place sous les yeux de tous.
 
 ### Modifié
-- **Adjoint** : il devient Shérif après la réunion qui suit la mort du Shérif.
+- **Adjoint** : par défaut, il devient Shérif après la réunion qui suit la mort du Shérif, et rend ses menottes.
 - **Trappeur** : piège plus petit. **Faiseur de portails** : portails invisibles avant leur activation.
 - **Farceur** : boîtes plus petites, bouton « Lumières », coupure progressive et une seule fois par partie.
-- **Médecin** : bouclier plus discret, perdu à la mort du Médecin.
+- **Médecin** : bouclier plus discret, perdu à la mort du Médecin. Le protégé ne voit son contour qu'après un délai réglable (15 secondes par défaut), les autres vivants jamais.
 - **Jumelles de The Fungle** : la vue commune ne sort plus de la carte, le reflet est limité au cadran et apparaît après 2 secondes, les morts ne dérangent plus les vivants.
 - Un seul modificateur par joueur.
 - Le scan de l'infirmerie n'est plus réservé au même joueur.
@@ -82,18 +84,20 @@ Corrections de la première soirée à quatre.
 ### Corrigé
 - Un plantage à l'ouverture des réglages du mod.
 - L'éclair bleu du Médecin qui restait à l'écran.
+- **Caméléon et Ninja** : le nom de couleur de l'aide aux daltoniens disparaît avec eux.
+- **Trappeur** : on n'est pris qu'en marchant sur le piège, plus en passant à côté.
 - **Résumé de fin** : « tué par X » manquait pour la dernière mort ; la victime du Voleur est notée « Déchu » ; « Adjoint → Shérif ».
 
 ## [0.1.2] - 7 décembre 2026
 
 ### Ajouté
-- **Faiseur de portails** : un bouton par portail, au nom de sa salle, pour choisir où aller ; un bouton « Entrer » pour tous près d'un portail.
+- **Faiseur de portails** : un bouton par portail, au nom de sa salle, pour choisir où aller ; le bouton « Portail » disparaît une fois les deux posés ; un bouton « Entrer » pour tous près d'un portail.
 - **Voleur** : après le vol d'un rôle d'imposteur, les pseudos des autres imposteurs passent en rouge.
 
 ### Modifié
-- **Devins** : cases sur fond blanc, liste qui défile au lieu des pages.
+- **Devins** : cases sur fond blanc, liste qui défile au lieu des pages ; chaque devinette, juste ou fausse, fait entendre à tous le bruit d'un meurtre.
 - **Réglages** : jamais plus de rôles d'imposteur que d'imposteurs ; le Vautour gagne à 3 corps ; listes de rôles par ordre alphabétique.
-- **Affichage** : les boutons d'essai « Fin » et « Rôle » passent en haut à droite ; le résumé de fin passe à gauche, avec une nouvelle présentation.
+- **Affichage** : les boutons d'essai « Fin » et « Rôle » passent en haut à droite ; le résumé de fin passe à gauche, avec une nouvelle présentation et les tâches du Voleur.
 - Le même portail violet sur toutes les cartes.
 
 ### Retiré

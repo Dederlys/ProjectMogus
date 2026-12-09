@@ -50,6 +50,7 @@ Nothing new on screen: the mod is lighter and sturdier.
 - An icon for every role and modifier in the menus.
 - The Modifiers tab looks like the Roles tab, Lovers included, and a modifier can be set to 0.
 - Projet Mogus and its version appear in the mod list on the main screen.
+- **Testers**: the script that gathers the logs hides the account's date of birth before they are sent.
 
 ### Changed
 - **Draw**: when there are not enough slots, modifiers and roles set to 100% are shared fairly.
@@ -60,6 +61,7 @@ Nothing new on screen: the mod is lighter and sturdier.
 ### Fixed
 - **Ignored settings**: some effects kept their default value whatever the setting said (bodies the Vulture must eat; durations for the Morphling, the Ninja and the Trickster; some Medic, Deputy and Trapper settings).
 - Markers of duplicated tasks no longer stay on the map.
+- The "Enter" button is no longer greyed out when the portal can be used.
 
 ## [0.1.3] - 2026-12-07
 
@@ -71,10 +73,10 @@ Fixes after the first evening with four players.
 - **Swapper**: the two cards trade places in front of everyone.
 
 ### Changed
-- **Deputy**: becomes Sheriff after the meeting that follows the Sheriff's death.
+- **Deputy**: by default, becomes Sheriff after the meeting that follows the Sheriff's death, and gives up the handcuffs.
 - **Trapper**: smaller trap. **Portalmaker**: portals are invisible until they are active.
 - **Trickster**: smaller boxes, a "Lights" button, lights that go out gradually and only once per game.
-- **Medic**: a more discreet shield, lost when the Medic dies.
+- **Medic**: a more discreet shield, lost when the Medic dies. The protected player sees the outline only after an adjustable delay (15 seconds by default); other living players never do.
 - **The Fungle binoculars**: the shared view no longer leaves the map, the glint is limited to the dial and appears after 2 seconds, and dead players no longer disturb the living.
 - Only one modifier per player.
 - The medbay scan is no longer reserved to the same player.
@@ -82,18 +84,20 @@ Fixes after the first evening with four players.
 ### Fixed
 - A crash when opening the mod's settings.
 - The Medic's blue flash staying on screen.
+- **Chameleon and Ninja**: the color name shown by the colorblind aid disappears with them.
+- **Trapper**: players are caught only by walking on the trap, no longer by passing next to it.
 - **Game summary**: "killed by X" was missing for the last death; the Thief's victim is shown as "Fallen"; "Deputy → Sheriff".
 
 ## [0.1.2] - 2026-12-07
 
 ### Added
-- **Portalmaker**: one button per portal, named after its room, to choose where to go; an "Enter" button for everyone near a portal.
+- **Portalmaker**: one button per portal, named after its room, to choose where to go; the "Portal" button disappears once both are placed; an "Enter" button for everyone near a portal.
 - **Thief**: after stealing an Impostor role, the other Impostors' names turn red.
 
 ### Changed
-- **Guessers**: boxes on a white background, a scrolling list instead of pages.
+- **Guessers**: boxes on a white background, a scrolling list instead of pages; every guess, right or wrong, plays the kill sound for everyone.
 - **Settings**: never more Impostor roles than Impostors; the Vulture wins with 3 bodies; role lists in alphabetical order.
-- **Display**: the "End" and "Role" test buttons move to the top right; the game summary moves to the left with a new layout.
+- **Display**: the "End" and "Role" test buttons move to the top right; the game summary moves to the left with a new layout and the Thief's tasks.
 - The same purple portal on every map.
 
 ### Removed
