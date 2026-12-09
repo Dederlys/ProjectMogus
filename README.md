@@ -4,7 +4,7 @@
 
 A mod for [Among Us](https://www.innersloth.com/games/among-us/) that adds roles, tweaks the maps and gives the host finer control over the settings. It is designed to stay fun in small groups. In-game text is available in English and French, following the game's language.
 
-> **Test version (0.1.6).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned.
+> **Test version (0.1.6).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned. What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Roles
 

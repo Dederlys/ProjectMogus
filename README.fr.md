@@ -4,7 +4,7 @@
 
 Un mod pour [Among Us](https://www.innersloth.com/games/among-us/) qui ajoute des rôles, retouche les cartes et donne à l'hôte des réglages plus fins. Il est pensé pour rester amusant en petit groupe. Textes en français et en anglais, selon la langue du jeu.
 
-> **Version de test (0.1.6).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu.
+> **Version de test (0.1.6).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu. Ce qui change à chaque version est dans le [journal des versions](CHANGELOG.fr.md).
 
 ## Rôles
 

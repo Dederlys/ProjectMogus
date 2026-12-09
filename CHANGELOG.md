@@ -1,0 +1,114 @@
+# Changelog
+
+**English** | [Français](CHANGELOG.fr.md)
+
+What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
+
+## [0.1.6] - 2026-12-09
+
+### Added
+- **Medic**: when the shield stops a kill, the killer hears the game's error sound (the one from a badly swiped card). Only the killer hears it.
+- **Trapper**: a metallic snap when the trap is placed (heard by the Trapper) and when a player is caught (heard by that player).
+- **Trickster**: their boxes are shown on their own map.
+- **Game summary**: every role is written in its own color, including the roles a player went through (Deputy → Sheriff, Thief → stolen role).
+- **Test tools**: test players are moved back around the meeting spot at every meeting.
+
+### Changed
+- **Trapper**: the trap now follows the Better Other Roles rules. Only the Trapper, ghosts and the players it caught can see it; a caught player sees it from the moment they are caught until it is removed.
+- **Settings**: the "Roles" and "Modifiers" buttons sit side by side on the mod's settings page, so nothing overflows the frame any more.
+- **Under the hood**: role and modifier draws, the Deputy's handcuffs, the Undertaker's kill block and the map chance sliders now go through MiraAPI's public API. What still relies on MiraAPI's internals is listed in [docs/dependances-miraapi.md](docs/dependances-miraapi.md) (in French).
+
+### Fixed
+- **Bounty Hunter**: the short kill cooldown after killing the bounty never applied; the kill was punished as a wrong target instead.
+- **Morphling**: killed while morphed, they get their own look back.
+- **Chameleon**: everyone was invisible from the intro on; they are now visible at the start of the game.
+- **Swapper**: the names of swapped players no longer take the Swapper's color in the vote results.
+- The warning about an impossible role distribution no longer runs out during the intro.
+
+### Removed
+- **Swapper**: the confirm button. Ticking the second box starts the swap at once; a single ticked box can still be unticked.
+- **Trapper**: a full trap is no longer revealed to everyone.
+
+## [0.1.5] - 2026-12-08
+
+Nothing new on screen: the mod is lighter and sturdier.
+
+### Changed
+- Less work on every frame: role text lines, arrows to bodies, key labels on buttons.
+- **Portals**: their image is read from your copy of the game at launch.
+
+### Fixed
+- An error in the Ninja's arrow, the "Enter" button or the distribution warning no longer switches it off until the game is closed.
+- The Swapper's errors are written to the log.
+
+### Removed
+- The portal image file is no longer shipped with the mod.
+
+## [0.1.4] - 2026-12-08
+
+### Added
+- An icon for every role and modifier in the menus.
+- The Modifiers tab looks like the Roles tab, Lovers included, and a modifier can be set to 0.
+- Projet Mogus and its version appear in the mod list on the main screen.
+
+### Changed
+- **Draw**: when there are not enough slots, modifiers and roles set to 100% are shared fairly.
+- **Modifiers**: in a real game, players no longer see their own modifier. Lovers still see their partner, and the game summary shows everyone's modifiers.
+- Ticking a map's own settings starts from the base settings.
+- The role description under the tasks spans several lines.
+
+### Fixed
+- **Ignored settings**: some effects kept their default value whatever the setting said (bodies the Vulture must eat; durations for the Morphling, the Ninja and the Trickster; some Medic, Deputy and Trapper settings).
+- Markers of duplicated tasks no longer stay on the map.
+
+## [0.1.3] - 2026-12-07
+
+Fixes after the first evening with four players.
+
+### Added
+- **Online games**: the mod adds and selects a modded server region; the official servers kicked modded players.
+- **Lovers**: a private chat during the round.
+- **Swapper**: the two cards trade places in front of everyone.
+
+### Changed
+- **Deputy**: becomes Sheriff after the meeting that follows the Sheriff's death.
+- **Trapper**: smaller trap. **Portalmaker**: portals are invisible until they are active.
+- **Trickster**: smaller boxes, a "Lights" button, lights that go out gradually and only once per game.
+- **Medic**: a more discreet shield, lost when the Medic dies.
+- **The Fungle binoculars**: the shared view no longer leaves the map, the glint is limited to the dial and appears after 2 seconds, and dead players no longer disturb the living.
+- Only one modifier per player.
+- The medbay scan is no longer reserved to the same player.
+
+### Fixed
+- A crash when opening the mod's settings.
+- The Medic's blue flash staying on screen.
+- **Game summary**: "killed by X" was missing for the last death; the Thief's victim is shown as "Fallen"; "Deputy → Sheriff".
+
+## [0.1.2] - 2026-12-07
+
+### Added
+- **Portalmaker**: one button per portal, named after its room, to choose where to go; an "Enter" button for everyone near a portal.
+- **Thief**: after stealing an Impostor role, the other Impostors' names turn red.
+
+### Changed
+- **Guessers**: boxes on a white background, a scrolling list instead of pages.
+- **Settings**: never more Impostor roles than Impostors; the Vulture wins with 3 bodies; role lists in alphabetical order.
+- **Display**: the "End" and "Role" test buttons move to the top right; the game summary moves to the left with a new layout.
+- The same purple portal on every map.
+
+### Removed
+- The Guessers' confirmation step.
+- The per-map setting for the number of Impostors.
+
+## [0.1.1] - 2026-12-06
+
+### Fixed
+- The role color in the game summary.
+- The Evil Guesser's window did not respond to clicks.
+
+## [0.1.0] - 2026-12-05
+
+First version sent to testers: 24 roles, 4 modifiers and the Lovers, random map selection, per-map settings, test tools and test presets.
+
+[0.1.6]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/Dederlys/ProjectMogus/tree/v0.1.5

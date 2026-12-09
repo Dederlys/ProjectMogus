@@ -1,0 +1,114 @@
+# Journal des versions
+
+[English](CHANGELOG.md) | **Français**
+
+Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
+
+## [0.1.6] - 9 décembre 2026
+
+### Ajouté
+- **Médecin** : quand le bouclier arrête un meurtre, le tueur entend le son d'erreur du jeu (celui de la carte mal passée). Lui seul l'entend.
+- **Trappeur** : un claquement de fer à la pose du piège (entendu du Trappeur) et quand un joueur s'y prend (entendu de ce joueur).
+- **Farceur** : ses boîtes sont affichées sur sa carte.
+- **Résumé de fin** : chaque rôle est écrit à sa couleur, y compris ceux par lesquels un joueur est passé (Adjoint → Shérif, Voleur → rôle volé).
+- **Outils d'essai** : les joueurs de test sont replacés autour du point de réunion à chaque réunion.
+
+### Modifié
+- **Trappeur** : le piège suit les règles de Better Other Roles. Seuls le Trappeur, les fantômes et les joueurs pris le voient ; un joueur pris le voit dès qu'il s'y prend et jusqu'à son retrait.
+- **Réglages** : les boutons « Rôles » et « Modificateurs » sont côte à côte sur la page du mod, plus rien ne déborde du cadre.
+- **Sous le capot** : tirages des rôles et des modificateurs, menottes de l'Adjoint, meurtre bloqué du Croque-mort et curseurs des chances des cartes passent par l'API publique de MiraAPI. Ce qui s'appuie encore sur l'intérieur de MiraAPI est listé dans [docs/dependances-miraapi.md](docs/dependances-miraapi.md).
+
+### Corrigé
+- **Chasseur de primes** : le délai court après avoir tué sa prime ne s'appliquait jamais ; le meurtre était puni comme une mauvaise cible.
+- **Morphling** : tué transformé, il reprend son apparence.
+- **Caméléon** : tout le monde était invisible dès l'introduction ; ils sont maintenant visibles au départ.
+- **Échangeur** : les pseudos des joueurs échangés ne prennent plus la couleur de l'Échangeur aux résultats du vote.
+- L'avertissement de répartition impossible ne s'écoule plus pendant l'introduction.
+
+### Retiré
+- **Échangeur** : le bouton de confirmation. La seconde case cochée lance l'échange aussitôt ; une seule case cochée se décoche encore.
+- **Trappeur** : un piège plein n'est plus montré à tout le monde.
+
+## [0.1.5] - 8 décembre 2026
+
+Rien de nouveau à l'écran : le mod est allégé et plus solide.
+
+### Modifié
+- Moins de calculs à chaque image : lignes de texte des rôles, flèches vers les corps, lettres sur les boutons.
+- **Portails** : leur image est lue dans votre copie du jeu au lancement.
+
+### Corrigé
+- Une erreur dans la flèche du Ninja, le bouton « Entrer » ou l'avertissement de répartition ne les coupe plus jusqu'à la fermeture du jeu.
+- Les erreurs de l'Échangeur sont écrites au journal.
+
+### Retiré
+- Le fichier d'image du portail n'est plus livré avec le mod.
+
+## [0.1.4] - 8 décembre 2026
+
+### Ajouté
+- Une icône par rôle et par modificateur dans les menus.
+- L'onglet Modificateurs est présenté comme celui des rôles, Amoureux compris, et un modificateur peut être mis à 0.
+- Projet Mogus et sa version apparaissent dans la liste des mods, à l'accueil.
+
+### Modifié
+- **Tirage** : quand il n'y a pas assez de places, les modificateurs et les rôles à 100 % sont partagés équitablement.
+- **Modificateurs** : en vraie partie, on ne voit plus le sien. Les Amoureux voient toujours leur partenaire, et le résumé de fin montre les modificateurs de tous.
+- Cocher les réglages propres à une carte repart des réglages de base.
+- La description du rôle, sous les tâches, tient sur plusieurs lignes.
+
+### Corrigé
+- **Réglages ignorés** : certains effets gardaient leur valeur par défaut, quel que soit le réglage (corps à manger du Vautour ; durées du Morphling, du Ninja et du Farceur ; certains réglages du Médecin, de l'Adjoint et du Trappeur).
+- Les repères des tâches en double ne restent plus sur la carte.
+
+## [0.1.3] - 7 décembre 2026
+
+Corrections de la première soirée à quatre.
+
+### Ajouté
+- **Parties en ligne** : le mod ajoute et choisit une région de serveurs moddés ; les serveurs officiels expulsaient les joueurs moddés.
+- **Amoureux** : une discussion privée pendant la manche.
+- **Échangeur** : les deux cartes changent de place sous les yeux de tous.
+
+### Modifié
+- **Adjoint** : il devient Shérif après la réunion qui suit la mort du Shérif.
+- **Trappeur** : piège plus petit. **Faiseur de portails** : portails invisibles avant leur activation.
+- **Farceur** : boîtes plus petites, bouton « Lumières », coupure progressive et une seule fois par partie.
+- **Médecin** : bouclier plus discret, perdu à la mort du Médecin.
+- **Jumelles de The Fungle** : la vue commune ne sort plus de la carte, le reflet est limité au cadran et apparaît après 2 secondes, les morts ne dérangent plus les vivants.
+- Un seul modificateur par joueur.
+- Le scan de l'infirmerie n'est plus réservé au même joueur.
+
+### Corrigé
+- Un plantage à l'ouverture des réglages du mod.
+- L'éclair bleu du Médecin qui restait à l'écran.
+- **Résumé de fin** : « tué par X » manquait pour la dernière mort ; la victime du Voleur est notée « Déchu » ; « Adjoint → Shérif ».
+
+## [0.1.2] - 7 décembre 2026
+
+### Ajouté
+- **Faiseur de portails** : un bouton par portail, au nom de sa salle, pour choisir où aller ; un bouton « Entrer » pour tous près d'un portail.
+- **Voleur** : après le vol d'un rôle d'imposteur, les pseudos des autres imposteurs passent en rouge.
+
+### Modifié
+- **Devins** : cases sur fond blanc, liste qui défile au lieu des pages.
+- **Réglages** : jamais plus de rôles d'imposteur que d'imposteurs ; le Vautour gagne à 3 corps ; listes de rôles par ordre alphabétique.
+- **Affichage** : les boutons d'essai « Fin » et « Rôle » passent en haut à droite ; le résumé de fin passe à gauche, avec une nouvelle présentation.
+- Le même portail violet sur toutes les cartes.
+
+### Retiré
+- La confirmation des Devins.
+- Le réglage du nombre d'imposteurs par carte.
+
+## [0.1.1] - 6 décembre 2026
+
+### Corrigé
+- La couleur du rôle dans le résumé de fin.
+- La fenêtre du Devin maléfique ne répondait pas aux clics.
+
+## [0.1.0] - 5 décembre 2026
+
+Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai.
+
+[0.1.6]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/Dederlys/ProjectMogus/tree/v0.1.5
