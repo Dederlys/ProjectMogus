@@ -108,7 +108,7 @@ public static class RoleDistributionWarning
         if (_pendingStart != null)
         {
             // Après l'introduction, une fois la partie lancée.
-            if (LobbyBehaviour.Instance != null || IntroCutscene.Instance != null || ShipStatus.Instance == null) return;
+            if (LobbyBehaviour.Instance != null || ShipStatus.Instance == null || IntroScreen.IsShowing) return;
 
             StartLine.Show(_pendingStart);
             _pendingStart = null;

@@ -27,22 +27,27 @@ public class MapRotationOptions : AbstractOptionGroup
     public bool AvoidRepeat { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = true;
 
     [ModdedNumberOption(TextKeys.RotationWeightSkeld, 0, WeightMax, WeightStep, MiraNumberSuffixes.Percent)]
+    [ModdedOptionChanged(nameof(ChancesChanged))]
     [ModdedOptionVisibility(nameof(Enabled))]
     public float SkeldWeight { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 20;
 
     [ModdedNumberOption(TextKeys.RotationWeightMira, 0, WeightMax, WeightStep, MiraNumberSuffixes.Percent)]
+    [ModdedOptionChanged(nameof(ChancesChanged))]
     [ModdedOptionVisibility(nameof(Enabled))]
     public float MiraWeight { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 20;
 
     [ModdedNumberOption(TextKeys.RotationWeightPolus, 0, WeightMax, WeightStep, MiraNumberSuffixes.Percent)]
+    [ModdedOptionChanged(nameof(ChancesChanged))]
     [ModdedOptionVisibility(nameof(Enabled))]
     public float PolusWeight { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 20;
 
     [ModdedNumberOption(TextKeys.RotationWeightAirship, 0, WeightMax, WeightStep, MiraNumberSuffixes.Percent)]
+    [ModdedOptionChanged(nameof(ChancesChanged))]
     [ModdedOptionVisibility(nameof(Enabled))]
     public float AirshipWeight { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 20;
 
     [ModdedNumberOption(TextKeys.RotationWeightFungle, 0, WeightMax, WeightStep, MiraNumberSuffixes.Percent)]
+    [ModdedOptionChanged(nameof(ChancesChanged))]
     [ModdedOptionVisibility(nameof(Enabled))]
     public float FungleWeight { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 20;
 
@@ -50,8 +55,16 @@ public class MapRotationOptions : AbstractOptionGroup
     // sa ligne n'a pas de boutons. C'est une vraie option pour que MiraAPI la place dans la
     // liste et l'envoie aux autres joueurs comme les autres.
     [ModdedNumberOption(TextKeys.RotationTotalWeight, 0, WeightMax * 5, WeightStep, MiraNumberSuffixes.Percent)]
+    [ModdedOptionChanged(nameof(ChancesChanged))]
     [ModdedOptionVisibility(nameof(Enabled))]
     public float TotalWeight { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 100;
+
+    /// <summary>
+    /// Appelée par MiraAPI quand une chance ou le total change de valeur, d'où que vienne le
+    /// changement (boutons, curseur, profil chargé, réglage reçu de l'hôte) : c'est la voie
+    /// publique de MiraAPI (<c>ModdedOptionChanged</c>), le mod ne patche plus l'option.
+    /// </summary>
+    public static void ChancesChanged(float value) => WeightSliderPatches.ChancesChanged();
 
     /// <summary>Vrai pour les options « Chances : carte » (celles qui ont un curseur).</summary>
     public static bool IsWeight(IModdedOption option) =>

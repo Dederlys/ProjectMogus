@@ -350,7 +350,14 @@ Camp : équipiers.
 
 Interactions : après une réunion, les pièges sont désactivés pendant un temps (délai de meurtre / 2 + 2 s) puis réactivés. Le Voleur peut être piégé comme n'importe qui.
 
-Non confirmé : le rayon du piège ; qui peut le déclencher (le Trappeur lui-même ?) ; le nombre de charges au départ ; le sens exact de « carte anonyme » (probablement des points anonymes sur la carte, déduit) ; le sens exact du seuil « révéler » (déduit : nombre de déclenchements).
+Relu dans le code d'origine le 9 décembre 2026 (`BetterOtherRoles/Objects/Trap.cs`, branche `main`) :
+- Qui voit le piège : le Trappeur dès la pose ; un joueur pris, à partir du moment où il est pris (avec un son), et il continue de le voir tant que le piège existe ; les fantômes voient tous les pièges. **Un piège « révélé » ne devient pas visible de tous** : « révélé » veut seulement dire qu'il a pris le nombre de joueurs réglé, qu'il ne prend plus personne, et qu'il sera retiré par `clearRevealedTraps` (appelé ailleurs que dans ce fichier ; à la réunion d'après le relevé ci-dessus).
+- Aucun retrait au bout de quelques secondes : rien dans ce fichier ne détruit un piège sur une durée.
+- Déclenchement : chez le joueur lui-même, s'il est vivant, hors évent, **peut bouger**, n'est pas le Trappeur et n'a pas déjà été pris par ce piège ; rayon = la moitié de la distance d'usage d'un évent. Le joueur pris est immobilisé pendant `Trapper.trapDuration`.
+- Chez le Trappeur : une flèche bleue vers le piège pendant que le joueur y est retenu.
+- Armement : 5 s en dur après la pose.
+
+Non confirmé : le nombre de charges au départ ; le sens exact de « carte anonyme » (probablement des points anonymes sur la carte, déduit) ; la valeur de `trapDuration`.
 
 Poids de réécriture : moyen à élevé. Objets posés et synchronisés pour tous, collisions de joueurs, journal d'état, chat en réunion, états par réunion.
 

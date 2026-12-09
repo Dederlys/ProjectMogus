@@ -16,6 +16,16 @@ public static class ModifierTabRulesTests
         tests.Add(("Onglet Modificateurs : lignes par ordre alphabétique", Order));
         tests.Add(("Onglet Modificateurs : place des lignes et bornes du défilement", Layout));
         tests.Add(("Onglet Modificateurs : repère de l'onglet Rôles, valeur habituelle si la mesure est absurde", Offset));
+        tests.Add(("Menu des réglages : Rôles et Modificateurs côte à côte quand quatre rangées déborderaient", SharesRow));
+    }
+
+    private static void SharesRow()
+    {
+        Check.True(ModifierTabRules.SharesRow(settingsShown: true, rolesShown: true, modifiersShown: true, alreadySmall: false), "Quatre rangées avec Presets : on partage");
+        Check.True(!ModifierTabRules.SharesRow(settingsShown: false, rolesShown: true, modifiersShown: true, alreadySmall: false), "Sans Réglages, trois rangées : les grands boutons tiennent");
+        Check.True(!ModifierTabRules.SharesRow(settingsShown: true, rolesShown: true, modifiersShown: false, alreadySmall: false), "Sans Modificateurs : rien à partager");
+        Check.True(!ModifierTabRules.SharesRow(settingsShown: true, rolesShown: false, modifiersShown: true, alreadySmall: false), "Sans Rôles : rien à partager");
+        Check.True(!ModifierTabRules.SharesRow(true, true, true, alreadySmall: true), "MiraAPI a déjà mis ses petits boutons : on n'y touche pas");
     }
 
     private static void Gear()

@@ -43,12 +43,17 @@ public enum DeathCause
     Unknown,
 }
 
-/// <summary>Une ligne du résumé : tout ce qu'on affiche d'un joueur, textes déjà traduits.</summary>
+/// <summary>Un rôle tenu par un joueur pendant la partie, avec sa couleur (avec ou sans « # »).</summary>
+public sealed record RoleStep(string Name, string Hex);
+
+/// <summary>
+/// Une ligne du résumé : tout ce qu'on affiche d'un joueur, textes déjà traduits. Les rôles sont
+/// dans l'ordre où il les a tenus : un seul le plus souvent, plusieurs après un vol ou une promotion.
+/// </summary>
 public sealed record SummaryLine(
     string Name,
     bool Alive,
-    string Role,
-    string RoleHex,
+    IReadOnlyList<RoleStep> Roles,
     IReadOnlyList<string> Modifiers,
     (int Done, int Total)? Tasks,
     string? Death);
@@ -74,8 +79,30 @@ public static class GameSummaryRules
     /// <summary>Couleur des modificateurs et de la cause de la mort.</summary>
     public const string DetailHex = "C8C8C8";
 
+    /// <summary>Couleur de la flèche entre deux rôles : blanche (choix de l'utilisateur, 9 décembre 2026).</summary>
+    public const string ArrowHex = "FFFFFF";
+
     // Entre deux parties d'une ligne ; une partie absente n'en laisse pas.
     private const string Separator = " - ";
+
+    // Entre deux rôles tenus l'un après l'autre.
+    private const string Arrow = " → ";
+
+    /// <summary>
+    /// Rôles d'un joueur dans l'ordre où il les a tenus, chacun avec sa couleur (demande de
+    /// l'utilisateur, 9 décembre 2026 : avant, toute la suite prenait la couleur du dernier) :
+    /// « Voleur → Imposteur » pour un ancien Voleur, « Adjoint → Shérif » pour un Adjoint promu,
+    /// « Ninja → Déchu » pour la victime du Voleur, qui n'a plus ce rôle.
+    /// </summary>
+    public static List<RoleStep> RoleSteps(RoleStep role, RoleStep thief, bool wasThief, RoleStep deputy, bool promoted, RoleStep fallen, bool robbed)
+    {
+        var steps = new List<RoleStep>();
+        if (wasThief) steps.Add(thief);
+        if (promoted) steps.Add(deputy);
+        steps.Add(role);
+        if (robbed) steps.Add(fallen);
+        return steps;
+    }
 
     public static string NameHex(bool alive) => alive ? AliveHex : DeadHex;
 
@@ -141,9 +168,17 @@ public static class GameSummaryRules
     {
         var text = new StringBuilder();
         text.Append("<color=#").Append(NameHex(line.Alive)).Append('>').Append(line.Name).Append("</color>");
-        // La couleur du rôle arrive avec ou sans « # » (MeetingInfoRule.Hex en met un) :
-        // un « ## » rendait la balise illisible et elle s'affichait telle quelle (bêta-test B1.10).
-        text.Append(Separator).Append("<color=#").Append(line.RoleHex.TrimStart('#')).Append('>').Append(line.Role).Append("</color>");
+        text.Append(Separator);
+        for (var index = 0; index < line.Roles.Count; index++)
+        {
+            if (index > 0) text.Append("<color=#").Append(ArrowHex).Append('>').Append(Arrow).Append("</color>");
+
+            // La couleur du rôle arrive avec ou sans « # » (MeetingInfoRule.Hex en met un) :
+            // un « ## » rendait la balise illisible et elle s'affichait telle quelle (bêta-test B1.10).
+            var step = line.Roles[index];
+            text.Append("<color=#").Append(step.Hex.TrimStart('#')).Append('>').Append(step.Name).Append("</color>");
+        }
+
         if (line.Modifiers.Count > 0)
         {
             text.Append(" <color=#").Append(DetailHex).Append(">(").Append(string.Join(", ", line.Modifiers)).Append(")</color>");
@@ -166,7 +201,13 @@ public static class GameSummaryRules
     public static string Plain(SummaryLine line)
     {
         var text = new StringBuilder();
-        text.Append(line.Name).Append(line.Alive ? " (vivant)" : " (mort)").Append(" : ").Append(line.Role);
+        text.Append(line.Name).Append(line.Alive ? " (vivant)" : " (mort)").Append(" : ");
+        for (var index = 0; index < line.Roles.Count; index++)
+        {
+            if (index > 0) text.Append(Arrow);
+            text.Append(line.Roles[index].Name);
+        }
+
         if (line.Modifiers.Count > 0) text.Append(" (").Append(string.Join(", ", line.Modifiers)).Append(')');
         if (line.Tasks.HasValue) text.Append(", tâches ").Append(line.Tasks.Value.Done).Append('/').Append(line.Tasks.Value.Total);
         if (!string.IsNullOrEmpty(line.Death)) text.Append(", ").Append(line.Death);

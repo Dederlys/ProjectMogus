@@ -1,0 +1,73 @@
+# Dépendances à MiraAPI
+
+À relire **avant chaque mise à jour de MiraAPI** : ce que le mod suppose de MiraAPI au-delà de son API publique, et où regarder si quelque chose casse.
+
+Version de référence : **MiraAPI 0.6.1** (tout ce qui suit a été vérifié dans sa DLL le 9 décembre 2026).
+
+Règle du projet, posée par l'utilisateur le 9 décembre 2026 : quand MiraAPI offre une voie publique pour faire la fonctionnalité, on la prend. Quand il n'y en a pas, la dépendance est permise à condition d'être **écrite ici**. Tout nouvel appui sur l'intérieur de MiraAPI s'ajoute à la partie 1.
+
+## 1. Appuis sur l'intérieur de MiraAPI
+
+Rien ne les signale à la compilation : une mise à jour peut les casser sans bruit. Chacun a un repli et écrit une ligne d'erreur dans le journal BepInEx. **À vérifier un par un à chaque mise à jour.**
+
+| N° | Où dans le mod | Ce qui est supposé de MiraAPI | Pourquoi, et pourquoi pas autrement | Si ça casse |
+|---|---|---|---|---|
+| 1 | `Features/ModifierMenu/ModifierTabPatches.cs` | La classe **non publique** `MiraAPI.Patches.Options.GameOptionsMenuPatch` a une fonction statique `ModifiersUpdate(ref float)`, appelée à chaque image pour placer l'onglet Modificateurs. Cherchée par son nom. | Onglet Modificateurs présenté comme l'onglet Rôles (demande du 8 décembre 2026). MiraAPI n'offre aucun point d'entrée pour remplacer le contenu de cet onglet. | Journal : « Onglet Modificateurs : … introuvable ». L'onglet d'origine de MiraAPI reste en place. |
+| 2 | `Features/ModifierMenu/TabButtonsRow.cs` | `MenuState` a une méthode **privée** `UpdateUi`, appelée à l'ouverture du menu et au changement de mod. Les boutons de gauche sont des enfants du parent de `RoleSettingsButton`, nommés `ModifiersButton`, `SmallRolesButton`, `SmallModifiersButton`. Les petits boutons se placent en x −3,65 et −2,27. | « Rôles » et « Modificateurs » côte à côte, sinon le quatrième grand bouton déborde du cadre (9 décembre 2026). MiraAPI ne montre ses petits boutons qu'à un mod qui a une catégorie de réglages personnalisée. | Journal : une ligne d'erreur, une seule fois. La colonne reste comme MiraAPI l'a faite (le bouton déborde de nouveau). |
+| 3 | `Features/PlayerSettings/PlayerSettingsTab.cs` (`DescriptionField`) | Les réglages du joueur (`LocalSettingBase<T>`) gardent leur explication dans le champ **privé** `<Description>k__BackingField`. | Traduire l'explication affichée au survol : MiraAPI traduit le nom du réglage, pas son explication, et la propriété n'a pas d'écriture. | Journal : « Réglages du joueur : explications au survol non traduites ». Le survol affiche la clé de texte. |
+| 4 | `Features/Profiles/ActiveProfile.cs` (`HasUnsavedChanges`) | Chaque option a une propriété publique nommée `Value` (sur `ModdedOption<T>`), lue par son nom parce que `IModdedOption` ne donne pas la valeur. | Savoir si les réglages du lobby diffèrent du profil chargé. | Pas d'erreur au journal : le profil paraîtrait toujours « modifié ». À vérifier à la main (essai des profils). |
+
+Demandes d'évolution qui supprimeraient ces quatre cas, à faire à MiraAPI (dépôt All-Of-Us-Mods/MiraAPI) : un point d'entrée pour le contenu de l'onglet Modificateurs ; deux boutons par rangée quand il y en a quatre ; l'explication d'un réglage local traduite comme son nom ; la valeur d'une option lisible depuis `IModdedOption`. Rédigées ou non, **aucune n'a été envoyée**.
+
+## 2. API publique liée au fonctionnement de MiraAPI
+
+Classes et membres publics : un changement de nom ou de signature **casse la compilation**, on le voit tout de suite. Un changement de comportement, lui, ne se voit pas : c'est la colonne « Comportement supposé » qu'il faut relire.
+
+| Où dans le mod | Membre public utilisé | Comportement supposé |
+|---|---|---|
+| `Features/Roles/Distribution/RoleDistributionPatches.cs` | Interrupteur `SelectRolesPatch.ApiHandlesRoleSelect` | Éteint, MiraAPI ne tire pas les rôles. MiraAPI le lit dans son préfixe de `RoleManager.SelectRoles`, de **priorité normale** : le préfixe du mod passe avant (priorité haute) et rallume l'interrupteur quand il laisse le tirage à MiraAPI (cache-cache, autre mode de jeu, échec). |
+| `Features/Roles/OneModifier.cs` | Interrupteur `ModifierManager.MiraAssignsModifiers` ; `ModifierManager.AssignModifiers` en secours | Éteint, MiraAPI ne tire pas les modificateurs dans son postfix de `RoleManager.SelectRoles`. Le mod tire dans son propre postfix, avant celui de MiraAPI. |
+| `Features/Roles/Deputy/DeputyState.cs` (`BeforeKillClick`) | Aucun : patch du jeu (`KillButton.DoClick`) | Le meurtre du bouton est fait par MiraAPI dans son préfixe de `KillButton.DoClick`, de **priorité normale**, sur `currentTarget`. Le mod passe avant et retire la cible pour annuler le clic. |
+| `Features/Roles/Undertaker/UndertakerState.cs` | `BeforeMurderEvent` (annulable) | Envoyé **chez tous les joueurs** avant chaque meurtre ; c'est l'annulation chez **l'hôte** qui empêche le meurtre. Une annulation chez le tueur seul ne suffit pas. |
+| `Features/Roles/BountyHunter/BountyTracker.cs`, `Features/Roles/Medic/MedicShield.cs` | `BeforeMurderEvent`, `AfterMurderEvent` | `AfterMurderEvent` arrive à la fin de l'animation de meurtre, pas au moment du meurtre. |
+| `Features/GameSummary/DeathLog.cs`, `Features/Roles/Morphling/MorphlingState.cs` | Préfixe sur `CustomMurderRpc.CustomMurder` (11 paramètres) | Tous les meurtres passent par là chez tous les joueurs (bouton Tuer compris), avec leur résultat, et **jamais** par `PlayerControl.MurderPlayer`. Pas d'événement public équivalent : `BeforeMurderEvent` ne dit pas si l'hôte confirme. |
+| `Features/Roles/Deputy/DeputyState.cs` (`OnModButtonClick`) | `MiraButtonClickEvent` (annulable) | Envoyé pour le clic comme pour la touche, **avant** que le bouton compte l'utilisation et lance son délai. |
+| `Features/Maps/MapRotationOptions.cs` | Attribut `[ModdedOptionChanged]` | La méthode nommée est appelée quand la valeur **change** (boutons, profil, réglage reçu de l'hôte), avant que la ligne affichée soit mise à jour. Si la méthode n'est pas trouvée, MiraAPI écrit « Method … does not exist » au chargement. |
+| `Features/Profiles/ProfilePatches.cs`, `Features/Maps/MapPresetPatches.cs` | Patchs sur `OptionPreset.LoadPreset`, `OptionPreset.ResetOption`, `SavePresetPopup.CreatePopup` | Tout chargement de profil passe par `LoadPreset` ; `ResetOption` remet un groupe à zéro. Pas d'événement public de profil. |
+| `Features/Profiles/ModSettingsFirst.cs`, `ProfileTabUi.cs`, `Features/ModifierMenu/ModifierTab.cs` | `MenuState` (publique, mais rangée avec les patchs de MiraAPI) : `Instance`, `CurrentMod`, `CurrentModIdx`, `ModCount`, `CurrentMenu`, `CurrentContainer`, `NextMod()` | Le mod n° 0 est le jeu de base ; `NextMod()` met l'affichage à jour. |
+| `Features/Maps/WeightSliderPatches.cs` | `MiraNumberOptionComponent` ; patch du jeu (`OptionBehaviour.SetClickMask`) | MiraAPI appelle `SetClickMask` juste après avoir créé chaque ligne d'option. **Ne pas patcher `ModdedNumberOption.CreateOption`** (plantage du 7 décembre 2026). |
+| `Features/Roles/Trapper/TrapperState.cs` | `LoadableAudioResourceAsset` | Fichiers WAV en PCM entier seulement, en-tête de 44 octets. |
+
+## 3. Patchs du jeu placés par rapport à ceux de MiraAPI
+
+Le mod et MiraAPI patchent les mêmes méthodes du jeu ; l'ordre compte. Si MiraAPI change la priorité ou le contenu d'un de ses patchs, relire ces endroits.
+
+| Méthode du jeu | Patch du mod | Ordre supposé |
+|---|---|---|
+| `RoleManager.SelectRoles` | `HostRolePatches` (en premier), `RoleDistributionPatches` (priorité haute), `OneModifier` (postfix, au-dessus de la normale), `RoleJournal` (en dernier) | MiraAPI : préfixe et postfix de priorité normale. |
+| `KillButton.DoClick` | `DeputyState.BeforeKillClick` (en premier) | MiraAPI : préfixe de priorité normale, qui tue. |
+| `AmongUsClient.OnGameEnd` | Incendiaire, Bouffon, Amoureux, Vautour, fantômes neutres (en dernier) ; résumé de partie (en premier) | MiraAPI dresse la liste des gagnants avant les postfixes « en dernier ». |
+| `Vent.CanUse` | Filou, Croque-mort (en dernier) | Le postfix de MiraAPI réécrit `canUse` et `couldUse` en entier. |
+| `GamePresetsTab.OnEnable` | `ProfilePatches` (en dernier) | Le patch de MiraAPI crée d'abord les boutons de l'onglet. |
+
+## Comment refaire l'inventaire
+
+L'inventaire du 9 décembre 2026 a été tiré de la DLL compilée du mod, avec `Mono.Cecil` (fourni par BepInEx, dossier `BepInEx\core` du profil) :
+
+1. patchs Harmony dont la cible est une classe de MiraAPI ;
+2. références vers l'espace de noms `MiraAPI.Patches` ;
+3. recherches par nom (`GetType`, `GetMethod`, `GetField`, `GetProperty`, `AccessTools`) ;
+4. objets retrouvés par leur nom (`transform.Find`).
+
+Résultat attendu aujourd'hui : en 1, seulement `CustomMurderRpc.CustomMurder`, `OptionPreset.LoadPreset` et `SavePresetPopup.CreatePopup` ; en 2, `MenuState` et `SelectRolesPatch.ApiHandlesRoleSelect` ; en 3 et 4, les quatre cas de la partie 1. Tout autre résultat est un appui nouveau, à supprimer ou à écrire ici.
+
+## Retiré le 9 décembre 2026
+
+Remplacés par une voie publique, pour mémoire (ne pas les remettre) :
+
+- patch de `ModdedNumberOption.OnValueChanged` (non publique) → attribut `[ModdedOptionChanged]` ;
+- préfixes de `KillButtonPatches.DoClickPrefix` (un patch de MiraAPI), Adjoint et Croque-mort → patch du jeu `KillButton.DoClick` pour l'Adjoint, `BeforeMurderEvent` pour le Croque-mort ;
+- préfixe de `CustomActionButton.ClickHandler` → `MiraButtonClickEvent` ;
+- préfixe de `SelectRolesPatch.SelectRoles` (un patch de MiraAPI) → interrupteur `ApiHandlesRoleSelect` et patch du jeu ;
+- préfixe et postfix de `ModifierManager.AssignModifiers` → interrupteur `MiraAssignsModifiers` et patch du jeu ;
+- tri de l'onglet Rôles (abandonné : il aurait fallu réordonner une table interne).

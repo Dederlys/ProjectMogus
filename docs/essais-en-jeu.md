@@ -135,7 +135,7 @@ Réglages : « Rôle de l'hôte » sur Poseur de bombe ; 2 imposteurs, 9 joueurs
 Réglages : « Rôle de l'hôte » sur Échangeur ; « Vote des joueurs de test » sur Contre l'hôte.
 
 - [ ] En réunion : une case à gauche de chaque pseudo vivant, l'hôte compris ; un clic coche (jaune), un second décoche ; deux au plus.
-- [ ] Deux cases cochées : la coche verte « confirmer » apparaît au bord gauche, lisible ; son clic ne vote pour personne ; ensuite plus rien ne se décoche (cases vertes).
+- [ ] Une case cochée se décoche ; la seconde case cochée lance l'échange sans confirmation (bouton « confirmer » retiré le 9 décembre 2026) : les deux cases passent au vert, plus rien ne se décoche, et ce clic ne vote pour personne.
 - [ ] Échanger l'hôte et Test 1. Regarder : aux résultats, les votes contre l'hôte passent sous Test 1, qui est éliminé. (D33, à voir en 0.1.3) Les deux cartes glissent l'une à la place de l'autre en 1,5 s, devant les autres, avec leurs icônes de vote ; essayer deux joueurs de la même colonne, puis de la même ligne.
 - [ ] Ligne « Échanges : N » ; faire 2 tâches : N augmente de 1.
 - [ ] Bouton d'urgence : fermé, message « L'Échangeur ne peut pas appeler de réunion d'urgence. » ; avec « Peut appeler une réunion d'urgence » coché, il marche.

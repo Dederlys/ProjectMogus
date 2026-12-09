@@ -12,7 +12,7 @@ public static class TrapperRulesTests
         tests.Add(("Trappeur : pose un piège s'il en a un, hors évent ; un de plus par tranche de tâches, jusqu'au maximum", Charges));
         tests.Add(("Trappeur : piège armé après le délai, et de nouveau après chaque réunion", IsArmed));
         tests.Add(("Trappeur : le piège note un vivant dans son rayon, une fois, jamais le Trappeur", Catches));
-        tests.Add(("Trappeur : piège révélé au nombre de joueurs réglé, vu de tous ; avant, du Trappeur et des fantômes", Reveal));
+        tests.Add(("Trappeur : piège plein au nombre de joueurs réglé ; vu du Trappeur, des fantômes et des joueurs pris, jamais des autres", Reveal));
         tests.Add(("Trappeur : imposteurs et neutres sont « mauvais » ; retenue selon le réglage", EvilAndHold));
     }
 
@@ -58,11 +58,12 @@ public static class TrapperRulesTests
         Check.True(!TrapperRules.IsRevealed(caughtCount: 2, needed: 3), "Deux joueurs sur trois");
         Check.True(TrapperRules.IsRevealed(caughtCount: 3, needed: 3), "Trois joueurs : révélé");
 
-        Check.Equal(1f, TrapperRules.Opacity(viewerIsTrapper: false, viewerIsDead: false, armed: true, revealed: true), "Révélé : tout le monde le voit");
-        Check.Equal(0f, TrapperRules.Opacity(viewerIsTrapper: false, viewerIsDead: false, armed: true, revealed: false), "Caché : les autres vivants ne le voient pas");
-        Check.Equal(1f, TrapperRules.Opacity(viewerIsTrapper: true, false, armed: true, revealed: false), "Le Trappeur voit son piège armé");
-        Check.Equal(0.5f, TrapperRules.Opacity(viewerIsTrapper: true, false, armed: false, revealed: false), "À moitié tant qu'il n'est pas armé");
-        Check.Equal(1f, TrapperRules.Opacity(false, viewerIsDead: true, armed: true, revealed: false), "Un fantôme le voit aussi");
+        Check.Equal(0f, TrapperRules.Opacity(viewerIsTrapper: false, viewerIsDead: false, armed: true, viewerWasCaught: false), "Les autres vivants ne le voient jamais, même plein (Better Other Roles)");
+        Check.Equal(1f, TrapperRules.Opacity(viewerIsTrapper: true, false, armed: true, viewerWasCaught: false), "Le Trappeur voit son piège armé");
+        Check.Equal(0.5f, TrapperRules.Opacity(viewerIsTrapper: true, false, armed: false, viewerWasCaught: false), "À moitié tant qu'il n'est pas armé");
+        Check.Equal(1f, TrapperRules.Opacity(false, viewerIsDead: true, armed: true, viewerWasCaught: false), "Un fantôme le voit aussi");
+        Check.Equal(1f, TrapperRules.Opacity(viewerIsTrapper: false, viewerIsDead: false, armed: true, viewerWasCaught: true), "Le joueur pris voit le piège");
+        Check.Equal(1f, TrapperRules.Opacity(false, false, armed: false, viewerWasCaught: true), "Et il le voit encore après une réunion, piège désarmé");
     }
 
     private static void EvilAndHold()

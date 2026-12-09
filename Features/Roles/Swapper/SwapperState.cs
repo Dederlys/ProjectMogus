@@ -16,11 +16,12 @@ using Object = UnityEngine.Object;
 namespace ProjetMogus.Features.Roles.Swapper;
 
 /// <summary>
-/// L'Échangeur en réunion. Chez lui : une case à cocher à côté de chaque joueur vivant ; quand
-/// deux sont cochées, un bouton « confirmer » (coche verte) apparaît à côté de chacune. Tant
-/// qu'il n'a pas confirmé, il peut changer son choix et rien ne part chez les autres ; quand il
-/// confirme, le choix part chez tous (message Reactor), un échange est dépensé et plus rien ne
-/// se modifie. Chez l'hôte, au décompte : les votes contre l'un vont à l'autre (appelé par
+/// L'Échangeur en réunion. Chez lui : une case à cocher à côté de chaque joueur vivant. Tant
+/// qu'une seule est cochée, il peut la décocher et rien ne part chez les autres ; dès qu'il coche
+/// la seconde, le choix part chez tous (message Reactor), un échange est dépensé et plus rien ne
+/// se modifie. Pas de bouton « confirmer » (retiré à la demande de l'utilisateur le 9 décembre
+/// 2026 : il faut déjà deux clics, l'accident est peu probable ; ne pas le remettre).
+/// Chez l'hôte, au décompte : les votes contre l'un vont à l'autre (appelé par
 /// <c>MayorVoteEvents</c>, entre le vote double du Maire et le Départage), puis l'échange
 /// appliqué est annoncé à tous : les deux cartes glissent l'une à la place de l'autre pendant que
 /// les votes tombent. Hors réunion : pas de bouton d'urgence (réglage), pas de
@@ -31,11 +32,9 @@ namespace ProjetMogus.Features.Roles.Swapper;
 public static class SwapperState
 {
     private const string ButtonName = "ProjetMogusSwapButton";
-    private const string ConfirmName = "ProjetMogusSwapConfirm";
 
-    // Dans la case d'un joueur : la case à cocher sur son portrait, « confirmer » au bord gauche.
+    // Dans la case d'un joueur : la case à cocher sur son portrait.
     private static readonly Vector3 CheckPosition = new(-0.95f, 0.03f, -1.3f);
-    private static readonly Vector3 ConfirmPosition = new(-1.38f, 0.03f, -1.3f);
 
     // Pendant le glissement : cartes devant les autres, un peu plus grandes à mi-trajet.
     private const float SlideDepth = -1.5f;
@@ -50,7 +49,6 @@ public static class SwapperState
 
     private static readonly HudLine Line = new("ProjetMogusSwapperLine", SwapperRole.Color);
     private static readonly Dictionary<byte, (GameObject Button, SpriteRenderer? Renderer)> Buttons = new();
-    private static readonly Dictionary<byte, GameObject> Confirms = new();
 
     // Échange confirmé, connu de tous pour la réunion en cours, et échanges déjà dépensés dans la partie.
     private static byte _first = SwapperRules.None;
@@ -58,7 +56,7 @@ public static class SwapperState
     private static byte _swapper = SwapperRules.None;
     private static int _spent;
 
-    // Chez l'Échangeur : cases cochées, et vrai une fois l'échange confirmé (plus modifiable).
+    // Chez l'Échangeur : cases cochées, et vrai une fois l'échange parti chez tous (plus modifiable).
     private static byte _pickFirst = SwapperRules.None;
     private static byte _pickSecond = SwapperRules.None;
     private static bool _confirmed;
@@ -91,7 +89,6 @@ public static class SwapperState
         _nextRefresh = 0f;
         _failed = false;
         Buttons.Clear();
-        Confirms.Clear();
     }
 
     // --- Cases à cocher, chez l'Échangeur seul -------------------------------------------------
@@ -120,18 +117,11 @@ public static class SwapperState
                 if (!button.HasValue) continue;
 
                 Buttons[id] = button.Value;
-
-                // « Confirmer » : la coche verte du jeu, ou à défaut notre icône teintée en vert.
-                var check = ConfirmSpriteOf(area);
-                var confirm = MakeButton(area, ConfirmName, check != null ? check : SwapIcon.LoadAsset(), ConfirmPosition, ClickConfirm);
-                if (!confirm.HasValue) continue;
-
-                if (check == null && confirm.Value.Renderer != null) confirm.Value.Renderer.color = Confirmed;
-                Confirms[id] = confirm.Value.Button;
             }
 
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Échangeur : réunion ouverte, {Buttons.Count} case(s) et {Confirms.Count} bouton(s) « confirmer » posés ; {ChargesOf(local.Data)} échange(s) disponible(s)" +
+                $"Échangeur : réunion ouverte, {Buttons.Count} case(s) posée(s), sans bouton « confirmer » : la seconde case cochée lance l'échange ; " +
+                $"{ChargesOf(local.Data)} échange(s) disponible(s)" +
                 (Options.OnlySwapOthers ? ", ne peut pas s'échanger lui-même (réglage)." : "."));
         }
         catch (Exception exception)
@@ -167,15 +157,6 @@ public static class SwapperState
         return (button, renderer);
     }
 
-    // Image de la coche verte « confirmer le vote » du jeu, lue sur la case de ce joueur.
-    private static Sprite? ConfirmSpriteOf(PlayerVoteArea area)
-    {
-        if (area.ConfirmButton == null) return null;
-
-        var renderer = area.ConfirmButton.GetComponentInChildren<SpriteRenderer>(true);
-        return renderer != null ? renderer.sprite : null;
-    }
-
     // Les cases ne se montrent que quand l'Échangeur peut s'en servir ; une case cochée dont le
     // joueur vient de mourir (devinette) est décochée.
     [HarmonyPostfix]
@@ -201,11 +182,11 @@ public static class SwapperState
                 if (_pickSecond != SwapperRules.None && !IsAlive(_pickSecond)) (_pickFirst, _pickSecond) = SwapperRules.Toggle(_pickFirst, _pickSecond, _pickSecond);
                 if (before != (_pickFirst, _pickSecond))
                 {
-                    ProjetMogusPlugin.Logger.LogInfo("Échangeur : un joueur coché est mort pendant la réunion, avant la confirmation ; sa case est décochée.");
+                    ProjetMogusPlugin.Logger.LogInfo("Échangeur : le joueur coché est mort pendant la réunion, avant le second choix ; sa case est décochée.");
                 }
             }
 
-            // Après la confirmation, seules les deux cases de l'échange restent, en vert.
+            // Une fois l'échange parti, seules ses deux cases restent, en vert.
             foreach (var pair in Buttons)
             {
                 var (button, renderer) = pair.Value;
@@ -217,16 +198,6 @@ public static class SwapperState
                     : SwapperRules.CanSelect(alive, charges, open, IsAlive(pair.Key), pair.Key == local.PlayerId, Options.OnlySwapOthers, _confirmed);
                 if (button.activeSelf != show) button.SetActive(show);
                 if (renderer != null) renderer.color = !picked ? Idle : (_confirmed ? Confirmed : Selected);
-            }
-
-            // « Confirmer » : à côté des deux cases cochées, tant que la confirmation est possible.
-            var canConfirm = SwapperRules.CanConfirm(alive, charges, open, _confirmed, _pickFirst, _pickSecond, IsAlive(_pickFirst), IsAlive(_pickSecond));
-            foreach (var pair in Confirms)
-            {
-                if (pair.Value == null) continue;
-
-                var show = canConfirm && (pair.Key == _pickFirst || pair.Key == _pickSecond);
-                if (pair.Value.activeSelf != show) pair.Value.SetActive(show);
             }
         }
         catch (Exception exception)
@@ -263,41 +234,20 @@ public static class SwapperState
 
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Échangeur : clic sur {NameOf(targetId)} ; cochés maintenant : {Describe(_pickFirst)} et {Describe(_pickSecond)}" +
-                (SwapperRules.IsComplete(_pickFirst, _pickSecond) ? " ; il reste à confirmer (rien n'est encore annoncé aux autres)." : "."));
-        }
-        catch (Exception exception)
-        {
-            _failed = true;
-            ProjetMogusPlugin.Logger.LogError($"Échangeur : clic non pris en compte : {exception}");
-        }
-    }
+                (SwapperRules.IsComplete(_pickFirst, _pickSecond) ? "." : " ; rien n'est encore annoncé aux autres."));
 
-    // Clic sur « confirmer » : l'échange part chez tous, il n'est plus modifiable.
-    private static void ClickConfirm()
-    {
-        try
-        {
-            var local = PlayerControl.LocalPlayer;
-            var meeting = MeetingHud.Instance;
-            if (local == null || local.Data == null || meeting == null) return;
-
-            var alive = !local.Data.IsDead && SwapperRole.Is(local.Data);
-            if (!SwapperRules.CanConfirm(alive, ChargesOf(local.Data), VotingOpen(meeting), _confirmed, _pickFirst, _pickSecond, IsAlive(_pickFirst), IsAlive(_pickSecond)))
-            {
-                ProjetMogusPlugin.Logger.LogInfo(
-                    "Échangeur : clic sur « confirmer » ignoré (déjà confirmé, vote dépouillé, plus d'échange, deux joueurs vivants non cochés, ou Échangeur mort).");
-                return;
-            }
+            // Seconde case cochée : l'échange part chez tous, sans confirmation, et n'est plus modifiable.
+            if (!SwapperRules.CanConfirm(alive, ChargesOf(local.Data), VotingOpen(meeting), _confirmed, _pickFirst, _pickSecond, IsAlive(_pickFirst), IsAlive(_pickSecond))) return;
 
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Échangeur : confirmation de l'échange de {NameOf(_pickFirst)} et {NameOf(_pickSecond)} ; annonce à tous.");
+                $"Échangeur : deux joueurs cochés, échange de {NameOf(_pickFirst)} et {NameOf(_pickSecond)} annoncé à tous sans confirmation.");
             local.RpcSwapperSwap(_pickFirst, _pickSecond);
             _nextRefresh = 0f;
         }
         catch (Exception exception)
         {
             _failed = true;
-            ProjetMogusPlugin.Logger.LogError($"Échangeur : confirmation non prise en compte : {exception}");
+            ProjetMogusPlugin.Logger.LogError($"Échangeur : clic non pris en compte : {exception}");
         }
     }
 
@@ -376,7 +326,7 @@ public static class SwapperState
         }
     }
 
-    /// <summary>L'hôte a appliqué l'échange au décompte : les deux pseudos prennent la couleur de l'Échangeur et les deux cartes changent de place.</summary>
+    /// <summary>L'hôte a appliqué l'échange au décompte : les deux cartes changent de place.</summary>
     [MethodRpc((uint)ModRpc.SwapperApplied)]
     public static void RpcSwapperApplied(this PlayerControl host, byte swapperId, byte first, byte second)
     {
@@ -397,9 +347,11 @@ public static class SwapperState
                 byte id = area.PlayerId;
                 if (id != first && id != second) continue;
 
+                // Les pseudos gardent leur couleur : le glissement des cartes suffit à montrer
+                // l'échange (avant le 9 décembre 2026, ils prenaient la couleur de l'Échangeur,
+                // relevé comme un défaut par l'utilisateur).
                 if (id == first) firstArea = area;
                 else secondArea = area;
-                if (area.NameText != null) area.NameText.color = SwapperRole.Color;
             }
 
             if (firstArea == null || secondArea == null)

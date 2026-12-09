@@ -25,7 +25,7 @@ public class ProjetMogusPlugin : BasePlugin, IMiraPlugin
 {
     public const string Id = "fr.projetmogus.mod";
     public const string Name = "ProjetMogus";
-    public const string Version = "0.1.5";
+    public const string Version = "0.1.6";
 
     public static ManualLogSource Logger { get; private set; } = null!;
 
@@ -52,5 +52,10 @@ public class ProjetMogusPlugin : BasePlugin, IMiraPlugin
         // Chaque fonctionnalité vit dans Features/<Nom> : MiraAPI découvre seul les groupes
         // d'options, rôles et modes de jeu de l'assembly ; Harmony applique leurs patchs.
         Harmony.PatchAll(typeof(ProjetMogusPlugin).Assembly);
+        // Le mod tire lui-même les rôles et les modificateurs : MiraAPI a deux interrupteurs
+        // publics pour cela, éteints ici et vérifiés à chaque tirage.
+        Features.Roles.Distribution.RoleDistributionPatches.TakeOverDraw();
+        Features.Roles.OneModifier.TakeOverDraw();
+        Logger.LogInfo("Tirages des rôles et des modificateurs : pris par le mod (interrupteurs publics de MiraAPI éteints).");
     }
 }

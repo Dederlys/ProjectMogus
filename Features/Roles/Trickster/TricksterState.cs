@@ -57,6 +57,12 @@ public static class TricksterState
     /// <summary>Nombre de boîtes déjà posées.</summary>
     public static int Placed => Boxes.Count;
 
+    /// <summary>Endroit où la boîte de ce rang a été posée (rang de 0 à <see cref="Placed"/> - 1).</summary>
+    public static Vector2 BoxPosition(int index) => Boxes[index].Position;
+
+    /// <summary>L'image de la boîte, la même en jeu et sur la carte du Farceur.</summary>
+    public static Sprite BoxSprite => BoxImage.LoadAsset();
+
     /// <summary>Vrai une fois les boîtes devenues des évents.</summary>
     public static bool Converted => _converted;
 

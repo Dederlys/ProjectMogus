@@ -15,8 +15,6 @@ namespace ProjetMogus.Features.Maps.Layout;
 [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
 public static class SkeldVentSprite
 {
-    private static readonly ShipPrefabLoader Skeld = new(MapNames.Skeld, "The Skeld");
-
     private static Sprite? _sprite;
 
     /// <summary>L'image de l'évent fermé, ou null tant qu'elle n'est pas disponible.</summary>
@@ -38,9 +36,9 @@ public static class SkeldVentSprite
 
     private static IEnumerator CoBorrow()
     {
-        yield return Skeld.CoLoad();
+        yield return SkeldAssets.CoLoad();
 
-        var prefab = Skeld.Prefab;
+        var prefab = SkeldAssets.Prefab;
         if (prefab == null)
         {
             ProjetMogusPlugin.Logger.LogWarning("Symbole d'évent : modèle de The Skeld indisponible, la carte gardera le symbole dessiné par le mod.");

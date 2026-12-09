@@ -63,6 +63,12 @@ public static class BountyRulesTests
 
     private static void KillCooldown()
     {
+        // Partie du 9 décembre : Test 2 (2) était la prime ; quand le délai est réglé, la prime est déjà Test 7 (7).
+        Check.True(BountyRules.KilledBounty(bountyAtMurder: 2, bountyNow: 7, victim: 2), "Prime tuée, déjà remplacée quand le délai est réglé");
+        Check.True(BountyRules.KilledBounty(bountyAtMurder: null, bountyNow: 2, victim: 2), "Prime tuée, encore désignée");
+        Check.True(!BountyRules.KilledBounty(bountyAtMurder: null, bountyNow: 7, victim: 2), "Un autre joueur tué");
+        Check.True(!BountyRules.KilledBounty(bountyAtMurder: null, bountyNow: null, victim: 2), "Aucune prime");
+
         Check.Near(2.5, BountyRules.KillCooldown(killedBounty: true, lobbyCooldown: 30f, bountyCooldown: 2.5f, punishment: 15f), 0.001, "Prime tuée");
         Check.Near(45, BountyRules.KillCooldown(killedBounty: false, lobbyCooldown: 30f, bountyCooldown: 2.5f, punishment: 15f), 0.001, "Autre joueur tué");
         Check.Near(30, BountyRules.KillCooldown(killedBounty: false, lobbyCooldown: 30f, bountyCooldown: 2.5f, punishment: 0f), 0.001, "Sans pénalité");

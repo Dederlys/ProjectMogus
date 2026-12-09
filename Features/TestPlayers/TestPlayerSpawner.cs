@@ -88,19 +88,31 @@ public static class TestPlayerSpawner
     }
 
     /// <summary>
-    /// Appelé au début de la partie : place les joueurs de test au point d'apparition de la
-    /// carte. Le jeu ne le fait que pour le joueur local de chaque client, eux n'en ont pas.
+    /// Place les joueurs de test comme le jeu place les vrais joueurs : au point d'apparition de
+    /// la carte au début de la partie, autour du point de réunion à chaque réunion. Le jeu ne
+    /// le fait pas pour eux : ils n'ont pas de client, et il laisse ses mannequins où ils sont.
     /// </summary>
-    public static void PlaceOnMap()
+    /// <param name="meeting">Vrai pour une réunion (demande de l'utilisateur du 9 décembre 2026 :
+    /// restés au point d'apparition, ils rendaient invérifiable ce qui se passe à la sortie d'une réunion).</param>
+    public static void PlaceOnMap(bool meeting)
     {
         if (!IsLocalHost || ShipStatus.Instance == null || GameData.Instance == null) return;
 
         try
         {
             var playerCount = GameData.Instance.PlayerCount;
+            var placed = 0;
             foreach (var player in PlayerControl.AllPlayerControls)
             {
-                if (player != null && player.isDummy) ShipStatus.Instance.SpawnPlayer(player, playerCount, true);
+                if (player == null || !player.isDummy) continue;
+
+                ShipStatus.Instance.SpawnPlayer(player, playerCount, !meeting);
+                placed++;
+            }
+
+            if (meeting && placed > 0)
+            {
+                ProjetMogusPlugin.Logger.LogInfo($"Joueurs de test : {placed} replacé(s) autour du point de réunion, comme les vrais joueurs.");
             }
         }
         catch (Exception exception)

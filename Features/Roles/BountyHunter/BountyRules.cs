@@ -45,6 +45,16 @@ public static class BountyRules
     }
 
     /// <summary>
+    /// Vrai si la victime était la prime : celle désignée au moment du meurtre. Le délai n'est
+    /// réglé qu'à la fin de l'animation du meurtre, et la prime morte a alors déjà été remplacée :
+    /// comparer avec la prime du moment donnait toujours la pénalité (vu le 9 décembre 2026).
+    /// </summary>
+    /// <param name="bountyAtMurder">Prime notée quand le Chasseur frappe (événement « avant le meurtre » de MiraAPI), ou nul si ce n'était pas elle.</param>
+    /// <param name="bountyNow">Prime en cours quand le délai est réglé.</param>
+    public static bool KilledBounty(int? bountyAtMurder, int? bountyNow, int victim) =>
+        victim == bountyAtMurder || victim == bountyNow;
+
+    /// <summary>
     /// Délai de meurtre après un meurtre du Chasseur : le délai court réglé s'il a tué sa
     /// prime, sinon le délai du lobby augmenté de la pénalité.
     /// </summary>

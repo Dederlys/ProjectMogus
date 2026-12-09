@@ -97,14 +97,14 @@ public static class GameSummaryPatches
             tasksCount = behaviour != null && behaviour.TasksCountTowardProgress;
         }
 
-        // Adjoint promu : les deux rôles aussi, avant ce que le Voleur a pu y changer.
+        // Un ancien Voleur, un Adjoint promu et la victime du Voleur sont montrés avec tous leurs
+        // rôles, chacun à sa couleur.
         var promoted = DeputyState.IsPromoted(id) && custom is SheriffRole;
-        role = DeputyRules.RoleHistory(role, Texts.Get(TextKeys.RoleDeputy), promoted);
-
-        // Un ancien Voleur et sa victime sont montrés avec les deux rôles, à la couleur du dernier.
-        var robbed = ThiefState.WasRobbed(id);
-        role = ThiefRules.RoleHistory(role, Texts.Get(TextKeys.RoleThief), Texts.Get(TextKeys.ThiefFallen), ThiefState.WasThief(id), robbed);
-        if (robbed) color = ThiefState.FallenColor;
+        var roles = GameSummaryRules.RoleSteps(
+            new RoleStep(role, HexOf(color)),
+            new RoleStep(Texts.Get(TextKeys.RoleThief), HexOf(ThiefRole.Color)), ThiefState.WasThief(id),
+            new RoleStep(Texts.Get(TextKeys.RoleDeputy), HexOf(DeputyRole.Color)), promoted,
+            new RoleStep(Texts.Get(TextKeys.ThiefFallen), HexOf(ThiefState.FallenColor)), ThiefState.WasRobbed(id));
 
         var modifiers = new List<string>();
         var player = info.Object;
@@ -143,9 +143,10 @@ public static class GameSummaryPatches
         (int Done, int Total)? shownTasks =
             GameSummaryRules.ShowsTasks(tasksCount, custom is ThiefRole, counted.Total) ? counted : null;
 
-        var hex = MeetingInfoRule.Hex(color.r, color.g, color.b);
-        return new SummaryLine(info.PlayerName, alive, role, hex, modifiers, shownTasks, final.HasValue ? DeathText(final.Value, by) : null);
+        return new SummaryLine(info.PlayerName, alive, roles, modifiers, shownTasks, final.HasValue ? DeathText(final.Value, by) : null);
     }
+
+    private static string HexOf(Color32 color) => MeetingInfoRule.Hex(color.r, color.g, color.b);
 
     private static string DeathText(DeathCause cause, byte? by)
     {

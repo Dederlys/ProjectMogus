@@ -8,6 +8,7 @@ using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using ProjetMogus.Localization;
+using ProjetMogus.Features.Maps.Layout;
 using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
@@ -67,7 +68,7 @@ public static class MedicShield
         }
     }
 
-    /// <summary>Une tentative de meurtre vient d'être arrêtée par le bouclier : éclair chez qui de droit.</summary>
+    /// <summary>Une tentative de meurtre vient d'être arrêtée par le bouclier : éclair chez qui de droit, bruitage de refus chez le tueur seul.</summary>
     [MethodRpc((uint)ModRpc.MedicAttempt)]
     public static void RpcMedicShieldAttempt(this PlayerControl killer, byte targetId)
     {
@@ -83,10 +84,14 @@ public static class MedicShield
                 viewerIsDead: local.Data.IsDead,
                 medicSees: Options.MedicSeesAttempt,
                 shieldedSees: Options.ShieldedSeesAttempt);
+            // Comme dans Better Other Roles : le son d'échec n'est joué que chez le tueur.
+            var hears = MedicRules.HearsAttempt(local.PlayerId == killer.PlayerId);
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Médecin : le bouclier de {NameOf(targetId)} arrête un meurtre de {NameOf(killer.PlayerId)} ; " +
-                (sees ? "éclair affiché ici." : "rien d'affiché ici (ni tueur, ni fantôme, ni prévenu par les réglages)."));
+                (sees ? "éclair affiché ici" : "rien d'affiché ici (ni tueur, ni fantôme, ni prévenu par les réglages)") +
+                (hears ? ", bruitage de refus joué ici (le tueur seul l'entend)." : ", pas de bruitage ici (le tueur seul l'entend)."));
             if (sees) ScreenFlash.Show(MedicRole.ShieldColor, 0.6f);
+            if (hears) DenySound.Play("bouclier du Médecin");
         }
         catch (Exception exception)
         {

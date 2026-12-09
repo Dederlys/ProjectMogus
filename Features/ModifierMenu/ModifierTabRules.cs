@@ -40,6 +40,17 @@ public static class ModifierTabRules
 
     private const float Tolerance = 0.001f;
 
+    /// <summary>
+    /// Vrai si les boutons « Rôles » et « Modificateurs » de la colonne de gauche doivent partager
+    /// une rangée. Le panneau a la place de trois rangées de grands boutons ; avec « Presets »,
+    /// « Réglages », « Rôles » et « Modificateurs », la quatrième déborde du cadre (vu par
+    /// l'utilisateur le 9 décembre 2026). MiraAPI ne passe aux petits boutons que pour un mod
+    /// qui a aussi une catégorie personnalisée.
+    /// </summary>
+    /// <param name="alreadySmall">MiraAPI a déjà mis ses petits boutons.</param>
+    public static bool SharesRow(bool settingsShown, bool rolesShown, bool modifiersShown, bool alreadySmall) =>
+        settingsShown && rolesShown && modifiersShown && !alreadySmall;
+
     /// <summary>Vrai si l'option se règle sur la ligne même ; sinon elle est derrière la roue.</summary>
     public static bool IsOnRow(string? key) => key is ChanceKey or AmountKey;
 

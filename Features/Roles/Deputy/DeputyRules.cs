@@ -93,10 +93,6 @@ public static class DeputyRules
     public static bool HasCuffs(bool isDeputy, bool isPromotedSheriff, bool keepsCuffs) =>
         isDeputy || (isPromotedSheriff && keepsCuffs);
 
-    /// <summary>Rôle écrit dans le résumé de fin : « Adjoint → Shérif » pour un Adjoint promu, son rôle seul sinon.</summary>
-    public static string RoleHistory(string role, string deputy, bool isPromotedSheriff) =>
-        isPromotedSheriff ? $"{deputy} → {role}" : role;
-
     /// <summary>Vrai si l'Adjoint peut poser des menottes : il lui en reste, une cible vivante est à portée, il peut bouger.</summary>
     public static bool CanCuff(int cuffsLeft, bool targetAlive, bool canMove) =>
         cuffsLeft > 0 && targetAlive && canMove;

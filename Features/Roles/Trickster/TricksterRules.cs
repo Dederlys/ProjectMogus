@@ -39,6 +39,13 @@ public static class TricksterRules
         return viewerIsTrickster || viewerIsDead ? 0.6f : 0f;
     }
 
+    /// <summary>
+    /// Vrai si les boîtes sont montrées sur la carte de ce joueur : celle du Farceur seulement,
+    /// dès la première boîte posée (demande de l'utilisateur du 9 décembre 2026). Les autres ne
+    /// les découvrent qu'en passant devant.
+    /// </summary>
+    public static bool ShowsBoxesOnMap(bool viewerIsTrickster, int placed) => viewerIsTrickster && placed > 0;
+
     /// <summary>Vrai si ce joueur peut emprunter un évent né d'une boîte : le Farceur seulement.</summary>
     public static bool CanUseBoxVent(bool isTrickster) => isTrickster;
 

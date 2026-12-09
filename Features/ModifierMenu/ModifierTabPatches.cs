@@ -12,6 +12,7 @@ namespace ProjetMogus.Features.ModifierMenu;
 /// GameOptionsMenuPatch.ModifiersUpdate est une fonction statique que MiraAPI appelle directement,
 /// jamais par une interface (voir la remarque de <see cref="Maps.WeightSliderPatches"/>). Sa classe
 /// n'est pas publique : on la cherche par son nom, et si elle manque, l'onglet de MiraAPI reste.
+/// Appui sur l'intérieur de MiraAPI, noté dans docs/dependances-miraapi.md (n° 1).
 /// </remarks>
 [HarmonyPatch]
 public static class ModifierTabPatches

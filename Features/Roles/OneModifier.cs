@@ -17,7 +17,13 @@ namespace ProjetMogus.Features.Roles;
 /// Si notre tirage échoue avant d'avoir rien donné, MiraAPI tire comme avant ; chaque modificateur
 /// du mod répond à <c>IsModifierValidOn</c> par <see cref="Allows"/>, et la limite tient encore.
 /// </summary>
-/// <remarks>L'outil « Rôle » de développement n'est pas concerné : il ajoute ce qu'on lui demande.</remarks>
+/// <remarks>
+/// MiraAPI a un interrupteur public pour laisser un mod tirer les modificateurs à sa place
+/// (<c>ModifierManager.MiraAssignsModifiers</c>) : le mod l'éteint (<see cref="TakeOverDraw"/>)
+/// et tire au même moment que MiraAPI, juste après le tirage des rôles, par un patch du jeu
+/// (<c>RoleManager.SelectRoles</c>). Aucune méthode de MiraAPI n'est patchée.
+/// L'outil « Rôle » de développement n'est pas concerné : il ajoute ce qu'on lui demande.
+/// </remarks>
 [HarmonyPatch]
 public static class OneModifier
 {
@@ -35,22 +41,52 @@ public static class OneModifier
         return OneModifierRule.CanReceive(hasModifier, LoversState.IsDrawnLover(player.PlayerId));
     }
 
-    // Juste avant le tirage des modificateurs, une fois les rôles donnés : le couple d'abord.
+    /// <summary>Le mod tire les modificateurs : MiraAPI ne les tire plus de lui-même.</summary>
+    public static void TakeOverDraw() => ModifierManager.MiraAssignsModifiers = false;
+
+    // Avant tout tirage : l'interrupteur est remis à chaque partie, au cas où il aurait été rallumé.
     [HarmonyPrefix]
-    [HarmonyPatch(typeof(ModifierManager), nameof(ModifierManager.AssignModifiers))]
-    public static bool BeforeAssign(List<PlayerControl> __0)
+    [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
+    public static void BeforeSelectRoles() => TakeOverDraw();
+
+    // Une fois les rôles donnés : après l'outil « rôle de l'hôte » (en premier), avant le postfix
+    // de MiraAPI (priorité normale, où il tirait les modificateurs) et avant le journal des rôles
+    // (en dernier). Le couple d'abord.
+    [HarmonyPostfix]
+    [HarmonyPriority(Priority.HigherThanNormal)]
+    [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
+    public static void AfterSelectRoles()
     {
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+
         LoversState.DrawCouple();
+
+        // Mêmes joueurs que MiraAPI : vivants et connectés.
+        var players = new List<PlayerControl>();
+        foreach (var player in PlayerControl.AllPlayerControls)
+        {
+            if (player != null && player.Data != null && !player.Data.IsDead && !player.Data.Disconnected) players.Add(player);
+        }
 
         List<(PlayerControl Player, GameModifier Modifier)> plan;
         try
         {
-            plan = Plan(__0);
+            plan = Plan(players);
         }
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Tirage des modificateurs impossible, MiraAPI le fait à la place : {exception}");
-            return true;
+            try
+            {
+                ModifierManager.AssignModifiers(players);
+            }
+            catch (Exception fallback)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Tirage des modificateurs par MiraAPI en échec lui aussi : {fallback}");
+            }
+
+            LogAssigned();
+            return;
         }
 
         foreach (var (player, modifier) in plan)
@@ -66,7 +102,7 @@ public static class OneModifier
             }
         }
 
-        return false;
+        LogAssigned();
     }
 
     private static List<(PlayerControl Player, GameModifier Modifier)> Plan(List<PlayerControl> players)
@@ -98,9 +134,7 @@ public static class OneModifier
     }
 
     // Le tirage est fini : qui a reçu quoi, pour le journal.
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(ModifierManager), nameof(ModifierManager.AssignModifiers))]
-    public static void AfterAssign()
+    private static void LogAssigned()
     {
         try
         {

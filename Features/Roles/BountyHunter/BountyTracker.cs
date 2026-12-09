@@ -26,6 +26,8 @@ public static class BountyTracker
     private static readonly HudLine Line = new("ProjetMogusBountyText", Color.red);
 
     private static byte? _target;
+    // Prime que le Chasseur local vient de tuer, notée au moment du meurtre (voir BountyRules.KilledBounty).
+    private static byte? _bountyKilled;
     private static float _timeLeft;
     private static float _arrowTimer;
     private static Vector3 _arrowPoint;
@@ -42,9 +44,28 @@ public static class BountyTracker
     public static void AfterShipStart()
     {
         _target = null;
+        _bountyKilled = null;
         _timeLeft = 0f;
         _failed = false;
         _nobody = false;
+    }
+
+    // Au moment où le Chasseur frappe, avant que la victime meure et que la prime soit remplacée.
+    // Par l'événement de MiraAPI et non par un patch de PlayerControl.MurderPlayer : le bouton
+    // Tuer passe par le meurtre de MiraAPI (CustomMurder), qui n'appelle jamais MurderPlayer,
+    // et le patch ne se déclenchait donc pas (vu au journal le 9 décembre 2026, second essai).
+    // Un meurtre annulé ensuite par un autre abonné ne gêne pas : le suivant réécrit la note.
+    [RegisterEvent]
+    public static void OnBeforeMurder(BeforeMurderEvent e)
+    {
+        var killer = e.Source;
+        var victim = e.Target;
+        if (killer == null || victim == null || killer != PlayerControl.LocalPlayer || !BountyHunterRole.Is(killer.Data)) return;
+
+        _bountyKilled = _target.HasValue && _target.Value == victim.PlayerId ? victim.PlayerId : null;
+        ProjetMogusPlugin.Logger.LogInfo(_bountyKilled.HasValue
+            ? $"Chasseur de primes : il frappe {NameOf(victim)}, sa prime du moment ; noté pour le délai de meurtre."
+            : $"Chasseur de primes : il frappe {NameOf(victim)}, qui n'est pas sa prime du moment.");
     }
 
     /// <summary>
@@ -127,7 +148,8 @@ public static class BountyTracker
             var victim = e.Target;
             if (killer == null || victim == null || !killer.AmOwner || !BountyHunterRole.Is(killer.Data)) return;
 
-            var killedBounty = _target.HasValue && victim.PlayerId == _target.Value;
+            var killedBounty = BountyRules.KilledBounty(_bountyKilled, _target, victim.PlayerId);
+            _bountyKilled = null;
             var lobby = LobbyKillCooldown();
             var cooldown = BountyRules.KillCooldown(killedBounty, lobby, Options.BountyKillCooldown, Options.Punishment);
 
@@ -136,10 +158,11 @@ public static class BountyTracker
             killer.killTimer = cooldown;
             killer.SetKillTimer(cooldown);
             ProjetMogusPlugin.Logger.LogInfo(killedBounty
-                ? $"Chasseur de primes : la prime {NameOf(victim)} est tuée, délai de meurtre ramené à {cooldown:0.#} s ; nouvelle prime tirée."
+                ? $"Chasseur de primes : la prime {NameOf(victim)} est tuée, délai de meurtre ramené à {cooldown:0.#} s."
                 : $"Chasseur de primes : {NameOf(victim)} n'était pas la prime, délai de meurtre porté à {cooldown:0.#} s ({lobby:0.#} s du lobby + {Options.Punishment:0.#} s de pénalité).");
 
-            if (killedBounty) _timeLeft = 0f;
+            // La prime morte a déjà été remplacée par le suivi à l'écran ; filet si elle est encore désignée.
+            if (_target.HasValue && _target.Value == victim.PlayerId) _timeLeft = 0f;
         }
         catch (Exception exception)
         {

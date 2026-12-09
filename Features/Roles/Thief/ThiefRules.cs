@@ -63,13 +63,6 @@ public static class ThiefRules
     /// <summary>Le Voleur ne gagne jamais tant qu'il est Voleur : il lui faut d'abord un rôle volé.</summary>
     public static bool WinsAsThief() => false;
 
-    /// <summary>
-    /// Rôle écrit dans le résumé de fin : « Voleur → Imposteur » pour un ancien Voleur,
-    /// « Ninja → Déchu » pour sa victime, qui n'a plus ce rôle (retour du 7 décembre 2026).
-    /// </summary>
-    public static string RoleHistory(string role, string thief, string fallen, bool wasThief, bool wasRobbed) =>
-        (wasThief ? $"{thief} → " : string.Empty) + role + (wasRobbed ? $" → {fallen}" : string.Empty);
-
     // --- Tâches (demande de l'utilisateur, 4 décembre 2026) ------------------------------------
     // « Le Thief doit avoir des tâches au cas où il vole le rôle du sheriff mais s'il devient
     // imposteur il n'a pas besoin de les finir et ne les voit plus en surbrillance en se

@@ -46,6 +46,9 @@ public static class TricksterRulesTests
         Check.Equal(0.6f, TricksterRules.BoxOpacity(viewerIsTrickster: true, viewerIsDead: false, converted: false), "Le Farceur voit ses boîtes");
         Check.Equal(0.6f, TricksterRules.BoxOpacity(viewerIsTrickster: false, viewerIsDead: true, converted: false), "Les fantômes aussi");
         Check.Equal(1f, TricksterRules.BoxOpacity(viewerIsTrickster: false, viewerIsDead: false, converted: true), "Après conversion : tout le monde");
+        Check.True(TricksterRules.ShowsBoxesOnMap(viewerIsTrickster: true, placed: 1), "Sur la carte du Farceur dès la première boîte");
+        Check.True(!TricksterRules.ShowsBoxesOnMap(viewerIsTrickster: true, placed: 0), "Aucune boîte posée : rien sur la carte");
+        Check.True(!TricksterRules.ShowsBoxesOnMap(viewerIsTrickster: false, placed: 3), "Jamais sur la carte d'un autre joueur");
         Check.True(TricksterRules.CanUseBoxVent(isTrickster: true), "Le Farceur emprunte ses évents");
         Check.True(!TricksterRules.CanUseBoxVent(isTrickster: false), "Personne d'autre, même imposteur");
     }

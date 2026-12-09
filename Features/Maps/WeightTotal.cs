@@ -40,7 +40,7 @@ public static class WeightTotal
             {
                 // Pas d'annonce dans le lobby : celle de la carte modifiée suffit.
                 total.ShowNotification = false;
-                // SetValue repasse par ici une fois la valeur changée, et colore alors la ligne.
+                // La valeur changée, MiraAPI rappelle ChancesChanged, qui repasse ici et colore la ligne.
                 total.SetValue(sum, true);
                 return;
             }

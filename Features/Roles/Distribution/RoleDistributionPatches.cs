@@ -17,11 +17,13 @@ namespace ProjetMogus.Features.Roles.Distribution;
 /// (<see cref="RoleDistributionRules"/>, réglages <see cref="RoleDistributionOptions"/>).
 /// </summary>
 /// <remarks>
-/// MiraAPI tire les rôles dans son propre préfixe de <c>RoleManager.SelectRoles</c>
-/// (<c>SelectRolesPatch.SelectRoles</c>), qui renvoie faux pour que le jeu ne tire pas à son
-/// tour. On préfixe donc <b>sa</b> méthode : quand notre tirage s'applique, elle n'est pas
-/// exécutée et renvoie faux comme elle l'aurait fait ; le jeu ne refait rien. Tout le reste
-/// est inchangé, car tout se passe à la même place que le tirage de MiraAPI :
+/// MiraAPI tire les rôles dans son propre préfixe de <c>RoleManager.SelectRoles</c>, sauf si
+/// son interrupteur public <c>SelectRolesPatch.ApiHandlesRoleSelect</c> est éteint. Le mod
+/// l'éteint (<see cref="TakeOverDraw"/>) et tire dans son propre préfixe de la même méthode du
+/// jeu, qui passe avant celui de MiraAPI ; il renvoie faux pour que le jeu ne tire pas à son
+/// tour. Aucune méthode de MiraAPI n'est patchée. Quand notre tirage ne s'applique pas, on
+/// rallume l'interrupteur le temps de ce tirage : MiraAPI, qui passe juste après, tire comme
+/// avant. Tout le reste est inchangé, car tout se passe à la même place que le tirage de MiraAPI :
 /// <list type="bullet">
 /// <item>le préfixe de l'outil de test (<see cref="HostRolePatches"/>, en premier) a déjà
 /// préparé ses demandes : on les place avant de tirer, puis il retient nos attributions et les
@@ -35,15 +37,31 @@ namespace ProjetMogus.Features.Roles.Distribution;
 /// Hors partie classique (cache-cache, mode de jeu d'un autre mod) ou si notre tirage échoue
 /// avant d'avoir donné un rôle, MiraAPI tire comme avant.
 /// </remarks>
-[HarmonyPatch(typeof(SelectRolesPatch), nameof(SelectRolesPatch.SelectRoles))]
+[HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
 public static class RoleDistributionPatches
 {
     private static readonly Random Random = new();
 
+    // Vrai pendant un tirage laissé à MiraAPI : son interrupteur est rallumé, à éteindre ensuite.
+    private static bool _lentToMira;
+
+    /// <summary>Le mod tire les rôles : MiraAPI ne les tire plus de lui-même.</summary>
+    public static void TakeOverDraw()
+    {
+        SelectRolesPatch.ApiHandlesRoleSelect = false;
+        _lentToMira = false;
+    }
+
+    // Après l'outil « rôle de l'hôte » (en premier), avant le préfixe de MiraAPI (priorité
+    // normale), qui lit l'interrupteur au moment de tirer.
     [HarmonyPrefix]
-    public static bool BeforeMiraSelectRoles(ref bool __result)
+    [HarmonyPriority(Priority.High)]
+    public static bool BeforeSelectRoles()
     {
         if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return true;
+
+        // Remis à chaque partie, au cas où il serait resté allumé ou aurait été rallumé.
+        TakeOverDraw();
 
         DistributionResult plan;
         try
@@ -52,6 +70,7 @@ public static class RoleDistributionPatches
             if (why != null)
             {
                 ProjetMogusPlugin.Logger.LogInfo($"Tirage des rôles par camp : pas utilisé ({why}) ; MiraAPI fait le tirage.");
+                LendDrawToMira();
                 return true;
             }
 
@@ -60,21 +79,33 @@ public static class RoleDistributionPatches
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Tirage des rôles par camp impossible, MiraAPI fait le tirage à la place : {exception}");
+            LendDrawToMira();
             return true;
         }
 
         DecisionJournal.Record("Tirage des rôles par camp :\n  " + string.Join("\n  ", plan.Journal));
         Apply(plan);
 
-        // Ce que MiraAPI aurait renvoyé : le jeu ne fait pas son propre tirage.
-        __result = false;
+        // Faux : le jeu ne fait pas son propre tirage ; MiraAPI, interrupteur éteint, non plus.
         return false;
+    }
+
+    // Le tirage laissé à MiraAPI est fini : on reprend la main pour la partie suivante.
+    [HarmonyPostfix]
+    public static void AfterSelectRoles()
+    {
+        if (_lentToMira) TakeOverDraw();
+    }
+
+    private static void LendDrawToMira()
+    {
+        SelectRolesPatch.ApiHandlesRoleSelect = true;
+        _lentToMira = true;
     }
 
     /// <summary>Raison de laisser le tirage à MiraAPI, ou nul si le nôtre s'applique.</summary>
     private static string? WhyMiraKeepsTheDraw()
     {
-        if (!SelectRolesPatch.ApiHandlesRoleSelect) return "MiraAPI laisse le tirage au jeu";
         var mode = CustomGameModeManager.ActiveMode;
         if (mode != null && mode is not ClassicMode) return $"mode de jeu {mode.GetType().Name}";
         var logic = GameManager.Instance != null ? GameManager.Instance.LogicRoleSelection : null;

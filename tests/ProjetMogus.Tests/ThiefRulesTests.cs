@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using ProjetMogus.Features.Roles.Deputy;
 using ProjetMogus.Features.Roles.Thief;
 
 namespace ProjetMogus.Tests;
@@ -14,21 +13,6 @@ public static class ThiefRulesTests
         tests.Add(("Voleur : vol retenu seulement du Voleur vivant, sur un vivant, hors réunion ; pas de victoire en Voleur", Accepts));
         tests.Add(("Voleur : étape de ses tâches (rien volé, Shérif volé, imposteur volé, mort sans vol)", Stages));
         tests.Add(("Voleur : ses tâches comptent seulement devenu équipier ; consoles ouvertes en Voleur et en équipier, fermées en imposteur et mort", Tasks));
-        tests.Add(("Voleur : le résumé écrit « Voleur → rôle volé », « rôle → Déchu » pour sa victime, « Adjoint → Shérif » pour un promu", History));
-    }
-
-    private static void History()
-    {
-        Check.Equal("Ninja", ThiefRules.RoleHistory("Ninja", "Voleur", "Déchu", wasThief: false, wasRobbed: false), "Joueur ordinaire");
-        Check.Equal("Voleur → Ninja", ThiefRules.RoleHistory("Ninja", "Voleur", "Déchu", wasThief: true, wasRobbed: false), "Ancien Voleur");
-        Check.Equal("Ninja → Déchu", ThiefRules.RoleHistory("Ninja", "Voleur", "Déchu", wasThief: false, wasRobbed: true), "Victime du Voleur");
-        Check.Equal("Voleur → Ninja → Déchu", ThiefRules.RoleHistory("Ninja", "Voleur", "Déchu", true, true), "Ancien Voleur volé à son tour");
-
-        string Promoted(bool promoted, bool robbed) =>
-            ThiefRules.RoleHistory(DeputyRules.RoleHistory("Shérif", "Adjoint", promoted), "Voleur", "Déchu", wasThief: false, robbed);
-        Check.Equal("Shérif", Promoted(promoted: false, robbed: false), "Shérif depuis le début");
-        Check.Equal("Adjoint → Shérif", Promoted(promoted: true, robbed: false), "Adjoint promu");
-        Check.Equal("Adjoint → Shérif → Déchu", Promoted(promoted: true, robbed: true), "Adjoint promu, puis volé (partie du 7 décembre)");
     }
 
     private static void Stages()

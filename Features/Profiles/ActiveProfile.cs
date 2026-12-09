@@ -63,7 +63,8 @@ public static class ActiveProfile
             if (!preset.PresetConfig.ContainsKey(option.ConfigDefinition)) return true;
 
             var saved = preset.PresetConfig[option.ConfigDefinition].BoxedValue;
-            // IModdedOption n'expose pas la valeur : elle est sur ModdedOption<T>.Value.
+            // IModdedOption n'expose pas la valeur : elle est sur ModdedOption<T>.Value, lue par
+            // son nom (noté dans docs/dependances-miraapi.md, n° 4).
             var current = option.GetType().GetProperty("Value")?.GetValue(option);
             if (!Equals(saved, current)) return true;
         }

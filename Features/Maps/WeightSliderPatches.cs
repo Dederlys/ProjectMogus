@@ -28,22 +28,25 @@ public static class WeightSliderPatches
     }
 
     /// <summary>
-    /// Toute modification de la valeur passe par ici (boutons, curseur, profil chargé,
-    /// réglage reçu de l'hôte) : la poignée suit.
+    /// Une chance ou le total vient de changer de valeur, d'où que vienne le changement (boutons,
+    /// curseur, profil chargé, réglage reçu de l'hôte) : chaque poignée se replace sur la valeur
+    /// de son option, puis le total est recalculé. Appelée par MiraAPI, par sa voie publique
+    /// (<see cref="MapRotationOptions.ChancesChanged"/>) : le mod ne patche plus l'option.
     /// </summary>
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(ModdedNumberOption), "OnValueChanged")]
-    public static void AfterValueChanged(ModdedNumberOption __instance)
+    public static void ChancesChanged()
     {
-        var isWeight = MapRotationOptions.IsWeight(__instance);
-        if (!isWeight && !MapRotationOptions.IsTotal(__instance)) return;
-
         try
         {
-            if (isWeight)
+            var children = OptionGroupSingleton<MapRotationOptions>.Instance?.Children;
+            if (children == null) return;
+
+            foreach (var child in children)
             {
-                var row = __instance.OptionBehaviour;
-                if (row != null) WeightSlider.Sync(__instance, row);
+                if (child is not ModdedNumberOption option || !MapRotationOptions.IsWeight(option)) continue;
+
+                // Pas de ligne tant que l'onglet n'a pas été ouvert : rien à replacer.
+                var row = option.OptionBehaviour;
+                if (row != null) WeightSlider.Sync(option, row);
             }
 
             WeightTotal.Update();

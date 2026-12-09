@@ -141,6 +141,13 @@ public static class MorphlingState
     }
 
     // Le Morphling tué sous une apparence empruntée la rend avant que son corps apparaisse.
+    // Le bouton Tuer et les meurtres du mod passent par le meurtre de MiraAPI, qui n'appelle
+    // pas PlayerControl.MurderPlayer : les deux chemins sont suivis (même raison que DeathLog).
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(MiraAPI.Networking.CustomMurderRpc), nameof(MiraAPI.Networking.CustomMurderRpc.CustomMurder), typeof(PlayerControl), typeof(PlayerControl),
+        typeof(MurderResultFlags), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool))]
+    public static void BeforeModMurder(PlayerControl target, MurderResultFlags resultFlags) => BeforeMurder(target, resultFlags);
+
     [HarmonyPrefix]
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
     public static void BeforeMurder(PlayerControl target, MurderResultFlags resultFlags)

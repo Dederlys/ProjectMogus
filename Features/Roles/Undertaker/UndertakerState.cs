@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using MiraAPI.Events;
+using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.GameOptions;
 using Reactor.Networking.Attributes;
@@ -457,26 +458,24 @@ public static class UndertakerState
         }
     }
 
-    // Le meurtre du bouton n'est pas fait par le jeu mais par le préfixe de MiraAPI sur
-    // KillButton.DoClick (il tue lui-même puis renvoie faux) : un préfixe à nous sur DoClick
-    // n'empêcherait que le code du jeu, pas ce meurtre. On bloque donc le préfixe de MiraAPI.
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(MiraAPI.Patches.Roles.KillButtonPatches), nameof(MiraAPI.Patches.Roles.KillButtonPatches.DoClickPrefix))]
-    public static bool BeforeMiraKillClick(ref bool __result)
+    // Ceinture et bretelles : sans cible, le bouton de meurtre ne tue déjà plus (MiraAPI tue la
+    // cible du bouton). Si un meurtre partait quand même, MiraAPI l'annonce avant de le faire,
+    // chez tous les joueurs, et c'est l'hôte qui tranche : comme chacun sait qui traîne un corps,
+    // chacun l'annule, l'hôte compris.
+    [RegisterEvent]
+    public static void OnBeforeMurder(BeforeMurderEvent e)
     {
         try
         {
-            if (!UndertakerRules.BlocksKill(LocalDragging())) return true;
+            var killer = e.Source;
+            if (killer == null || !UndertakerRules.BlocksKill(IsDragging(killer.PlayerId))) return;
 
-            // Faux : le code d'origine du jeu ne tue pas non plus.
-            __result = false;
-            ProjetMogusPlugin.Logger.LogInfo("Croque-mort : clic sur le bouton de meurtre annulé, il traîne un cadavre.");
-            return false;
+            e.Cancel();
+            ProjetMogusPlugin.Logger.LogInfo($"Croque-mort : meurtre de {NameOf(killer.PlayerId)} annulé, il traîne un cadavre.");
         }
         catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogError($"Croque-mort : clic de meurtre non contrôlé : {exception}");
-            return true;
+            ProjetMogusPlugin.Logger.LogError($"Croque-mort : meurtre non contrôlé : {exception}");
         }
     }
 

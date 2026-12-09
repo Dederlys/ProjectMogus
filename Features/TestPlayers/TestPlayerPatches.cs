@@ -12,7 +12,12 @@ public static class TestPlayerPatches
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Begin))]
-    public static void AfterShipBegin() => TestPlayerSpawner.PlaceOnMap();
+    public static void AfterShipBegin() => TestPlayerSpawner.PlaceOnMap(meeting: false);
+
+    // Le jeu replace les vrais joueurs à l'ouverture de la réunion, derrière l'écran de vote.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    public static void AfterMeetingStart() => TestPlayerSpawner.PlaceOnMap(meeting: true);
 
     /// <summary>
     /// Le jeu ne donne pas de tâches aux joueurs de test. Quand l'hôte est imposteur, il n'y a

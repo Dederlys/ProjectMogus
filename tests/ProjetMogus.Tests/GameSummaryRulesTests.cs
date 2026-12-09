@@ -13,6 +13,7 @@ public static class GameSummaryRulesTests
         tests.Add(("Résumé : un meurtre a un tueur ; un joueur qui se tue est un Shérif ou un Voleur qui s'est trompé ; une élimination est un vote", Causes));
         tests.Add(("Résumé : mort, parti ou brûlé par le Pyromane ne finit pas vivant ; la cause notée pendant la partie l'emporte", Final));
         tests.Add(("Résumé : vivants d'abord ; pseudo blanc si vivant, gris si mort ; rôle, modificateurs, cause, tâches entre parenthèses, séparés par des tirets", Lines));
+        tests.Add(("Résumé : « Voleur → rôle volé », « rôle → Déchu », « Adjoint → Shérif » ; chaque rôle à sa couleur, flèche blanche", Roles));
     }
 
     private static void Causes()
@@ -51,12 +52,51 @@ public static class GameSummaryRulesTests
         Check.True(!GameSummaryRules.ShowsTasks(false, isThief: true, total: 0), "Voleur sans tâche");
     }
 
+    private static List<RoleStep> One(string role, string hex) => new() { new RoleStep(role, hex) };
+
+    private static void Roles()
+    {
+        var ninja = new RoleStep("Ninja", "FF1919");
+        var sheriff = new RoleStep("Shérif", "F8CD46");
+        var thief = new RoleStep("Voleur", "47632D");
+        var deputy = new RoleStep("Adjoint", "F7DE80");
+        var fallen = new RoleStep("Déchu", "808080");
+
+        string Names(RoleStep role, bool wasThief, bool promoted, bool robbed)
+        {
+            var names = new List<string>();
+            foreach (var step in GameSummaryRules.RoleSteps(role, thief, wasThief, deputy, promoted, fallen, robbed)) names.Add(step.Name);
+            return string.Join(" → ", names);
+        }
+
+        Check.Equal("Ninja", Names(ninja, wasThief: false, promoted: false, robbed: false), "Joueur ordinaire");
+        Check.Equal("Voleur → Ninja", Names(ninja, wasThief: true, promoted: false, robbed: false), "Ancien Voleur");
+        Check.Equal("Ninja → Déchu", Names(ninja, wasThief: false, promoted: false, robbed: true), "Victime du Voleur");
+        Check.Equal("Voleur → Ninja → Déchu", Names(ninja, wasThief: true, promoted: false, robbed: true), "Ancien Voleur volé à son tour");
+        Check.Equal("Shérif", Names(sheriff, false, promoted: false, false), "Shérif depuis le début");
+        Check.Equal("Adjoint → Shérif", Names(sheriff, false, promoted: true, false), "Adjoint promu");
+        Check.Equal("Adjoint → Shérif → Déchu", Names(sheriff, false, promoted: true, robbed: true), "Adjoint promu, puis volé (partie du 7 décembre)");
+
+        var none = new List<string>();
+        var promotedLine = new SummaryLine("Bleu", Alive: true, GameSummaryRules.RoleSteps(sheriff, thief, false, deputy, true, fallen, false), none, (0, 10), null);
+        Check.Equal(
+            "<color=#FFFFFF>Bleu</color> - <color=#F7DE80>Adjoint</color><color=#FFFFFF> → </color><color=#F8CD46>Shérif</color> - <color=#FAD934>(0/10)</color>",
+            GameSummaryRules.Rich(promotedLine),
+            "Chaque rôle à sa couleur, flèche blanche");
+        Check.Equal("Bleu (vivant) : Adjoint → Shérif, tâches 0/10", GameSummaryRules.Plain(promotedLine), "Journal : mêmes rôles, sans couleurs");
+
+        var robbedLine = new SummaryLine("Rouge", Alive: false, GameSummaryRules.RoleSteps(ninja, thief, false, deputy, false, fallen, true), none, null, null);
+        Check.True(
+            GameSummaryRules.Rich(robbedLine).Contains("<color=#FF1919>Ninja</color><color=#FFFFFF> → </color><color=#808080>Déchu</color>"),
+            "Victime du Voleur : son ancien rôle garde sa couleur, « Déchu » en gris");
+    }
+
     private static void Lines()
     {
         var none = new List<string>();
-        var dead = new SummaryLine("Bleu", Alive: false, "Shérif", "F8CD46", none, (3, 8), "tué par Rouge");
-        var alive = new SummaryLine("Rouge", Alive: true, "Ninja", "FF1919", new List<string> { "Caméléon", "♥ Amoureux" }, null, null);
-        var late = new SummaryLine("Vert", Alive: true, "Équipier", "8CFFFF", none, (8, 8), null);
+        var dead = new SummaryLine("Bleu", Alive: false, One("Shérif", "F8CD46"), none, (3, 8), "tué par Rouge");
+        var alive = new SummaryLine("Rouge", Alive: true, One("Ninja", "FF1919"), new List<string> { "Caméléon", "♥ Amoureux" }, null, null);
+        var late = new SummaryLine("Vert", Alive: true, One("Équipier", "8CFFFF"), none, (8, 8), null);
 
         var ordered = GameSummaryRules.Order(new[] { dead, alive, late });
         Check.Equal("Rouge", ordered[0].Name, "Premier vivant, dans l'ordre des joueurs");
@@ -80,7 +120,7 @@ public static class GameSummaryRulesTests
             "Vivant avec tâches : pas de tiret en trop à la place de la cause");
 
         // Couleur telle que la donne le jeu (MeetingInfoRule.Hex, avec « # ») : bêta-test B1.10.
-        var fromGame = dead with { RoleHex = MeetingInfoRule.Hex(0xF8, 0xCD, 0x46) };
+        var fromGame = dead with { Roles = One("Shérif", MeetingInfoRule.Hex(0xF8, 0xCD, 0x46)) };
         var rich = GameSummaryRules.Rich(fromGame);
         Check.True(rich.Contains("<color=#F8CD46>Shérif</color>"), "Couleur du rôle avec « # » : balise valide");
         Check.True(!rich.Contains("##"), "Jamais de « ## » dans les balises");

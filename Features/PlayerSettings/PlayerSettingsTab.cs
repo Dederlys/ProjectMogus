@@ -128,6 +128,7 @@ public class PlayerSettingsTab : LocalSettingsTab
         }
     }
 
+    // Appui sur l'intérieur de MiraAPI (champ privé), noté dans docs/dependances-miraapi.md (n° 3).
     private static FieldInfo? DescriptionField(Type? type)
     {
         for (; type != null; type = type.BaseType)

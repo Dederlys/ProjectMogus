@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using MiraAPI.Events;
+using MiraAPI.Events.Mira;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.Events.Vanilla.Player;
 using MiraAPI.GameOptions;
@@ -190,25 +191,24 @@ public static class DeputyState
         return local != null && local.inVent;
     }
 
-    // Le meurtre du bouton n'est pas fait par le jeu mais par le préfixe de MiraAPI sur
-    // KillButton.DoClick (il tue lui-même puis renvoie faux) : un préfixe à nous sur DoClick
-    // n'empêcherait que le code du jeu, pas ce meurtre. On bloque donc le préfixe de MiraAPI,
-    // comme le Croque-mort. Si un autre préfixe (Croque-mort) l'a déjà annulé, rien à faire :
-    // le clic ne tue pas, il ne déclenche pas de menottes.
+    // Le meurtre du bouton n'est pas fait par le jeu mais par MiraAPI, dans son propre préfixe de
+    // KillButton.DoClick : il tue la cible du bouton, puis renvoie faux. Renvoyer faux ici ne
+    // l'arrêterait pas. On passe donc avant lui (en premier) et, quand le clic est annulé, on
+    // retire la cible du bouton : MiraAPI n'a plus personne à tuer. Le jeu remet la cible à
+    // l'image suivante. Sans cible (le Croque-mort qui traîne un corps, par exemple), le clic
+    // ne tue pas : il ne déclenche pas de menottes.
     [HarmonyPrefix]
-    [HarmonyPatch(typeof(MiraAPI.Patches.Roles.KillButtonPatches), nameof(MiraAPI.Patches.Roles.KillButtonPatches.DoClickPrefix))]
-    public static bool BeforeMiraKillClick(KillButton __0, bool __runOriginal, ref bool __result)
+    [HarmonyPriority(Priority.First)]
+    [HarmonyPatch(typeof(KillButton), nameof(KillButton.DoClick))]
+    public static bool BeforeKillClick(KillButton __instance)
     {
         try
         {
-            if (!__runOriginal) return false;
-
             var local = PlayerControl.LocalPlayer;
-            var usable = Usable(__0) && __0.currentTarget != null && local != null && local.CanMove;
+            var usable = Usable(__instance) && __instance.currentTarget != null && local != null && local.CanMove;
             if (!Intercept("bouton de meurtre", usable)) return true;
 
-            // Faux : le code d'origine du jeu ne tue pas non plus.
-            __result = false;
+            __instance.SetTarget(null);
             return false;
         }
         catch (Exception exception)
@@ -285,20 +285,21 @@ public static class DeputyState
         }
     }
 
-    // Point de passage du clic comme de la touche du clavier pour les boutons de rôle de MiraAPI.
-    // L'annuler ne consomme ni utilisation ni délai : MiraAPI les compte dans ClickHandler.
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(CustomActionButton), nameof(CustomActionButton.ClickHandler))]
-    public static bool BeforeModButtonClick(CustomActionButton __instance)
+    // Boutons de rôle de MiraAPI : il annonce chaque clic, comme chaque appui sur la touche, par
+    // un événement annulable, avant de compter l'utilisation et de lancer le délai. L'annuler ne
+    // consomme donc ni l'un ni l'autre.
+    [RegisterEvent]
+    public static void OnModButtonClick(MiraButtonClickEvent e)
     {
         try
         {
-            return !Intercept($"bouton « {__instance.GetType().Name} »", __instance.CanClick());
+            var button = e.Button;
+            if (button == null || e.IsCancelled) return;
+            if (Intercept($"bouton « {button.GetType().Name} »", button.CanClick())) e.Cancel();
         }
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Adjoint : bouton de rôle non contrôlé : {exception}");
-            return true;
         }
     }
 

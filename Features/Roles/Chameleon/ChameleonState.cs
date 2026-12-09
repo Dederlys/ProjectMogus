@@ -24,6 +24,8 @@ public static class ChameleonState
     private static readonly HashSet<byte> Faded = new();
 
     private static bool _failed;
+    // Écran qui arrêtait le temps d'immobilité à l'image précédente : pour le dire une fois au journal.
+    private static string? _pausedBy;
 
     private static ChameleonOptions Options => OptionGroupSingleton<ChameleonOptions>.Instance;
 
@@ -34,6 +36,7 @@ public static class ChameleonState
         Tracked.Clear();
         Faded.Clear();
         _failed = false;
+        _pausedBy = null;
     }
 
     [HarmonyPostfix]
@@ -47,17 +50,19 @@ public static class ChameleonState
             var local = PlayerControl.LocalPlayer;
             if (local == null || local.Data == null) return;
 
-            var inIntro = IntroCutscene.Instance != null;
+            var inIntro = IntroScreen.IsShowing;
             var inMeeting = MeetingHud.Instance != null || ExileController.Instance != null;
             var hold = Options.HoldTime;
             var fade = Options.FadeTime;
             var minimum = Options.MinVisibility / 100f;
+            var carriers = 0;
 
             foreach (var player in PlayerControl.AllPlayerControls)
             {
                 if (player == null || player.Data == null || player.cosmetics == null) continue;
                 if (!player.HasModifier<ChameleonModifier>()) continue;
 
+                carriers++;
                 var id = player.PlayerId;
                 var alive = !player.Data.IsDead && !player.Data.Disconnected;
                 if (!ChameleonRules.IsTracked(alive, inIntro, inMeeting, player.inVent, NinjaEffects.IsVanished(id)))
@@ -104,12 +109,29 @@ public static class ChameleonState
 
                 Show(player, shown);
             }
+
+            NotePause(inIntro ? "introduction" : inMeeting ? "réunion" : null, carriers, hold);
         }
         catch (Exception exception)
         {
             _failed = true;
             ProjetMogusPlugin.Logger.LogError($"Caméléon : transparence abandonnée pour cette partie : {exception}");
         }
+    }
+
+    // Une ligne quand l'introduction ou une réunion arrête le temps d'immobilité, une quand il
+    // repart : de quoi vérifier au journal que personne ne s'efface pendant ces écrans.
+    private static void NotePause(string? pausedBy, int carriers, float hold)
+    {
+        if (pausedBy == _pausedBy) return;
+
+        var before = _pausedBy;
+        _pausedBy = pausedBy;
+        if (carriers == 0) return;
+
+        ProjetMogusPlugin.Logger.LogInfo(pausedBy != null
+            ? $"Caméléon : {pausedBy} à l'écran, {carriers} porteur(s) visibles, temps d'immobilité arrêté."
+            : $"Caméléon : {before} finie, le temps d'immobilité repart de zéro ; personne ne s'efface avant {hold:0.#} s.");
     }
 
     // Le pseudo et le nom de couleur suivent le corps.

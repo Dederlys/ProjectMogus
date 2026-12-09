@@ -65,12 +65,15 @@ public static class TrapperRules
     public static bool IsRevealed(int caughtCount, int needed) => caughtCount >= Math.Max(1, needed);
 
     /// <summary>
-    /// Opacité du piège pour ce spectateur : entière pour tous une fois révélé ; avant, le
-    /// Trappeur et les fantômes le voient (à moitié tant qu'il n'est pas armé), les autres non.
+    /// Opacité du piège pour ce spectateur, comme dans Better Other Roles (code relu le 9
+    /// décembre 2026, choix de l'utilisateur) : le Trappeur et les fantômes le voient (à moitié
+    /// tant qu'il n'est pas armé) ; un joueur que ce piège a pris le voit dès cet instant et
+    /// jusqu'à son retrait ; les autres vivants ne le voient jamais, même une fois « révélé »
+    /// (plein), ce qui veut seulement dire qu'il ne prend plus personne.
     /// </summary>
-    public static float Opacity(bool viewerIsTrapper, bool viewerIsDead, bool armed, bool revealed)
+    public static float Opacity(bool viewerIsTrapper, bool viewerIsDead, bool armed, bool viewerWasCaught)
     {
-        if (revealed) return 1f;
+        if (viewerWasCaught) return 1f;
         if (!viewerIsTrapper && !viewerIsDead) return 0f;
         return armed ? 1f : 0.5f;
     }

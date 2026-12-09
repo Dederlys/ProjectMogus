@@ -18,9 +18,10 @@ namespace ProjetMogus.Features.Roles.Trapper;
 /// <summary>
 /// Les pièges du Trappeur, chez tous les joueurs. Un piège posé est annoncé à tous (message
 /// Reactor) ; chaque joueur surveille s'il marche lui-même sur un piège armé et l'annonce à son
-/// tour. Assez déclenché, le piège est révélé : tout le monde le voit, il ne note plus
-/// personne, et à la réunion suivante le Trappeur reçoit dans sa discussion la liste mélangée
-/// des joueurs notés ; le piège est alors retiré. Les décisions suivent <see cref="TrapperRules"/>.
+/// tour. Assez déclenché, le piège est « révélé » : il ne note plus personne, et à la réunion
+/// suivante le Trappeur reçoit dans sa discussion la liste mélangée des joueurs notés ; le piège
+/// est alors retiré. Comme dans Better Other Roles, seuls le Trappeur, les fantômes et les
+/// joueurs pris le voient, révélé ou non. Les décisions suivent <see cref="TrapperRules"/>.
 /// </summary>
 [RegisterEventContainer]
 [HarmonyPatch]
@@ -28,6 +29,14 @@ public static class TrapperState
 {
     private static readonly LoadableAsset<Sprite> TrapImage =
         new LoadableResourceAsset("ProjetMogus.Resources.PiegeLoup.png", typeof(TrapperState).Assembly);
+
+    // Bruit de fer du piège : entendu du Trappeur quand il le pose et du joueur pris quand il
+    // se referme, de personne d'autre, comme dans Better Other Roles. C'est son fichier « trapperTrap » (GPL-3.0, fait de deux sons Freesound en
+    // CC0 : crédits dans le README), converti en WAV 16 bits ; choix de l'utilisateur le 9
+    // décembre 2026, après seize essais de synthèse rejetés.
+    private static readonly LoadableAsset<AudioClip> TrapSound = new LoadableAudioResourceAsset("ProjetMogus.Resources.PiegeLoup.wav", typeof(TrapperState).Assembly);
+    private const float TrapSoundVolume = 0.8f;
+    private static bool _soundFailed;
 
     private static readonly HudLine Line = new("ProjetMogusTrapperLine", TrapperRole.Color);
     private static readonly List<Trap> Traps = new();
@@ -86,6 +95,10 @@ public static class TrapperState
                 $"Trappeur : piège n° {trap.Id + 1} posé par {NameOf(trapper.PlayerId)} en ({position.x:0.0} ; {position.y:0.0}) ; " +
                 $"armé dans {Options.ArmDelay:0} s, rayon {TrapperRules.Radius:0.##}, révélé après {(int)Options.TriggersToReveal} joueur(s)" +
                 (trapper.AmOwner ? $" ; il lui reste {_charges} piège(s)." : "."));
+
+            // Le Trappeur entend son piège se poser, lui seul : comme dans Better Other Roles,
+            // où le bouton joue ce même son.
+            if (trapper == PlayerControl.LocalPlayer) PlayTrapSound("chez le Trappeur, à la pose");
         }
         catch (Exception exception)
         {
@@ -109,19 +122,38 @@ public static class TrapperState
             trap.Revealed = revealed;
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Trappeur : {NameOf(caught.PlayerId)} marche sur le piège n° {trap.Id + 1} ({trap.Caught.Count} joueur(s) noté(s) sur {needed})" +
-                (newly ? " : le piège est révélé, visible de tous ; la liste ira au Trappeur à la prochaine réunion." : "."));
+                (newly ? " : le piège est plein, il ne prend plus personne (toujours invisible pour les autres) ; la liste ira au Trappeur à la prochaine réunion." : "."));
 
             var hold = Options.HoldTime;
             // Le joueur local seulement : un joueur de test appartient à l'hôte sans être lui.
+            if (caught == PlayerControl.LocalPlayer) PlayTrapSound("chez le joueur pris");
             if (caught == PlayerControl.LocalPlayer && TrapperRules.Holds(hold))
             {
-                ProjetMogusPlugin.Logger.LogInfo($"Trappeur : le piège retient le joueur local {hold:0} s (réglage).");
+                ProjetMogusPlugin.Logger.LogInfo($"Trappeur : le piège retient le joueur local {hold:0} s (réglage) ; il le voit maintenant, même non révélé.");
                 Coroutines.Start(CoHold(hold));
             }
         }
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Trappeur : déclenchement du piège non noté : {exception}");
+        }
+    }
+
+    // Chez le joueur pris, ou chez le Trappeur qui pose : jamais chez les autres. Un son qui manque
+    // ou ne se charge pas ne gêne pas le piège : une ligne au journal, puis plus d'essai.
+    private static void PlayTrapSound(string where)
+    {
+        if (_soundFailed || !Constants.ShouldPlaySfx() || SoundManager.Instance == null) return;
+
+        try
+        {
+            SoundManager.Instance.PlaySound(TrapSound.LoadAsset(), false, TrapSoundVolume, null);
+            ProjetMogusPlugin.Logger.LogInfo($"Trappeur : bruit du piège joué {where}.");
+        }
+        catch (Exception exception)
+        {
+            _soundFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Trappeur : bruit du piège impossible à jouer, le piège marche sans : {exception}");
         }
     }
 
@@ -180,12 +212,13 @@ public static class TrapperState
             foreach (var trap in Traps)
             {
                 var armed = TrapperRules.IsArmed(Time.time - trap.PlacedAt, Time.time - _meetingEndedAt, armDelay);
-                trap.Show(TrapperRules.Opacity(isTrapper, dead, armed, trap.Revealed), TrapImage);
+                var caught = trap.Caught.Contains(local.PlayerId);
+                trap.Show(TrapperRules.Opacity(isTrapper, dead, armed, caught), TrapImage);
 
                 if (inMeeting) continue;
 
                 var distance = Vector2.Distance(position, trap.Position);
-                if (!TrapperRules.Catches(armed, trap.Revealed, !dead, isTrapper, local.inVent, trap.Caught.Contains(local.PlayerId), distance)) continue;
+                if (!TrapperRules.Catches(armed, trap.Revealed, !dead, isTrapper, local.inVent, caught, distance)) continue;
 
                 // Traité aussitôt ici : le joueur est noté avant l'image suivante.
                 local.RpcTrapperTrigger(trap.Id);

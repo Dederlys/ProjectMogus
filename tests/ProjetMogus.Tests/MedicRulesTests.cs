@@ -17,6 +17,7 @@ public static class MedicRulesTests
         tests.Add(("Médecin : contour « visible après une réunion » caché aux autres jusqu'à la réunion", SeesShieldAfterMeeting));
         tests.Add(("Médecin : contour vu du protégé après le délai, du Médecin et des fantômes tout de suite", SeesShieldAfterDelay));
         tests.Add(("Éclair : monte, redescend, et s'éteint toujours, même relancé des dizaines de fois", Flash));
+        tests.Add(("Bruitage de refus : joué la première fois, pas relancé pendant une rafale de clics", SoundDue));
         tests.Add(("Médecin : tentative arrêtée signalée au tueur, aux fantômes, et selon les réglages", SeesAttempt));
         tests.Add(("Médecin : rapport en secondes arrondies, jamais négatif", SecondsSinceKill));
     }
@@ -105,6 +106,28 @@ public static class MedicRulesTests
         Check.Near(0f, FlashRules.Alpha(elapsed + seconds, seconds), 0.001, "Éteint au plus tard une durée après le dernier clic");
     }
 
+    private static void SoundDue()
+    {
+        Check.True(FlashRules.SoundDue(12f, null), "Jamais joué : on joue");
+        Check.True(!FlashRules.SoundDue(12.1f, 12f), "Un dixième de seconde après : pas relancé");
+        Check.True(!FlashRules.SoundDue(12f + FlashRules.SoundGap - 0.01f, 12f), "Juste avant l'écart : pas relancé");
+        Check.True(FlashRules.SoundDue(12f + FlashRules.SoundGap, 12f), "À l'écart : on rejoue");
+        Check.True(FlashRules.SoundDue(3f, 12f), "Horloge repartie de zéro (nouvelle partie) : on joue");
+
+        // 35 clics en 3,5 s : dix bruitages, pas trente-cinq.
+        float? last = null;
+        var played = 0;
+        for (var click = 0; click < 35; click++)
+        {
+            var now = click * 0.1f;
+            if (!FlashRules.SoundDue(now, last)) continue;
+            last = now;
+            played++;
+        }
+
+        Check.True(played >= 8 && played <= 10, $"Rafale de 35 clics : {played} bruitages");
+    }
+
     private static void SeesAttempt()
     {
         Check.True(MedicRules.SeesAttempt(viewerIsKiller: true, false, false, false, medicSees: false, shieldedSees: false), "Le tueur, toujours");
@@ -114,6 +137,10 @@ public static class MedicRulesTests
         Check.True(!MedicRules.SeesAttempt(false, false, viewerIsShielded: true, false, medicSees: true, shieldedSees: false), "Protégé non prévenu (défaut)");
         Check.True(MedicRules.SeesAttempt(false, false, viewerIsShielded: true, false, medicSees: false, shieldedSees: true), "Protégé prévenu (réglage)");
         Check.True(!MedicRules.SeesAttempt(false, false, false, false, medicSees: true, shieldedSees: true), "Un autre joueur vivant : jamais");
+
+        // Le bruitage de refus : le tueur seul, même quand d'autres voient l'éclair.
+        Check.True(MedicRules.HearsAttempt(viewerIsKiller: true), "Le tueur entend le bruitage");
+        Check.True(!MedicRules.HearsAttempt(viewerIsKiller: false), "Médecin, protégé, fantôme ou autre : pas de bruitage");
     }
 
     private static void SecondsSinceKill()

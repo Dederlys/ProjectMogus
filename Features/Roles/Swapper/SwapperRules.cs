@@ -4,8 +4,9 @@ namespace ProjetMogus.Features.Roles.Swapper;
 
 /// <summary>
 /// Règles de l'Échangeur, d'après Better Other Roles (voir docs/regles-roles-bor.md) : en
-/// réunion, il coche deux joueurs puis confirme ; les votes reçus par l'un et l'autre sont
-/// échangés au décompte.
+/// réunion, il coche deux joueurs ; les votes reçus par l'un et l'autre sont échangés au
+/// décompte. Écart voulu par l'utilisateur (9 décembre 2026) : pas de bouton « confirmer », la
+/// seconde case cochée vaut confirmation. « Confirmer » désigne ci-dessous ce moment-là.
 /// Logique pure, sans dépendance au jeu : testée par tests/ProjetMogus.Tests.
 /// </summary>
 public static class SwapperRules

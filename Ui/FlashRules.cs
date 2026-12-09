@@ -27,4 +27,14 @@ public static class FlashRules
     /// </summary>
     public static float Restart(float elapsed, float seconds) =>
         elapsed > seconds / 2f ? Math.Max(0f, seconds - elapsed) : elapsed;
+
+    /// <summary>Écart minimal entre deux bruitages qui accompagnent un éclair.</summary>
+    public const float SoundGap = 0.35f;
+
+    /// <summary>
+    /// Faut-il jouer le bruitage à ce moment ? Oui la première fois, puis seulement si le dernier
+    /// date d'au moins <see cref="SoundGap"/> : des clics en rafale ne le font pas bégayer.
+    /// </summary>
+    public static bool SoundDue(float now, float? lastPlayed) =>
+        !lastPlayed.HasValue || now < lastPlayed.Value || now - lastPlayed.Value >= SoundGap;
 }

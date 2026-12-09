@@ -78,6 +78,13 @@ public static class MedicRules
     }
 
     /// <summary>
+    /// Vrai si ce joueur entend le bruitage de refus d'une tentative arrêtée par le bouclier :
+    /// le tueur seul, comme le son d'échec de Better Other Roles (décision de l'utilisateur du
+    /// 9 décembre 2026). Ni le Médecin, ni le protégé, ni les fantômes, même s'ils voient l'éclair.
+    /// </summary>
+    public static bool HearsAttempt(bool viewerIsKiller) => viewerIsKiller;
+
+    /// <summary>
     /// Vrai si ce joueur est prévenu (éclair) d'une tentative de meurtre arrêtée par le
     /// bouclier : le tueur toujours (il doit comprendre pourquoi rien ne s'est passé), les
     /// fantômes toujours, le Médecin et le protégé selon leurs réglages.
