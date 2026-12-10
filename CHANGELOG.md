@@ -4,6 +4,17 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.8] - 2026-12-10
+
+### Changed
+- **Arsonist**: in game, the player strip sits at the bottom left of the screen, a corner kept free of buttons. During meetings it stays centred under the vote boxes.
+- **The Fungle binoculars**: after an ejection, the delay before you can take the binoculars again shows on the "Use" button when you stand near them, like a role button's cooldown. The ejection message no longer gives the seconds.
+
+### Fixed
+- **3-player games**: the game plans no impostor under 4 players, so the game ended at once. One impostor is now kept from 3 players, when the lobby asks for at least one.
+- **Meetings, colorblind mode**: the color name was written over the role line under the name. It now goes at the end of that line ("Impostor · Pink").
+- **Version number**: 0.1.7 still announced itself as 0.1.6 in game and in the log (fixed on 10 December in the 0.1.7 package).
+
 ## [0.1.7] - 2026-12-10
 
 ### Added

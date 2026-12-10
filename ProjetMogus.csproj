@@ -9,7 +9,7 @@
 
     <AssemblyName>ProjetMogus</AssemblyName>
     <RootNamespace>ProjetMogus</RootNamespace>
-    <Version>0.1.7</Version>
+    <Version>0.1.8</Version>
     <Description>Modpack Among Us (PC et Android via Starlight).</Description>
 
     <!-- Libs du jeu utilisées à la compilation : Steam (défaut) ou Android. -->

@@ -4,6 +4,17 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.8] - 10 décembre 2026
+
+### Modifié
+- **Pyromane** : en jeu, le bandeau des joueurs est en bas à gauche de l'écran, un coin laissé libre de boutons. En réunion, il reste centré sous les cases de vote.
+- **Jumelles de The Fungle** : le délai avant de pouvoir reprendre les jumelles, après une éjection, se lit sur le bouton « Utiliser » quand on est près d'elles, comme le délai d'un bouton de rôle. Le message d'éjection ne donne plus les secondes.
+
+### Corrigé
+- **Parties à 3 joueurs** : le jeu ne prévoit aucun imposteur sous 4 joueurs ; la partie se terminait aussitôt. Un imposteur est maintenant gardé dès 3 joueurs, si le salon en demande au moins un.
+- **Réunions, aide aux daltoniens** : le nom de la couleur s'écrivait par-dessus la ligne du rôle sous le pseudo. Il passe au bout de cette ligne (« Imposteur · Rose »).
+- **Numéro de version** : la 0.1.7 s'annonçait encore 0.1.6 dans le jeu et le journal (corrigé dès le 10 décembre dans le paquet de la 0.1.7).
+
 ## [0.1.7] - 10 décembre 2026
 
 ### Ajouté
