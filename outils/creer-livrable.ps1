@@ -55,6 +55,13 @@ if (-not $PdfSeul) {
 $dllMod = Join-Path $projet 'bin\Release\net6.0\ProjetMogus.dll'
 
 $version = ([xml](Get-Content (Join-Path $projet 'ProjetMogus.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+# Le numéro annoncé par le mod (BepInEx, Reactor) est écrit à part dans ProjetMogusPlugin.cs : Reactor
+# l'exige identique chez tous les joueurs. Oublié en 0.1.7 : la DLL s'annonçait encore « 0.1.6 ».
+$sourcePlugin = Get-Content (Join-Path $projet 'ProjetMogusPlugin.cs') -Raw -Encoding UTF8
+$versionPlugin = [regex]::Match($sourcePlugin, 'const string Version = "([^"]+)"').Groups[1].Value
+if ($versionPlugin -ne $version) {
+    throw "Numéros différents : $version dans ProjetMogus.csproj, « $versionPlugin » dans ProjetMogusPlugin.cs. Mettez les deux à jour."
+}
 $bepProfil = Join-Path $Profil 'BepInEx'
 
 # 2. Vérifications : tout ce qui part doit être en 64 bits (piège du pack Thunderstore x86).

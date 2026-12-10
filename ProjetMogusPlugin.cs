@@ -25,7 +25,7 @@ public class ProjetMogusPlugin : BasePlugin, IMiraPlugin
 {
     public const string Id = "fr.projetmogus.mod";
     public const string Name = "ProjetMogus";
-    public const string Version = "0.1.6";
+    public const string Version = "0.1.7";
 
     public static ManualLogSource Logger { get; private set; } = null!;
 
