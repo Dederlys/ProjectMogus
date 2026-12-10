@@ -140,7 +140,8 @@ public static class RoleDistributionPatches
             forced.Add(new ForcedPlacement(request.PlayerId, camp, request.ExactRole, request.Label));
         }
 
-        var impostors = options.GetAdjustedNumImpostors(players.Count);
+        var gameImpostors = options.GetAdjustedNumImpostors(players.Count);
+        var impostors = Online.MinPlayersRules.Impostors(gameImpostors, options.GetInt(Int32OptionNames.NumImpostors), players.Count);
         var plan = RoleDistributionRules.Distribute(
             players,
             impostors,
@@ -153,7 +154,8 @@ public static class RoleDistributionPatches
             id => names.TryGetValue(id, out var name) ? name : $"joueur {id}",
             role => RoleJournal.NameOf((RoleTypes)role));
 
-        plan.Journal.Insert(0, $"Imposteurs du réglage du jeu : {options.GetInt(Int32OptionNames.NumImpostors)}, ajustés par le jeu à {impostors} pour {players.Count} joueur(s)");
+        plan.Journal.Insert(0, $"Imposteurs du réglage du jeu : {options.GetInt(Int32OptionNames.NumImpostors)}, ajustés par le jeu à {gameImpostors} pour {players.Count} joueur(s)" +
+            (impostors != gameImpostors ? $", gardés à {impostors} par le mod (le jeu n'en prévoit aucun sous 4 joueurs)" : string.Empty));
 
         // Signalement demandé par l'utilisateur : la même vérification que dans le salon, au
         // nombre de joueurs réel du lancement.

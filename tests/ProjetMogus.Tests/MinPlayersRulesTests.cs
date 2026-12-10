@@ -10,6 +10,17 @@ public static class MinPlayersRulesTests
     public static void Register(List<(string Name, Action Run)> tests)
     {
         tests.Add(("Salon : en ligne, partie lancée à 3 ; en local, minimum du jeu gardé", Minimum));
+        tests.Add(("Salon : à 3 joueurs, 1 imposteur gardé même si le jeu n'en prévoit aucun", Impostors));
+    }
+
+    private static void Impostors()
+    {
+        Check.Equal(1, MinPlayersRules.Impostors(gameAdjusted: 0, setting: 1, players: 3), "3 joueurs : le jeu dit 0, on garde 1");
+        Check.Equal(1, MinPlayersRules.Impostors(gameAdjusted: 0, setting: 3, players: 3), "Réglage à 3 : un seul à 3 joueurs");
+        Check.Equal(0, MinPlayersRules.Impostors(gameAdjusted: 0, setting: 0, players: 3), "Réglage à 0 : aucun");
+        Check.Equal(0, MinPlayersRules.Impostors(gameAdjusted: 0, setting: 1, players: 2), "2 joueurs : aucun");
+        Check.Equal(1, MinPlayersRules.Impostors(gameAdjusted: 1, setting: 2, players: 5), "5 joueurs : celui du jeu");
+        Check.Equal(2, MinPlayersRules.Impostors(gameAdjusted: 2, setting: 2, players: 9), "9 joueurs : celui du jeu");
     }
 
     private static void Minimum()

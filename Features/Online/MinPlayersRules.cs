@@ -17,4 +17,13 @@ public static class MinPlayersRules
     /// </summary>
     public static int Minimum(int gameMinimum, bool isOnline) =>
         isOnline && gameMinimum > OnlineMinimum ? OnlineMinimum : gameMinimum;
+
+    /// <summary>
+    /// Imposteurs de la partie. La table du jeu n'en prévoit aucun sous 4 joueurs : à 3, la
+    /// partie partait sans imposteur et l'équipage gagnait aussitôt (10 décembre 2026, D47). On
+    /// garde alors 1 imposteur si le réglage du jeu en demande au moins un. Sinon, le nombre
+    /// ajusté par le jeu.
+    /// </summary>
+    public static int Impostors(int gameAdjusted, int setting, int players) =>
+        gameAdjusted <= 0 && setting > 0 && players >= OnlineMinimum ? 1 : gameAdjusted;
 }

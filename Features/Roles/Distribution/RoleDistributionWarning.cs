@@ -145,7 +145,9 @@ public static class RoleDistributionWarning
 
         if (players == 0) return null;
 
-        var impostors = GameOptionsManager.Instance.CurrentGameOptions.GetAdjustedNumImpostors(players);
+        var options = GameOptionsManager.Instance.CurrentGameOptions;
+        var impostors = Online.MinPlayersRules.Impostors(
+            options.GetAdjustedNumImpostors(players), options.GetInt(AmongUs.GameOptions.Int32OptionNames.NumImpostors), players);
         var gaps = RoleDistributionRules.Check(players, impostors, RoleDistributionPatches.CurrentSettings(), RoleDistributionPatches.CollectRoles());
         if (gaps.Count == 0) return null;
 
