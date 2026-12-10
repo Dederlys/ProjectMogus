@@ -113,7 +113,6 @@
     <string name="ProjetMogus.Fungle.Binoculars.Busy">Binoculars in use</string>
     <string name="ProjetMogus.Fungle.Binoculars.SomeoneAlreadyWaiting">Binoculars in use: someone is already waiting</string>
     <string name="ProjetMogus.Fungle.Binoculars.Cooldown">Binoculars: you can use them again in %seconds% s</string>
-    <string name="ProjetMogus.Fungle.Binoculars.Ejected">Ejected from the binoculars: you can use them again in %seconds% s</string>
     <string name="ProjetMogus.Fungle.Binoculars.EjectedNoCooldown">Ejected from the binoculars</string>
     <string name="ProjetMogus.Fungle.Binoculars.Cancelled">Binoculars: wait cancelled</string>
 

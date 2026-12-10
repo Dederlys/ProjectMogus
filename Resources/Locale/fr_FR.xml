@@ -112,7 +112,6 @@
     <string name="ProjetMogus.Fungle.Binoculars.Busy">Jumelles occupées</string>
     <string name="ProjetMogus.Fungle.Binoculars.SomeoneAlreadyWaiting">Jumelles occupées : quelqu'un attend déjà son tour</string>
     <string name="ProjetMogus.Fungle.Binoculars.Cooldown">Jumelles : vous pourrez les reprendre dans %seconds% s</string>
-    <string name="ProjetMogus.Fungle.Binoculars.Ejected">Éjecté des jumelles : vous pourrez les reprendre dans %seconds% s</string>
     <string name="ProjetMogus.Fungle.Binoculars.EjectedNoCooldown">Éjecté des jumelles</string>
     <string name="ProjetMogus.Fungle.Binoculars.Cancelled">Jumelles : attente annulée</string>
 

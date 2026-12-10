@@ -80,7 +80,6 @@ public static class TextKeys
     public const string FungleBinocularsBusy = "ProjetMogus.Fungle.Binoculars.Busy";
     public const string FungleBinocularsSomeoneAlreadyWaiting = "ProjetMogus.Fungle.Binoculars.SomeoneAlreadyWaiting";
     public const string FungleBinocularsCooldown = "ProjetMogus.Fungle.Binoculars.Cooldown";
-    public const string FungleBinocularsEjected = "ProjetMogus.Fungle.Binoculars.Ejected";
     public const string FungleBinocularsEjectedNoCooldown = "ProjetMogus.Fungle.Binoculars.EjectedNoCooldown";
     public const string FungleBinocularsCancelled = "ProjetMogus.Fungle.Binoculars.Cancelled";
 

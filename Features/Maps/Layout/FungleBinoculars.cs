@@ -119,6 +119,7 @@ public static partial class FungleBinoculars
         _consolesSearched = false;
         _failed = false;
         ResetDisplay();
+        ResetButtonCooldown();
 
         try
         {
@@ -620,9 +621,9 @@ public static partial class FungleBinoculars
             var local = PlayerControl.LocalPlayer;
             if (local == null || local.PlayerId != occupant) return;
 
-            ShowNotice(cooldown > 0f
-                ? Localization.Texts.Format(Localization.TextKeys.FungleBinocularsEjected, ("%seconds%", FungleBinocularRules.SecondsShown(cooldown).ToString()))
-                : Localization.Texts.Get(Localization.TextKeys.FungleBinocularsEjectedNoCooldown));
+            // Le délai se lit sur le bouton des jumelles, plus dans le message.
+            ShowNotice(Localization.Texts.Get(Localization.TextKeys.FungleBinocularsEjectedNoCooldown));
+            SetLocalCooldown(cooldown);
             DecisionJournal.Record($"Jumelles : {NameOf(occupant)} (joueur local) est éjecté au profit de {NameOf(requester)} ; délai de {cooldown:0} s ; fenêtre fermée.");
             if (_localViewing && _localMinigame != null && !_localMinigame.WasCollected) _localMinigame.Close();
         }
@@ -657,6 +658,7 @@ public static partial class FungleBinoculars
         var local = PlayerControl.LocalPlayer;
         if (local == null || local.PlayerId != requester) return;
 
+        if ((BinocularRequestOutcome)outcome == BinocularRequestOutcome.DeniedCooldown) SetLocalCooldown(seconds);
         ShowNotice((BinocularRequestOutcome)outcome switch
         {
             BinocularRequestOutcome.DeniedCooldown => Localization.Texts.Format(

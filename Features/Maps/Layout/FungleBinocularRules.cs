@@ -557,6 +557,12 @@ public static class FungleBinocularRules
         movedDistance >= MoveThreshold && secondsSinceLastSend >= MoveInterval;
 
     /// <summary>Secondes affichées pour un décompte : arrondi au-dessus, jamais négatif.</summary>
+    /// <summary>
+    /// Durée complète du délai sur le bouton des jumelles, pour le remplissage : le réglage, ou
+    /// le reste annoncé s'il est plus long (réglage changé depuis) ou si le réglage est nul.
+    /// </summary>
+    public static float ButtonCooldownTotal(float announcedLeft, float setting) => Math.Max(announcedLeft, setting);
+
     public static int SecondsShown(float remaining) => remaining <= 0f ? 0 : (int)Math.Ceiling(remaining - 0.0001f);
 }
 

@@ -329,6 +329,11 @@ public static class FungleBinocularRulesTests
         Check.Equal(5, FungleBinocularRules.SecondsShown(4.2f), "4,2 s : 5 affiché");
         Check.Equal(1, FungleBinocularRules.SecondsShown(0.1f), "0,1 s : 1 affiché");
         Check.Equal(0, FungleBinocularRules.SecondsShown(-1f), "Fini");
+
+        Check.Near(20f, FungleBinocularRules.ButtonCooldownTotal(20f, 20f), 0.001, "Éjection : délai complet, bouton plein");
+        Check.Near(20f, FungleBinocularRules.ButtonCooldownTotal(12f, 20f), 0.001, "Refus en cours de délai : remplissage sur 20 s");
+        Check.Near(30f, FungleBinocularRules.ButtonCooldownTotal(30f, 20f), 0.001, "Réglage baissé depuis : le reste annoncé sert de total");
+        Check.Near(8f, FungleBinocularRules.ButtonCooldownTotal(8f, 0f), 0.001, "Réglage à 0 : le reste annoncé");
     }
 
     private static void DevTool()
