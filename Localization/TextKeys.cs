@@ -178,7 +178,6 @@ public static class TextKeys
     public const string ArsonistCooldown = "ProjetMogus.Role.Arsonist.Cooldown";
     public const string ArsonistFirstCooldown = "ProjetMogus.Role.Arsonist.FirstCooldown";
     public const string ArsonistDouseDuration = "ProjetMogus.Role.Arsonist.DouseDuration";
-    public const string ArsonistHud = "ProjetMogus.Role.Arsonist.Hud";
     public const string ArsonistWins = "ProjetMogus.Role.Arsonist.Wins";
 
     public const string RoleEvilGuesser = "ProjetMogus.Role.EvilGuesser";
@@ -229,7 +228,6 @@ public static class TextKeys
     public const string VultureNumberToWin = "ProjetMogus.Role.Vulture.NumberToWin";
     public const string VultureCanUseVents = "ProjetMogus.Role.Vulture.CanUseVents";
     public const string VultureShowArrows = "ProjetMogus.Role.Vulture.ShowArrows";
-    public const string VultureHud = "ProjetMogus.Role.Vulture.Hud";
     public const string VultureWins = "ProjetMogus.Role.Vulture.Wins";
 
     public const string RoleDetective = "ProjetMogus.Role.Detective";

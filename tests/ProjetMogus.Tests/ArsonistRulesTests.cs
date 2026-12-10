@@ -12,6 +12,9 @@ public static class ArsonistRulesTests
         tests.Add(("Pyromane : arrose un autre joueur vivant pas encore arrosé", CanDouse));
         tests.Add(("Pyromane : arrosage annulé si la cible s'éloigne, meurt, ou si une réunion commence", DouseContinues));
         tests.Add(("Pyromane : allume quand tous les autres vivants sont arrosés ; les morts ne comptent pas", CanIgnite));
+        tests.Add(("Pyromane : allume si le dernier non-arrosé est mort en pleine manche, même sans le savoir", CanIgniteAfterUnknownDeath));
+        tests.Add(("Pyromane : bandeau, morts repris seulement en réunion, à l'élimination et juste après", RefreshesKnownDead));
+        tests.Add(("Pyromane : bandeau, arrosé clair, non arrosé atténué, mort ou parti sombre", IconState));
         tests.Add(("Pyromane : pas de délai après le dernier arrosage, délai normal sinon", CooldownAfterDouse));
         tests.Add(("Pyromane : victoire valable pour un seul gagnant, le Pyromane", IsValidWin));
     }
@@ -41,6 +44,36 @@ public static class ArsonistRulesTests
         Check.True(ArsonistRules.CanIgnite(new[] { 2 }, doused), "Le non-arrosé est mort : il ne bloque plus");
         Check.True(!ArsonistRules.CanIgnite(new[] { 4 }, new HashSet<int>()), "Personne d'arrosé");
         Check.True(ArsonistRules.CanIgnite(Array.Empty<int>(), new HashSet<int>()), "Plus aucun autre vivant (comme dans le mod d'origine)");
+    }
+
+    // Partie à 5 : 1, 2 et 3 arrosés, 4 non arrosé. Le 4 est tué en pleine manche : le bandeau
+    // le montre encore vivant (atténué) jusqu'à la réunion, mais l'allumage est déjà permis.
+    private static void CanIgniteAfterUnknownDeath()
+    {
+        var doused = new HashSet<int> { 1, 2, 3 };
+        Check.True(!ArsonistRules.CanIgnite(new[] { 1, 2, 3, 4 }, doused), "Le 4 vivant bloque l'allumage");
+        Check.True(ArsonistRules.CanIgnite(new[] { 1, 2, 3 }, doused), "Le 4 mort en pleine manche : allumage permis");
+        Check.Equal(DouseIconState.NotDoused, ArsonistRules.IconState(knownDead: false, disconnected: false, doused: false),
+            "Le bandeau ne trahit pas cette mort avant la réunion");
+    }
+
+    private static void RefreshesKnownDead()
+    {
+        Check.True(ArsonistRules.RefreshesKnownDead(inMeetingOrExile: true, wasInMeetingOrExile: false), "Début de réunion");
+        Check.True(ArsonistRules.RefreshesKnownDead(inMeetingOrExile: true, wasInMeetingOrExile: true), "Pendant la réunion ou l'élimination");
+        Check.True(ArsonistRules.RefreshesKnownDead(inMeetingOrExile: false, wasInMeetingOrExile: true), "Première image après l'élimination");
+        Check.True(!ArsonistRules.RefreshesKnownDead(inMeetingOrExile: false, wasInMeetingOrExile: false), "En pleine manche : figé");
+    }
+
+    private static void IconState()
+    {
+        Check.Equal(DouseIconState.Doused, ArsonistRules.IconState(knownDead: false, disconnected: false, doused: true), "Arrosé");
+        Check.Equal(DouseIconState.NotDoused, ArsonistRules.IconState(knownDead: false, disconnected: false, doused: false), "Non arrosé");
+        Check.Equal(DouseIconState.Dead, ArsonistRules.IconState(knownDead: true, disconnected: false, doused: true), "Mort connu, même arrosé");
+        Check.Equal(DouseIconState.Dead, ArsonistRules.IconState(knownDead: false, disconnected: true, doused: false), "Parti : sombre tout de suite");
+        Check.True(ArsonistRules.Brightness(DouseIconState.Doused) > ArsonistRules.Brightness(DouseIconState.NotDoused)
+                   && ArsonistRules.Brightness(DouseIconState.NotDoused) > ArsonistRules.Brightness(DouseIconState.Dead),
+            "Trois luminosités dans l'ordre");
     }
 
     private static void CooldownAfterDouse()

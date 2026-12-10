@@ -22,6 +22,9 @@ public static class VultureRules
     /// </summary>
     public static bool HasWon(int eaten, int needed, bool vultureIsAlive) => vultureIsAlive && needed > 0 && eaten >= needed;
 
+    /// <summary>Corps qui restent à manger avant de gagner : le compteur du bouton « Manger ».</summary>
+    public static int CorpsesLeft(int eaten, int needed) => eaten >= needed ? 0 : needed - eaten;
+
     /// <summary>Vrai si les flèches vers les corps s'affichent : réglage actif, chez le Vautour vivant, hors réunion.</summary>
     public static bool ShowsArrows(bool option, bool localIsVulture, bool localIsAlive, bool inMeeting) =>
         option && localIsVulture && localIsAlive && !inMeeting;

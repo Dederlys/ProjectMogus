@@ -19,7 +19,8 @@ namespace ProjetMogus.Features.Roles.Vulture;
 /// <summary>
 /// Bouton « Manger » du Vautour : vise le corps le plus proche, à la distance de signalement
 /// et sans mur entre eux.
-/// Le corps disparaît chez tous les joueurs (<see cref="VultureState"/>).
+/// Le corps disparaît chez tous les joueurs (<see cref="VultureState"/>). Le compteur du bouton
+/// donne les corps qui restent à manger avant de gagner.
 /// </summary>
 public sealed class VultureEatButton : CustomActionButton<DeadBody>
 {
@@ -28,6 +29,9 @@ public sealed class VultureEatButton : CustomActionButton<DeadBody>
 
     public override string Name => TextKeys.VultureEat;
     public override float Cooldown => OptionGroupSingleton<VultureOptions>.Instance.Cooldown;
+
+    // Le compteur du bouton : les corps qui restent à manger. À zéro, il a gagné.
+    public override int MaxUses => (int)OptionGroupSingleton<VultureOptions>.Instance.NumberToWin;
     public override LoadableAsset<Sprite> Sprite => Icon;
 
     // Distance de signalement d'un corps.
@@ -61,12 +65,11 @@ public sealed class VultureEatButton : CustomActionButton<DeadBody>
 /// <summary>
 /// Ce que tous les joueurs savent du Vautour : chaque corps mangé disparaît chez tous (message
 /// Reactor) et le compte monte ; l'hôte annonce la victoire quand le nombre est atteint. Chez
-/// le Vautour seul : flèches vers les corps, compte en bas de l'écran, tâches fausses.
+/// le Vautour seul : flèches vers les corps, compteur du bouton tenu à jour, tâches fausses.
 /// </summary>
 [HarmonyPatch]
 public static class VultureState
 {
-    private static readonly HudLine Line = new("ProjetMogusVultureText", VultureRole.Color);
     private static readonly List<GuideArrow> Arrows = new();
 
     private static int _eaten;
@@ -174,7 +177,7 @@ public static class VultureState
         VultureGameOver.WinnerIds.Clear();
     }
 
-    // Chez le Vautour seul : compte des corps mangés, flèches vers les corps.
+    // Chez le Vautour seul : compteur du bouton, flèches vers les corps.
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
@@ -188,14 +191,13 @@ public static class VultureState
             var alive = isVulture && !local!.Data!.IsDead;
             var inMeeting = MeetingHud.Instance != null;
 
-            if (alive && !inMeeting)
+            // Le compteur suit le compte commun à tous les joueurs (MiraAPI le baisse aussi au
+            // clic, et un rôle repris avec l'outil de test repartirait du réglage).
+            if (alive)
             {
-                Line.Show(TextKeys.VultureHud, (Eaten: _eaten, Needed: (int)Options.NumberToWin),
-                    static (text, values) => text.Replace("%eaten%", values.Eaten.ToString()).Replace("%needed%", values.Needed.ToString()));
-            }
-            else
-            {
-                Line.Hide();
+                var button = CustomButtonSingleton<VultureEatButton>.Instance;
+                var left = VultureRules.CorpsesLeft(_eaten, (int)Options.NumberToWin);
+                if (button != null && button.UsesLeft != left) button.SetUses(left);
             }
 
             var used = 0;

@@ -213,13 +213,12 @@
     <string name="ProjetMogus.Role.Arsonist.Intro">Douse everyone, then light the fire</string>
     <string name="ProjetMogus.Role.Arsonist.Med">Douse every living player, then ignite to win alone.</string>
     <string name="ProjetMogus.Role.Arsonist.Tab">The Arsonist is neutral and wins alone. They douse players one by one by staying close to them, then ignite once every other living player is doused.</string>
-    <string name="ProjetMogus.Role.Arsonist.Wiki">The Arsonist is neutral: they win alone, never with the Crewmates or the Impostors. Their Douse button targets a nearby player; they must stay close for the set time, or the dousing is cancelled. Doused players do not know it and stay doused for the whole game; the Arsonist sees their names in orange. Once every other living player is doused, the button becomes Ignite: one click and the Arsonist wins. They cannot use vents and their tasks are fake.</string>
+    <string name="ProjetMogus.Role.Arsonist.Wiki">The Arsonist is neutral: they win alone, never with the Crewmates or the Impostors. Their Douse button targets a nearby player; they must stay close for the set time, or the dousing is cancelled. Doused players do not know it and stay doused for the whole game. At the bottom of their screen, the Arsonist sees every player: bright if doused, dimmed if not, dark if dead (learned at meetings). Once every other living player is doused, the button becomes Ignite: one click and the Arsonist wins. They cannot use vents and their tasks are fake.</string>
     <string name="ProjetMogus.Role.Arsonist.Douse">Douse</string>
     <string name="ProjetMogus.Role.Arsonist.Ignite">Ignite</string>
     <string name="ProjetMogus.Role.Arsonist.Cooldown">Douse cooldown</string>
     <string name="ProjetMogus.Role.Arsonist.FirstCooldown">First douse cooldown</string>
     <string name="ProjetMogus.Role.Arsonist.DouseDuration">Douse duration</string>
-    <string name="ProjetMogus.Role.Arsonist.Hud">Doused: %doused%/%total%</string>
     <string name="ProjetMogus.Role.Arsonist.Wins">The Arsonist wins</string>
 
     <!-- Roles: Evil Guesser -->
@@ -261,13 +260,12 @@
     <string name="ProjetMogus.Role.Vulture.Intro">Eat bodies to win</string>
     <string name="ProjetMogus.Role.Vulture.Med">Eat enough bodies to win alone. An eaten body disappears.</string>
     <string name="ProjetMogus.Role.Vulture.Tab">The Vulture is neutral and wins alone by eating a set number of bodies. An eaten body disappears for everyone and can no longer be reported.</string>
-    <string name="ProjetMogus.Role.Vulture.Wiki">The Vulture is neutral: they win alone, never with the Crewmates or the Impostors. Their Eat button makes a nearby body disappear for everyone, without a sound. Once they have eaten the number of bodies set by the host, the game ends and the Vulture wins. Arrows can show them where the bodies are, and they can use vents, if the host allows it. Their tasks are fake.</string>
+    <string name="ProjetMogus.Role.Vulture.Wiki">The Vulture is neutral: they win alone, never with the Crewmates or the Impostors. Their Eat button makes a nearby body disappear for everyone, without a sound. The counter on the button shows how many bodies are left to eat: when it reaches zero, the game ends and the Vulture wins. Arrows can show them where the bodies are, and they can use vents, if the host allows it. Their tasks are fake.</string>
     <string name="ProjetMogus.Role.Vulture.Eat">Eat</string>
     <string name="ProjetMogus.Role.Vulture.Cooldown">Eat cooldown</string>
     <string name="ProjetMogus.Role.Vulture.NumberToWin">Bodies to eat to win</string>
     <string name="ProjetMogus.Role.Vulture.CanUseVents">Can use vents</string>
     <string name="ProjetMogus.Role.Vulture.ShowArrows">Arrows to the bodies</string>
-    <string name="ProjetMogus.Role.Vulture.Hud">Bodies eaten: %eaten%/%needed%</string>
     <string name="ProjetMogus.Role.Vulture.Wins">The Vulture wins</string>
 
     <!-- Roles: Detective -->
@@ -412,7 +410,7 @@
     <string name="ProjetMogus.Role.Lighter.Intro">You see farther than the others</string>
     <string name="ProjetMogus.Role.Lighter.Med">You see farther when the lights are on, and less badly when they are off.</string>
     <string name="ProjetMogus.Role.Lighter.Tab">The Lighter is a Crewmate with no button. Their vision radius is larger than the others' when the lights are on, and they see less badly when the lights are off.</string>
-    <string name="ProjetMogus.Role.Lighter.Wiki">The Lighter is a passive Crewmate: no button, and tasks like everyone else. Their vision radius is the map's maximum radius multiplied by a factor that moves, with the light level, between the "lights off" setting (0.5 by default) and the "lights on" setting (1.5 by default); the Crewmate vision setting does not apply to them. When the Trickster cuts the lights, they see as if the lights were off, instead of being cut to the minimum like the others. They have no flashlight. Dead, they see like every ghost.</string>
+    <string name="ProjetMogus.Role.Lighter.Wiki">The Lighter is a passive Crewmate: no button, and tasks like everyone else. Their vision radius is the Crewmates' vision with the lights on, multiplied by a factor that moves, with the light level, between the "lights off" setting (0.5 by default) and the "lights on" setting (1.5 by default). When the Trickster cuts the lights, they see as if the lights were off, instead of being cut to the minimum like the others. They have no flashlight. Dead, they see like every ghost.</string>
     <string name="ProjetMogus.Role.Lighter.VisionOn">Vision with lights on</string>
     <string name="ProjetMogus.Role.Lighter.VisionOff">Vision with lights off</string>
 

@@ -52,6 +52,7 @@ public static class Program
         RoleDistributionRulesTests.Register(tests);
         FungleBinocularRulesTests.Register(tests);
         ModRegistrationRulesTests.Register(tests);
+        MinPlayersRulesTests.Register(tests);
         ModdedRegionRulesTests.Register(tests);
         OneModifierRuleTests.Register(tests);
         FairDrawTests.Register(tests);

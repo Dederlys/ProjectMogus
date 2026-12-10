@@ -27,6 +27,8 @@ $sources = @(
     @{ Dossier = Join-Path $Jeu 'BepInEx\config'; Filtre = '*.log'; Vers = 'config' }
     @{ Dossier = Join-Path $Jeu 'BepInEx\config'; Filtre = '*.cfg'; Vers = 'config' }
     @{ Dossier = Join-Path $Jeu 'BepInEx\config'; Filtre = 'ProjetMogus-*.png'; Vers = 'config' }
+    # Relevés de carte (option « Relevé de la carte dans un fichier », repère C15.3).
+    @{ Dossier = Join-Path $Jeu 'BepInEx\config'; Filtre = 'ProjetMogus-carte-*.txt'; Vers = 'config' }
     # Journal Unity : dernier lancement et celui d'avant (partagé avec le jeu Steam normal).
     @{ Dossier = Join-Path $env:USERPROFILE 'AppData\LocalLow\Innersloth\Among Us'; Filtre = 'Player*.log'; Vers = 'Unity' }
 )

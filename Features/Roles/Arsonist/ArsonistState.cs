@@ -6,8 +6,6 @@ using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.GameEnd;
 using MiraAPI.Hud;
 using ProjetMogus.Features.Roles.Jester;
-using ProjetMogus.Localization;
-using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
 using UnityEngine;
 
@@ -16,15 +14,15 @@ namespace ProjetMogus.Features.Roles.Arsonist;
 /// <summary>
 /// Ce que tous les joueurs savent du Pyromane : la liste des arrosés (transmise par message
 /// Reactor à chaque arrosage, pour que l'hôte puisse vérifier l'allumage) et l'allumage
-/// lui-même. S'y ajoutent, chez le Pyromane seul : les pseudos des arrosés en orange et le
-/// compte « Arrosés : 3/7 » en bas de l'écran ; et ses tâches fausses.
+/// lui-même. S'y ajoutent, chez le Pyromane seul : le bandeau des joueurs en bas de l'écran
+/// (<see cref="ArsonistBar"/>) ; et ses tâches fausses. Pas de compte des arrosés : un total de
+/// vivants qui baisse en pleine manche trahirait l'heure des meurtres.
 /// </summary>
 [RegisterEventContainer]
 [HarmonyPatch]
 public static class ArsonistState
 {
     private static readonly HashSet<int> DousedIds = new();
-    private static readonly HudLine Line = new("ProjetMogusArsonistText", ArsonistRole.Color);
 
     private static bool _failed;
     private static bool _taskLockLogged;
@@ -97,6 +95,7 @@ public static class ArsonistState
     public static void AfterShipStart()
     {
         DousedIds.Clear();
+        ArsonistBar.Reset();
         ArsonistGameOver.WinnerIds.Clear();
         _failed = false;
         _taskLockLogged = false;
@@ -106,7 +105,8 @@ public static class ArsonistState
     [RegisterEvent]
     public static void OnStartMeeting(StartMeetingEvent e) => CustomButtonSingleton<ArsonistButton>.Instance.CancelDouse("une réunion commence");
 
-    // Chez le Pyromane seul : pseudos des arrosés en orange, compte en bas de l'écran.
+    // Chez le Pyromane vivant seul : le bandeau des joueurs, en jeu et en réunion. Les morts
+    // connus sont suivis chez tous (le rôle peut changer en cours de partie).
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
@@ -115,40 +115,23 @@ public static class ArsonistState
 
         try
         {
+            if (ShipStatus.Instance == null) return;
+
+            ArsonistBar.Track();
             var local = PlayerControl.LocalPlayer;
-            if (local == null || local.Data == null || ShipStatus.Instance == null || local.Data.IsDead || !ArsonistRole.Is(local.Data))
+            if (local == null || local.Data == null || local.Data.IsDead || !ArsonistRole.Is(local.Data))
             {
-                Line.Hide();
+                ArsonistBar.Hide();
                 return;
             }
 
-            var others = LivingOthers(local.PlayerId);
-            var dousedAlive = others.Count - ArsonistRules.Remaining(others, DousedIds);
-            foreach (var player in PlayerControl.AllPlayerControls)
-            {
-                if (player == null || player.cosmetics == null || player.cosmetics.nameText == null) continue;
-                if (DousedIds.Contains(player.PlayerId)) player.cosmetics.nameText.color = ArsonistRole.Color;
-            }
-
-            var meeting = MeetingHud.Instance;
-            if (meeting != null)
-            {
-                Line.Hide();
-                foreach (var area in meeting.playerStates)
-                {
-                    if (area != null && area.NameText != null && DousedIds.Contains(area.PlayerId)) area.NameText.color = ArsonistRole.Color;
-                }
-
-                return;
-            }
-
-            Line.Show(TextKeys.ArsonistHud, (Doused: dousedAlive, Total: others.Count),
-                static (text, values) => text.Replace("%doused%", values.Doused.ToString()).Replace("%total%", values.Total.ToString()));
+            ArsonistBar.Show(local.PlayerId);
         }
         catch (Exception exception)
         {
             _failed = true;
-            ProjetMogusPlugin.Logger.LogError($"Pyromane : affichage des arrosés abandonné pour cette partie : {exception}");
+            ArsonistBar.Hide();
+            ProjetMogusPlugin.Logger.LogError($"Pyromane : bandeau des arrosés abandonné pour cette partie : {exception}");
         }
     }
 

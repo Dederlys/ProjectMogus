@@ -195,9 +195,9 @@ Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » s
 
 Réglages : « Rôle de l'hôte » sur Pyromane, 3 joueurs de test.
 
-- [ ] « Arroser » près d'un joueur de test : décompte de 1 s sur le bouton ; s'éloigner avant la fin annule et rend le bouton.
-- [ ] Pseudos des arrosés en orange (en jeu et en réunion) ; ligne « Arrosés : 1/3 » ; une réunion pendant un arrosage l'annule.
-- [ ] Tous arrosés : le bouton devient « Allumer » (libellé, icône, sans délai). Clic : écran de fin orange « Le Pyromane gagne », personne d'autre parmi les gagnants, les autres « brûlé par X ».
+- [x] (C7.1, validé le 10 décembre en 0.1.6) « Arroser » près d'un joueur de test : décompte de 1 s sur le bouton ; s'éloigner avant la fin annule et rend le bouton.
+- [ ] (C7.3, modifié le 10 décembre) Bandeau en bas de l'écran : un personnage par autre joueur, dans sa couleur, sans accessoires ; clair = arrosé, atténué = pas arrosé, sombre = mort. Un joueur tué en pleine manche reste atténué jusqu'à la réunion ; le bandeau reste visible en réunion ; un joueur éliminé passe sombre à la fin de l'écran d'élimination. Plus de pseudo orange ni de ligne « Arrosés ». Une réunion pendant un arrosage l'annule.
+- [x] (C7.2, validé le 10 décembre en 0.1.6, y compris avec un joueur mort) Tous arrosés : le bouton devient « Allumer » (libellé, icône, sans délai). Clic : écran de fin orange « Le Pyromane gagne », personne d'autre parmi les gagnants, les autres « brûlé par X ».
 - [ ] Les consoles de tâche lui sont fermées, pas d'évent.
 
 ### Médium
@@ -212,7 +212,7 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de tes
 
 Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de test, « Corps à manger pour gagner » sur 2.
 
-- [ ] Tuer deux joueurs de test (dont un derrière un mur) ; « Rôle » → Vautour. Regarder : flèches brunes vers les corps ; ligne « Corps mangés : 0/2 ».
+- [ ] Tuer deux joueurs de test (dont un derrière un mur) ; « Rôle » → Vautour. Regarder : flèches brunes vers les corps ; (C8.7, modifié le 10 décembre) plus de ligne « Corps mangés », mais un compteur « 2 » sur le bouton « Manger », qui baisse à chaque corps ; à 0, victoire.
 - [ ] « Manger » : vise un corps proche, pas à travers un mur ; le corps disparaît et ne peut plus être signalé.
 - [ ] Second corps : écran de fin brun « Le Vautour gagne ».
 - [x] (C8.5, corrigé en 0.1.4, validé le 8 décembre 2026) « Corps à manger pour gagner » sur 4 : la partie continue à « 3/4 », victoire au quatrième corps. Le 8 décembre, victoire à 3 malgré un réglage à 4.
@@ -257,8 +257,8 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs.
 
 ### Éclaireur
 
-- [ ] « Rôle de l'hôte » sur Éclaireur : vision nettement plus large qu'un équipier ; « Vision lumières allumées » change le rayon.
-- [ ] « Rôle » → Imposteur, saboter les lumières, « Rôle » → Éclaireur : rayon réduit (0,5), pas au minimum.
+- [ ] (C10.2, corrigé le 10 décembre) « Rôle de l'hôte » sur Éclaireur : vision nettement plus large qu'un équipier, **aussi avec une vision des équipiers réglée haut** (2,25 par exemple : le 10 décembre, Asthmatix voyait moins loin que les équipiers) ; « Vision lumières allumées » change le rayon. Journal : « rayon de vision … changé … vision des équipiers x… ».
+- [x] (C10.2, partie lumières, validé par Asthmatix le 10 décembre) « Rôle » → Imposteur, saboter les lumières, « Rôle » → Éclaireur : rayon réduit (0,5), pas au minimum.
 
 ### Morphling
 

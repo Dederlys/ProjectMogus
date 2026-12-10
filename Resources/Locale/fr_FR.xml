@@ -212,13 +212,12 @@
     <string name="ProjetMogus.Role.Arsonist.Intro">Arrose tout le monde, puis allume le feu</string>
     <string name="ProjetMogus.Role.Arsonist.Med">Arrose tous les joueurs vivants, puis allume le feu pour gagner seul.</string>
     <string name="ProjetMogus.Role.Arsonist.Tab">Le Pyromane est neutre et gagne seul. Il arrose les joueurs un par un en restant près d'eux, puis allume le feu une fois tous les autres vivants arrosés.</string>
-    <string name="ProjetMogus.Role.Arsonist.Wiki">Le Pyromane est neutre : il gagne seul, jamais avec l'équipage ni avec les imposteurs. Son bouton Arroser vise un joueur proche ; il doit rester près de lui pendant la durée réglée, sinon l'arrosage est annulé. Les joueurs arrosés ne le savent pas et le restent toute la partie ; le Pyromane voit leur pseudo en orange. Quand tous les autres vivants sont arrosés, le bouton devient Allumer : un clic, et le Pyromane gagne. Il ne peut pas emprunter les évents et ses tâches sont fausses.</string>
+    <string name="ProjetMogus.Role.Arsonist.Wiki">Le Pyromane est neutre : il gagne seul, jamais avec l'équipage ni avec les imposteurs. Son bouton Arroser vise un joueur proche ; il doit rester près de lui pendant la durée réglée, sinon l'arrosage est annulé. Les joueurs arrosés ne le savent pas et le restent toute la partie. En bas de son écran, le Pyromane voit tous les joueurs : en clair les arrosés, atténués les autres, sombres les morts (connus à la réunion). Quand tous les autres vivants sont arrosés, le bouton devient Allumer : un clic, et le Pyromane gagne. Il ne peut pas emprunter les évents et ses tâches sont fausses.</string>
     <string name="ProjetMogus.Role.Arsonist.Douse">Arroser</string>
     <string name="ProjetMogus.Role.Arsonist.Ignite">Allumer</string>
     <string name="ProjetMogus.Role.Arsonist.Cooldown">Délai de l'arrosage</string>
     <string name="ProjetMogus.Role.Arsonist.FirstCooldown">Délai du premier arrosage</string>
     <string name="ProjetMogus.Role.Arsonist.DouseDuration">Durée de l'arrosage</string>
-    <string name="ProjetMogus.Role.Arsonist.Hud">Arrosés : %doused%/%total%</string>
     <string name="ProjetMogus.Role.Arsonist.Wins">Le Pyromane gagne</string>
 
     <!-- Rôles : Devin maléfique -->
@@ -260,13 +259,12 @@
     <string name="ProjetMogus.Role.Vulture.Intro">Mange des corps pour gagner</string>
     <string name="ProjetMogus.Role.Vulture.Med">Mange assez de corps pour gagner seul. Un corps mangé disparaît.</string>
     <string name="ProjetMogus.Role.Vulture.Tab">Le Vautour est neutre et gagne seul en mangeant un nombre réglé de corps. Un corps mangé disparaît pour tout le monde et ne peut plus être signalé.</string>
-    <string name="ProjetMogus.Role.Vulture.Wiki">Le Vautour est neutre : il gagne seul, jamais avec l'équipage ni avec les imposteurs. Son bouton Manger fait disparaître un corps proche pour tout le monde, sans bruit. Quand il a mangé le nombre de corps réglé par l'hôte, la partie s'arrête et le Vautour gagne. Des flèches peuvent lui montrer où sont les corps, et il peut emprunter les évents, si l'hôte le permet. Ses tâches sont fausses.</string>
+    <string name="ProjetMogus.Role.Vulture.Wiki">Le Vautour est neutre : il gagne seul, jamais avec l'équipage ni avec les imposteurs. Son bouton Manger fait disparaître un corps proche pour tout le monde, sans bruit. Le compteur du bouton donne les corps qui restent à manger : quand il arrive à zéro, la partie s'arrête et le Vautour gagne. Des flèches peuvent lui montrer où sont les corps, et il peut emprunter les évents, si l'hôte le permet. Ses tâches sont fausses.</string>
     <string name="ProjetMogus.Role.Vulture.Eat">Manger</string>
     <string name="ProjetMogus.Role.Vulture.Cooldown">Délai entre deux corps</string>
     <string name="ProjetMogus.Role.Vulture.NumberToWin">Corps à manger pour gagner</string>
     <string name="ProjetMogus.Role.Vulture.CanUseVents">Peut emprunter les évents</string>
     <string name="ProjetMogus.Role.Vulture.ShowArrows">Flèches vers les corps</string>
-    <string name="ProjetMogus.Role.Vulture.Hud">Corps mangés : %eaten%/%needed%</string>
     <string name="ProjetMogus.Role.Vulture.Wins">Le Vautour gagne</string>
 
     <!-- Rôles : Détective -->
@@ -411,7 +409,7 @@
     <string name="ProjetMogus.Role.Lighter.Intro">Tu vois plus loin que les autres</string>
     <string name="ProjetMogus.Role.Lighter.Med">Tu vois plus loin quand les lumières sont allumées, et moins mal quand elles sont éteintes.</string>
     <string name="ProjetMogus.Role.Lighter.Tab">L'Éclaireur est un équipier sans bouton. Son rayon de vision est plus grand que celui des autres quand les lumières sont allumées, et il voit moins mal quand elles sont éteintes.</string>
-    <string name="ProjetMogus.Role.Lighter.Wiki">L'Éclaireur est un équipier passif : il n'a pas de bouton et fait ses tâches comme les autres. Son rayon de vision est le rayon maximal de la carte multiplié par un coefficient qui varie, selon le niveau des lumières, entre le réglage « lumières éteintes » (0,5 par défaut) et le réglage « lumières allumées » (1,5 par défaut) ; le réglage de vision des équipiers ne joue pas pour lui. Quand le Farceur coupe les lumières, il voit comme si elles étaient éteintes, au lieu d'être réduit au minimum comme les autres. Il n'a pas de lampe torche. Mort, il voit comme tous les fantômes.</string>
+    <string name="ProjetMogus.Role.Lighter.Wiki">L'Éclaireur est un équipier passif : il n'a pas de bouton et fait ses tâches comme les autres. Son rayon de vision est celui des équipiers lumières allumées, multiplié par un coefficient qui varie, selon le niveau des lumières, entre le réglage « lumières éteintes » (0,5 par défaut) et le réglage « lumières allumées » (1,5 par défaut). Quand le Farceur coupe les lumières, il voit comme si elles étaient éteintes, au lieu d'être réduit au minimum comme les autres. Il n'a pas de lampe torche. Mort, il voit comme tous les fantômes.</string>
     <string name="ProjetMogus.Role.Lighter.VisionOn">Vision lumières allumées</string>
     <string name="ProjetMogus.Role.Lighter.VisionOff">Vision lumières éteintes</string>
 

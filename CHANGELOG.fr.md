@@ -4,6 +4,21 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.7] - 10 décembre 2026
+
+### Ajouté
+- **Parties en ligne à 3 joueurs** : l'hôte peut lancer dès 3 joueurs au lieu de 4. Seul l'hôte a besoin de cette version pour lancer, mais tous les joueurs d'une partie doivent toujours avoir la même.
+- **Pyromane** : un bandeau en bas de l'écran montre chaque autre joueur dans sa couleur, sans accessoires. Clair : arrosé ; atténué : pas encore arrosé ; sombre : mort. Les morts n'y apparaissent qu'à la réunion. Le bandeau reste visible en réunion.
+- **Vautour** : le bouton « Manger » porte un compteur des corps qui restent à manger ; à 0, il a gagné.
+
+### Modifié
+- **Éclaireur** : sa vision part de celle des équipiers réglée dans le salon (1,5 fois la leur par défaut). Avant, il pouvait voir moins loin qu'eux quand leur vision était réglée haut.
+- **Envoi des journaux** : il emporte aussi les relevés de carte (`ProjetMogus-carte-*.txt`).
+
+### Retiré
+- **Pyromane** : le compte « Arrosés : x/y » et les pseudos en orange. Le total de vivants du compte baissait en pleine manche et trahissait le moment des meurtres.
+- **Vautour** : la ligne « Corps mangés : x/y », remplacée par le compteur du bouton.
+
 ## [0.1.6] - 9 décembre 2026
 
 ### Ajouté

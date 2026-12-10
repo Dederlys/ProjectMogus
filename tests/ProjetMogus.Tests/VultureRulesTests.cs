@@ -11,6 +11,7 @@ public static class VultureRulesTests
     {
         tests.Add(("Vautour : mange un corps à portée s'il peut bouger, pas à travers un mur", CanEat));
         tests.Add(("Vautour : gagne vivant, au nombre de corps demandé", HasWon));
+        tests.Add(("Vautour : compteur du bouton, corps restant à manger, jamais sous zéro", CorpsesLeft));
         tests.Add(("Vautour : flèches selon le réglage, chez lui, vivant, hors réunion ; victoire valable pour lui seul", ArrowsAndWin));
     }
 
@@ -23,6 +24,14 @@ public static class VultureRulesTests
         Check.True(VultureRules.InReach(distance: 2f, radius: 2f, wallBetween: false), "Corps juste au bord du rayon");
         Check.True(!VultureRules.InReach(distance: 1f, radius: 2f, wallBetween: true), "Corps derrière un mur");
         Check.True(!VultureRules.InReach(distance: 2.5f, radius: 2f, wallBetween: false), "Corps trop loin");
+    }
+
+    private static void CorpsesLeft()
+    {
+        Check.Equal(4, VultureRules.CorpsesLeft(eaten: 0, needed: 4), "Début de partie");
+        Check.Equal(1, VultureRules.CorpsesLeft(eaten: 3, needed: 4), "Plus qu'un");
+        Check.Equal(0, VultureRules.CorpsesLeft(eaten: 4, needed: 4), "Zéro : il a gagné");
+        Check.Equal(0, VultureRules.CorpsesLeft(eaten: 5, needed: 4), "Jamais sous zéro");
     }
 
     private static void HasWon()

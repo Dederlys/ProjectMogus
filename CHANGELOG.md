@@ -4,6 +4,21 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.7] - 2026-12-10
+
+### Added
+- **Online games with 3 players**: the host can start with 3 players instead of 4. Only the host needs this version to start, but every player in a game still needs the same one.
+- **Arsonist**: a strip at the bottom of the screen shows every other player in their color, without cosmetics. Bright: doused; dimmed: not doused yet; dark: dead. The dead only show up at meetings. The strip stays visible during meetings.
+- **Vulture**: the "Eat" button carries a counter of the bodies left to eat; at 0, they win.
+
+### Changed
+- **Lighter**: their vision is based on the Crewmate vision set in the lobby (1.5 times theirs by default). Before, they could see less far than the Crewmates when Crewmate vision was set high.
+- **Sending logs**: map dumps (`ProjetMogus-carte-*.txt`) are sent too.
+
+### Removed
+- **Arsonist**: the "Doused: x/y" count and the orange names. The count's total of living players dropped mid-round and gave away when kills happened.
+- **Vulture**: the "Bodies eaten: x/y" line, replaced by the button counter.
+
 ## [0.1.6] - 2026-12-09
 
 ### Added

@@ -74,6 +74,7 @@
     <Compile Include="..\..\Features\Roles\Distribution\ImpostorRoleCapRules.cs" Link="Mod\ImpostorRoleCapRules.cs" />
     <Compile Include="..\..\Features\Maps\Layout\FungleBinocularRules.cs" Link="Mod\FungleBinocularRules.cs" />
     <Compile Include="..\..\Features\Online\ModRegistrationRules.cs" Link="Mod\ModRegistrationRules.cs" />
+    <Compile Include="..\..\Features\Online\MinPlayersRules.cs" Link="Mod\MinPlayersRules.cs" />
     <Compile Include="..\..\Features\Online\ModdedRegionRules.cs" Link="Mod\ModdedRegionRules.cs" />
   </ItemGroup>
 </Project>

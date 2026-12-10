@@ -7,8 +7,8 @@ using Object = UnityEngine.Object;
 namespace ProjetMogus.Ui;
 
 /// <summary>
-/// Ligne de texte en bas de l'écran du joueur local, pour un rôle (prime du Chasseur, compte
-/// des arrosés du Pyromane). Copie du texte « nom de la salle » du jeu, pour sa police.
+/// Ligne de texte en bas de l'écran du joueur local, pour un rôle (prime du Chasseur, par exemple).
+/// Copie du texte « nom de la salle » du jeu, pour sa police.
 /// </summary>
 public sealed class HudLine
 {
