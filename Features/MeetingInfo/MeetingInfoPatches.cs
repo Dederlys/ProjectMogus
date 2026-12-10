@@ -180,9 +180,23 @@ public static class MeetingInfoPatches
         return MeetingInfoRule.CountTasks(completed);
     }
 
-    /// <summary>Affiche la ligne sous le pseudo de cette zone de vote, ou la retire si elle est vide.</summary>
+    /// <summary>
+    /// Affiche la ligne sous le pseudo de cette zone de vote, ou la retire si elle est vide.
+    /// Avec l'aide aux daltoniens, le jeu écrit le nom de la couleur juste sous le pseudo, là où
+    /// va la ligne : il passe alors au bout de la ligne, et celui du jeu est caché (vu le
+    /// 10 décembre 2026, « Pink » écrit par-dessus « Impostor »).
+    /// </summary>
     private static void Apply(PlayerVoteArea area, string rich)
     {
+        var colorName = area.ColorBlindName;
+        var colorBlind = AmongUs.Data.DataManager.Settings != null && AmongUs.Data.DataManager.Settings.Accessibility.ColorBlindMode;
+        if (colorName != null)
+        {
+            var showGameColor = colorBlind && rich.Length == 0;
+            if (colorName.gameObject.activeSelf != showGameColor) colorName.gameObject.SetActive(showGameColor);
+            if (colorBlind && rich.Length > 0 && !string.IsNullOrEmpty(colorName.text)) rich += " · " + colorName.text;
+        }
+
         var nameText = area.NameText;
         var parent = nameText.transform.parent;
         var existing = parent != null ? parent.Find(LabelName) : null;

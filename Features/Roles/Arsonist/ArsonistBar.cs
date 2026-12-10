@@ -6,7 +6,8 @@ using Object = UnityEngine.Object;
 namespace ProjetMogus.Features.Roles.Arsonist;
 
 /// <summary>
-/// Bandeau du Pyromane, en bas au centre de l'écran, en jeu et en réunion : un personnage par
+/// Bandeau du Pyromane, en bas à gauche de l'écran en jeu (coin laissé libre de boutons, demande
+/// de l'utilisateur le 10 décembre 2026) et en bas au centre en réunion : un personnage par
 /// autre joueur, sans accessoires, dans sa couleur. Luminosité normale : arrosé ; atténuée : pas
 /// encore arrosé ; sombre : mort ou parti. Les morts n'y apparaissent qu'à la réunion (voir
 /// <see cref="ArsonistRules.RefreshesKnownDead"/>). Seul le Pyromane vivant le voit.
@@ -21,10 +22,11 @@ public static class ArsonistBar
     private const float Scale = 0.3f;
     private const float Spacing = 0.42f;
 
-    // Hauteur du bandeau, depuis le bas de l'écran : au-dessus du nom de la salle en jeu ; sous
-    // les cases de vote en réunion.
-    private const float RoundHeight = 0.75f;
+    // Hauteur du bandeau, depuis le bas de l'écran : dans le coin en jeu ; sous les cases de
+    // vote en réunion. Marge depuis le bord gauche en jeu.
+    private const float RoundHeight = 0.4f;
     private const float MeetingHeight = 0.3f;
+    private const float LeftMargin = 0.45f;
 
     private static readonly HashSet<byte> KnownDead = new();
     private static readonly Dictionary<byte, PoolablePlayer> Icons = new();
@@ -93,7 +95,11 @@ public static class ArsonistBar
         var meeting = MeetingHud.Instance;
         Place(hud, meeting);
         SyncIcons(hud, arsonistId);
-        if (_layoutDirty) Layout();
+        if (_layoutDirty)
+        {
+            Layout();
+            Position();
+        }
 
         foreach (var (id, icon) in Icons)
         {
@@ -121,11 +127,11 @@ public static class ArsonistBar
         _placedInMeeting = inMeeting;
         var parent = inMeeting ? meeting!.transform : hud.transform;
         _root!.transform.SetParent(parent, false);
+        _root.transform.localScale = Vector3.one;
+        Position();
 
         var camera = Camera.main;
         var bottom = camera != null ? -camera.orthographicSize : -3f;
-        _root.transform.localPosition = new Vector3(0f, bottom + (inMeeting ? MeetingHeight : RoundHeight), -20f);
-        _root.transform.localScale = Vector3.one;
 
         if (!_logged)
         {
@@ -135,6 +141,20 @@ public static class ArsonistBar
         }
 
         ProjetMogusPlugin.Logger.LogInfo($"Pyromane : bandeau placé {(inMeeting ? "dans la réunion" : "dans l'interface de jeu")}.");
+    }
+
+    // En jeu, collé au bord gauche ; en réunion, centré. Refait quand le nombre de personnages
+    // change ou que le bandeau change de parent.
+    private static void Position()
+    {
+        if (_root == null || _placedInMeeting is not { } inMeeting) return;
+
+        var camera = Camera.main;
+        var half = camera != null ? camera.orthographicSize : 3f;
+        var aspect = camera != null ? camera.aspect : 16f / 9f;
+        var width = Math.Max(0, Order.Count - 1) * Spacing;
+        var x = inMeeting ? 0f : -half * aspect + LeftMargin + (width / 2f);
+        _root.transform.localPosition = new Vector3(x, -half + (inMeeting ? MeetingHeight : RoundHeight), -20f);
     }
 
     // Un personnage par autre joueur présent dans la partie ; ceux qui ont disparu sont retirés.
