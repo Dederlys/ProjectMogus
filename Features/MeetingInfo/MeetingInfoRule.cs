@@ -67,6 +67,28 @@ public static class MeetingInfoRule
             string.IsNullOrEmpty(role) ? null : $"<color={colorHex}>{role}</color>",
             tasks is { } value ? $"<color={TasksColorHex}>{Count(value)}</color>" : null);
 
+    /// <summary>Séparateur entre la ligne, la lettre clair/sombre et le nom de couleur du jeu.</summary>
+    public const string Separator = " · ";
+
+    /// <summary>
+    /// Lettre qui dit si la couleur d'un joueur compte comme claire ou sombre, pour lire les
+    /// indices du Médium, du Détective et du journal des portails (demande de l'utilisateur le
+    /// 12 décembre 2026 : « aucun moyen de savoir ce qui est considéré light ou dark »). Rien si
+    /// le joueur a coupé le réglage ou si la couleur du joueur est inconnue.
+    /// </summary>
+    /// <param name="lightLetter">Lettre d'une couleur claire dans la langue du jeu (« L », « C »).</param>
+    /// <param name="darkLetter">Lettre d'une couleur sombre (« D », « O »).</param>
+    public static string? ToneLetter(bool settingOn, bool colorKnown, bool isLight, string lightLetter, string darkLetter) =>
+        settingOn && colorKnown ? (isLight ? lightLetter : darkLetter) : null;
+
+    /// <summary>La ligne suivie de la lettre clair/sombre ; la lettre seule si la ligne est vide.</summary>
+    public static string WithTone(string line, string? letter)
+    {
+        if (string.IsNullOrEmpty(letter)) return line;
+
+        return line.Length == 0 ? letter : line + Separator + letter;
+    }
+
     /// <summary>Couleur au format des balises de texte du jeu : « #F8CD46 ».</summary>
     public static string Hex(byte red, byte green, byte blue) => $"#{red:X2}{green:X2}{blue:X2}";
 

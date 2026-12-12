@@ -22,8 +22,11 @@ namespace ProjetMogus.Features.Roles.Medium;
 /// Les âmes du Médium. Chaque joueur note les morts de la manche en cours (qui, tué par qui,
 /// quand, où) ; à la fin de chaque réunion, ces morts deviennent les âmes de la manche qui
 /// commence et remplacent les précédentes. Seul le Médium vivant les voit, là où le joueur est
-/// tombé. Une âme interrogée répond par un indice tiré au hasard, écrit en bas de son écran
-/// puis dans sa discussion à la réunion suivante. Aucun message réseau.
+/// tombé. Une âme interrogée répond par un indice tiré au hasard, que le Médium ne lit que dans
+/// sa discussion, à la réunion suivante (demande de l'utilisateur le 12 décembre 2026 : « la
+/// réponse dans le chat pour le medium uniquement au meeting », pour ne pas forcer l'affichage
+/// de la discussion en pleine manche). En jeu, une ligne en bas de l'écran dit seulement que
+/// l'âme a répondu (ajout de Claude, sans la réponse). Aucun message réseau.
 /// Les décisions suivent <see cref="MediumRules"/>.
 /// </summary>
 [RegisterEventContainer]
@@ -31,7 +34,7 @@ namespace ProjetMogus.Features.Roles.Medium;
 public static class MediumState
 {
     private const byte None = 255;
-    private const float LineSeconds = 12f;
+    private const float NoticeSeconds = 5f;
 
     // Réponses qui n'apprennent rien, tirées au hasard.
     private static readonly string[] Jokes =
@@ -50,13 +53,16 @@ public static class MediumState
     private static readonly List<Soul> Pending = new();
     private static readonly List<Soul> Souls = new();
 
-    // Réponses reçues depuis la dernière réunion, à recopier dans la discussion du Médium.
-    private static readonly List<string> ForChat = new();
+    // Réponses reçues depuis la dernière réunion, à écrire dans la discussion du Médium. Le
+    // texte est fait à la réunion : « mort il y a N s » et « mon tueur est encore en vie »
+    // doivent être vrais au moment où il les lit.
+    private static readonly List<Func<string>> ForChat = new();
 
     private static int _nextId;
     private static string _lineText = string.Empty;
     private static float _lineUntil;
     private static bool _failed;
+    private static bool _sizeLogged;
 
     private static MediumOptions Options => OptionGroupSingleton<MediumOptions>.Instance;
 
@@ -69,6 +75,7 @@ public static class MediumState
         ForChat.Clear();
         _lineUntil = 0f;
         _failed = false;
+        _sizeLogged = false;
     }
 
     // Chez tous : chaque mort hors réunion est notée, avec l'endroit où le joueur est tombé.
@@ -100,30 +107,48 @@ public static class MediumState
         }
     }
 
-    // Réunion : les réponses reçues pendant la manche sont recopiées dans la discussion du Médium.
+    // Réunion : les réponses reçues pendant la manche sont écrites dans la discussion du Médium,
+    // chez lui seul. C'est le seul endroit où il les lit.
     [RegisterEvent]
     public static void OnStartMeeting(StartMeetingEvent e)
     {
         _lineUntil = 0f;
         if (ForChat.Count == 0) return;
 
-        var lines = new List<string>(ForChat);
+        var answers = new List<Func<string>>(ForChat);
         ForChat.Clear();
-        Coroutines.Start(CoWrite(lines));
+        Coroutines.Start(CoWrite(answers));
     }
 
-    private static IEnumerator CoWrite(List<string> lines)
+    private static IEnumerator CoWrite(List<Func<string>> answers)
     {
         for (var waited = 0f; waited < 10f && MeetingHud.Instance == null; waited += Time.deltaTime) yield return null;
 
         var hud = HudManager.Instance;
         var local = PlayerControl.LocalPlayer;
-        if (MeetingHud.Instance == null || hud == null || hud.Chat == null || local == null) yield break;
+        if (MeetingHud.Instance == null || hud == null || hud.Chat == null || local == null)
+        {
+            ProjetMogusPlugin.Logger.LogWarning($"Médium : {answers.Count} réponse(s) d'âme non écrite(s), la discussion de la réunion n'est pas disponible.");
+            yield break;
+        }
 
-        foreach (var line in lines) hud.Chat.AddChat(local, line, false);
+        foreach (var answer in answers)
+        {
+            try
+            {
+                var line = answer();
+                hud.Chat.AddChat(local, line, false);
+                ProjetMogusPlugin.Logger.LogInfo($"Médium : réponse écrite dans sa discussion, chez lui seul : {line}");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Médium : réponse d'une âme non écrite dans la discussion : {exception}");
+            }
+        }
     }
 
-    // Chez le Médium vivant, hors réunion : les âmes se montrent, la dernière réponse reste à l'écran.
+    // Chez le Médium vivant, hors réunion : les âmes se montrent ; après une question, une ligne
+    // dit que l'âme a répondu, sans la réponse.
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
@@ -156,11 +181,23 @@ public static class MediumState
         }
     }
 
-    // Une âme pâle, un peu au-dessus de l'endroit de la mort, juste derrière les joueurs.
+    // Une âme pâle, à l'endroit de la mort, juste derrière les joueurs, haute comme la moitié
+    // d'un personnage.
     private static GameObject MakeSoul(Vector2 position)
     {
+        var scale = MediumRules.SoulScale(MediumRules.CrewmateHeight, MediumRules.SoulDrawnHeight);
+        var offset = MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, scale);
         var soul = new GameObject("ProjetMogusSoul");
-        soul.transform.position = new Vector3(position.x, position.y + 0.25f, (position.y / 1000f) + 0.001f);
+        soul.transform.position = new Vector3(position.x, position.y + offset, (position.y / 1000f) + 0.001f);
+        soul.transform.localScale = new Vector3(scale, scale, 1f);
+        if (!_sizeLogged)
+        {
+            _sizeLogged = true;
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Médium : âme dessinée à l'échelle {scale:0.00}, haute de {MediumRules.SoulDrawnHeight * scale:0.00} " +
+                $"(moitié d'un personnage, compté {MediumRules.CrewmateHeight:0.00}), centre à {offset:0.00} du point de la mort.");
+        }
+
         var renderer = soul.AddComponent<SpriteRenderer>();
         renderer.sprite = SoulImage.LoadAsset();
         renderer.color = new Color(1f, 1f, 1f, 0.8f);
@@ -200,8 +237,9 @@ public static class MediumState
     }
 
     /// <summary>
-    /// L'âme répond au Médium : une blague (rarement), ou un indice tiré parmi ceux possibles ;
-    /// la réponse s'affiche en bas de son écran et sera recopiée dans sa discussion.
+    /// L'âme répond au Médium : une blague (rarement), ou un indice tiré parmi ceux possibles.
+    /// Le tirage se fait ici ; la réponse n'est écrite que dans sa discussion, à la réunion
+    /// suivante. D'ici là, il sait seulement que l'âme a répondu.
     /// </summary>
     public static void Answer(int soulId)
     {
@@ -214,35 +252,51 @@ public static class MediumState
             var jokeChance = (int)Options.JokeChance;
             var hint = MediumRules.Pick(Dice.Next(100), jokeChance, hasKiller, Options.ColorHint, Dice.Next(1000));
             var seconds = Mathf.RoundToInt(Time.time - soul.DiedAt);
+            var extra = MediumRules.GivesExtra(hint, hasKiller, Dice.Next(100), (int)Options.ExtraChance);
 
-            var answer = hint switch
+            // Ce qui ne doit pas bouger d'ici la réunion est fixé maintenant (rôles, couleur,
+            // blague tirée) ; l'ancienneté de la mort et le sort du tueur sont relus à la réunion.
+            var victim = soul.Victim;
+            var killer = soul.Killer;
+            var diedAt = soul.DiedAt;
+            var victimName = NameOf(victim);
+            var fixedAnswer = hint switch
             {
-                MediumHint.VictimRole => Texts.Format(TextKeys.MediumAnswerRole, ("%role%", RoleNameOf(soul.Victim))),
-                MediumHint.KillerRole => Texts.Format(TextKeys.MediumAnswerKillerRole, ("%role%", RoleNameOf(soul.Killer))),
-                MediumHint.KillerColor => Texts.Get(HasLightColor(soul.Killer) ? TextKeys.MediumAnswerLight : TextKeys.MediumAnswerDark),
-                MediumHint.TimeSinceDeath => Texts.Format(TextKeys.MediumAnswerTime, ("%seconds%", seconds.ToString())),
+                MediumHint.VictimRole => Texts.Format(TextKeys.MediumAnswerRole, ("%role%", RoleNameOf(victim))),
+                MediumHint.KillerRole => Texts.Format(TextKeys.MediumAnswerKillerRole, ("%role%", RoleNameOf(killer))),
+                MediumHint.KillerColor => Texts.Get(HasLightColor(killer) ? TextKeys.MediumAnswerLight : TextKeys.MediumAnswerDark),
+                MediumHint.TimeSinceDeath => null,
                 _ => Texts.Get(Jokes[Dice.Next(Jokes.Length)]),
             };
 
-            var extra = MediumRules.GivesExtra(hint, hasKiller, Dice.Next(100), (int)Options.ExtraChance);
-            if (extra) answer += " " + Texts.Get(IsAlive(soul.Killer) ? TextKeys.MediumExtraAlive : TextKeys.MediumExtraDead);
+            string Build()
+            {
+                var answer = fixedAnswer
+                    ?? Texts.Format(TextKeys.MediumAnswerTime, ("%seconds%", Mathf.RoundToInt(Time.time - diedAt).ToString()));
+                if (extra) answer += " " + Texts.Get(IsAlive(killer) ? TextKeys.MediumExtraAlive : TextKeys.MediumExtraDead);
+                return Texts.Format(TextKeys.MediumSoulLine, ("%name%", victimName), ("%text%", answer));
+            }
 
-            var text = Texts.Format(TextKeys.MediumSoulLine, ("%name%", NameOf(soul.Victim)), ("%text%", answer));
-            _lineText = text;
-            _lineUntil = Time.time + LineSeconds;
-            ForChat.Add(text);
+            ForChat.Add(Build);
+            _lineText = Texts.Format(TextKeys.MediumAnswered, ("%name%", victimName));
+            _lineUntil = Time.time + NoticeSeconds;
 
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Médium : l'âme de {NameOf(soul.Victim)} (morte il y a {seconds} s, " +
-                (hasKiller ? $"tuée par {NameOf(soul.Killer)}" : "sans tueur") +
+                $"Médium : l'âme de {victimName} (morte il y a {seconds} s, " +
+                (hasKiller ? $"tuée par {NameOf(killer)}" : "sans tueur") +
                 $") répond « {hint} » (chance de blague {jokeChance} %, indice de couleur {(Options.ColorHint ? "permis" : "interdit")}" +
-                (extra ? ", information en plus" : string.Empty) + $") : {answer}");
+                (extra ? ", information en plus" : string.Empty) +
+                $"). Réponse gardée pour sa discussion à la prochaine réunion, rien d'autre à l'écran que « l'âme a répondu » {NoticeSeconds:0} s ; si elle était écrite maintenant : {Build()}");
 
-            if (!MediumRules.SoulLeaves(Options.OneQuestionPerSoul)) return;
+            if (!MediumRules.SoulLeaves(Options.OneQuestionPerSoul))
+            {
+                ProjetMogusPlugin.Logger.LogInfo($"Médium : l'âme de {victimName} reste et peut être interrogée de nouveau (réglage « une seule question par âme » décoché, comme dans Better Other Roles).");
+                return;
+            }
 
             if (soul.Object != null) Object.Destroy(soul.Object);
             Souls.Remove(soul);
-            ProjetMogusPlugin.Logger.LogInfo($"Médium : l'âme de {NameOf(soul.Victim)} s'en va (réglage « une seule question par âme »).");
+            ProjetMogusPlugin.Logger.LogInfo($"Médium : l'âme de {victimName} s'en va (réglage « une seule question par âme ») ; il reste {Souls.Count} âme(s) à interroger.");
         }
         catch (Exception exception)
         {

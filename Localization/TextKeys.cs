@@ -281,6 +281,7 @@ public static class TextKeys
     public const string MediumJokeChance = "ProjetMogus.Role.Medium.JokeChance";
     public const string MediumExtraChance = "ProjetMogus.Role.Medium.ExtraChance";
     public const string MediumSoulLine = "ProjetMogus.Role.Medium.SoulLine";
+    public const string MediumAnswered = "ProjetMogus.Role.Medium.Answered";
     public const string MediumAnswerRole = "ProjetMogus.Role.Medium.AnswerRole";
     public const string MediumAnswerKillerRole = "ProjetMogus.Role.Medium.AnswerKillerRole";
     public const string MediumAnswerLight = "ProjetMogus.Role.Medium.AnswerLight";
@@ -464,6 +465,10 @@ public static class TextKeys
     public const string MeetingInfoTasksWhenDeadHelp = "ProjetMogus.MeetingInfo.TasksWhenDead.Help";
     public const string MeetingInfoOwnRoleHelp = "ProjetMogus.MeetingInfo.OwnRole.Help";
     public const string MeetingInfoOwnTasksHelp = "ProjetMogus.MeetingInfo.OwnTasks.Help";
+    public const string MeetingInfoColorTone = "ProjetMogus.MeetingInfo.ColorTone";
+    public const string MeetingInfoColorToneHelp = "ProjetMogus.MeetingInfo.ColorTone.Help";
+    public const string MeetingInfoToneLight = "ProjetMogus.MeetingInfo.ToneLight";
+    public const string MeetingInfoToneDark = "ProjetMogus.MeetingInfo.ToneDark";
 
     public const string Dev = "ProjetMogus.Dev";
     public const string DevTestPlayers = "ProjetMogus.Dev.TestPlayers";

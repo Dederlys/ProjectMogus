@@ -312,9 +312,9 @@
     <!-- Roles: Medium -->
     <string name="ProjetMogus.Role.Medium">Medium</string>
     <string name="ProjetMogus.Role.Medium.Intro">Question the souls of the dead</string>
-    <string name="ProjetMogus.Role.Medium.Med">After each meeting, you see the souls of those who died in the round before. Stay close to a soul to question it.</string>
+    <string name="ProjetMogus.Role.Medium.Med">After each meeting, you see the souls of those who died in the round before. Stay close to a soul to question it: its answer comes in your chat at the next meeting.</string>
     <string name="ProjetMogus.Role.Medium.Tab">The Medium is a Crewmate. After each meeting, they see the souls of the players who died during the round before, where they fell, and can question them for a clue.</string>
-    <string name="ProjetMogus.Role.Medium.Wiki">The Medium is a Crewmate. After each meeting, the soul of every player who died during the previous round appears where they fell; only the Medium sees them, and they are replaced at the next meeting. The Medium walks up to a soul and questions it by staying close for the time set by the host. The soul answers with a random clue: its role, how long ago it died, its killer's role, or whether its killer wears a light or a dark colour (if the host allows it). Now and then it answers with a joke that tells nothing. The answer shows at the bottom of the screen, then in the Medium's chat at the next meeting.</string>
+    <string name="ProjetMogus.Role.Medium.Wiki">The Medium is a Crewmate. After each meeting, the soul of every player who died during the previous round appears where they fell; only the Medium sees them, and they are replaced at the next meeting. The Medium walks up to a soul and questions it by staying close for the time set by the host. If the host sets it so, a soul answers only once, then leaves. The soul answers with a random clue: its role, how long ago it died, its killer's role, or whether its killer wears a light or a dark colour (if the host allows it). Now and then it answers with a joke that tells nothing. The answer is only written in the Medium's chat, at the next meeting, and only the Medium reads it.</string>
     <string name="ProjetMogus.Role.Medium.Ask">Question</string>
     <string name="ProjetMogus.Role.Medium.Cooldown">Cooldown between questions</string>
     <string name="ProjetMogus.Role.Medium.Duration">Question duration</string>
@@ -323,6 +323,7 @@
     <string name="ProjetMogus.Role.Medium.JokeChance">Chance that the soul answers with a joke</string>
     <string name="ProjetMogus.Role.Medium.ExtraChance">Chance of an extra piece of information</string>
     <string name="ProjetMogus.Role.Medium.SoulLine">Soul of %name%: "%text%"</string>
+    <string name="ProjetMogus.Role.Medium.Answered">The soul of %name% has answered: read it in the chat at the next meeting.</string>
     <string name="ProjetMogus.Role.Medium.AnswerRole">My role: %role%.</string>
     <string name="ProjetMogus.Role.Medium.AnswerKillerRole">My killer's role: %role%.</string>
     <string name="ProjetMogus.Role.Medium.AnswerLight">My killer wears a light colour.</string>
@@ -409,7 +410,7 @@
     <string name="ProjetMogus.Role.Lighter.Intro">You see farther than the others</string>
     <string name="ProjetMogus.Role.Lighter.Med">You see farther when the lights are on, and less badly when they are off.</string>
     <string name="ProjetMogus.Role.Lighter.Tab">The Lighter is a Crewmate with no button. Their vision radius is larger than the others' when the lights are on, and they see less badly when the lights are off.</string>
-    <string name="ProjetMogus.Role.Lighter.Wiki">The Lighter is a passive Crewmate: no button, and tasks like everyone else. Their vision radius is the Crewmates' vision with the lights on, multiplied by a factor that moves, with the light level, between the "lights off" setting (0.5 by default) and the "lights on" setting (1.5 by default). When the Trickster cuts the lights, they see as if the lights were off, instead of being cut to the minimum like the others. They have no flashlight. Dead, they see like every ghost.</string>
+    <string name="ProjetMogus.Role.Lighter.Wiki">The Lighter is a passive Crewmate: no button, and tasks like everyone else. Their vision radius does not follow the Crewmate vision setting: it comes from their own two settings, and moves, with the light level, between the "lights off" setting (0.5 by default) and the "lights on" setting (1.5 by default). These settings read like Crewmate vision: set them higher for the Lighter to see farther than Crewmates. When the Trickster cuts the lights, they see as if the lights were off, instead of being cut to the minimum like the others. They have no flashlight. Dead, they see like every ghost.</string>
     <string name="ProjetMogus.Role.Lighter.VisionOn">Vision with lights on</string>
     <string name="ProjetMogus.Role.Lighter.VisionOff">Vision with lights off</string>
 
@@ -525,6 +526,10 @@
     <string name="ProjetMogus.MeetingInfo.TasksWhenDead.Help">In meetings, while dead: for Crewmates, tasks done out of the total.</string>
     <string name="ProjetMogus.MeetingInfo.OwnRole.Help">In meetings, while alive: a reminder of your role under your name.</string>
     <string name="ProjetMogus.MeetingInfo.OwnTasks.Help">In meetings, while alive: your tasks done out of the total, under your name.</string>
+    <string name="ProjetMogus.MeetingInfo.ColorTone">Light or dark colour</string>
+    <string name="ProjetMogus.MeetingInfo.ColorTone.Help">In meetings, a letter under each name: L for a light colour, D for a dark one. It helps read the clues that mention a light or dark colour.</string>
+    <string name="ProjetMogus.MeetingInfo.ToneLight">L</string>
+    <string name="ProjetMogus.MeetingInfo.ToneDark">D</string>
 
     <!-- Development tools -->
     <string name="ProjetMogus.Dev">Development</string>

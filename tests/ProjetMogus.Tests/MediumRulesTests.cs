@@ -13,6 +13,21 @@ public static class MediumRulesTests
         tests.Add(("Médium : réponses possibles selon qu'il y a un tueur et que la couleur est permise", Candidates));
         tests.Add(("Médium : blague sous la chance réglée, sinon une réponse possible", Pick));
         tests.Add(("Médium : information en plus seulement avec un tueur et une vraie réponse", Extra));
+        tests.Add(("Médium : l'âme fait la moitié de la hauteur d'un personnage, pied à la même hauteur qu'avant", SoulSize));
+    }
+
+    private static void SoulSize()
+    {
+        var scale = MediumRules.SoulScale(MediumRules.CrewmateHeight, MediumRules.SoulDrawnHeight);
+        Check.Near(MediumRules.CrewmateHeight / 2, MediumRules.SoulDrawnHeight * scale, 0.0001, "Hauteur dessinée : la moitié d'un personnage");
+        Check.True(scale > 0.4f && scale < 0.47f, "Avec l'image actuelle : un peu moins de la moitié de sa taille d'origine");
+        Check.Near(0.5, MediumRules.SoulScale(crewmateHeight: 1f, soulDrawnHeight: 1f), 0.0001, "Image de la taille d'un personnage : échelle 0,5");
+        Check.Near(1, MediumRules.SoulScale(1f, 0f), 0.0001, "Image sans hauteur : échelle laissée à 1");
+
+        // Avant la réduction : centre à 0,25 au-dessus, image de 0,90, donc pied à -0,20.
+        Check.Near(0.25, MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, 1f), 0.0001, "À l'échelle 1 : le centre d'avant");
+        var offset = MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, scale);
+        Check.Near(-0.20, offset - (MediumRules.SoulDrawnHeight * scale / 2), 0.0001, "Réduite : le pied n'a pas bougé");
     }
 
     private static void Asking()

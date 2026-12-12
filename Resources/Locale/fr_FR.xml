@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='UTF-8'?>
+<?xml version='1.0' encoding='UTF-8'?>
 <!--
   Textes français du mod. Mêmes clés que en_US.xml (vérifié par les tests unitaires).
   Les repères du type %name% sont remplacés par le mod : les garder tels quels.
@@ -311,9 +311,9 @@
     <!-- Rôles : Médium -->
     <string name="ProjetMogus.Role.Medium">Médium</string>
     <string name="ProjetMogus.Role.Medium.Intro">Interroge les âmes des morts</string>
-    <string name="ProjetMogus.Role.Medium.Med">Après chaque réunion, tu vois l'âme des morts de la manche d'avant. Reste près d'une âme pour l'interroger.</string>
+    <string name="ProjetMogus.Role.Medium.Med">Après chaque réunion, tu vois l'âme des morts de la manche d'avant. Reste près d'une âme pour l'interroger : sa réponse arrive dans ta discussion à la réunion suivante.</string>
     <string name="ProjetMogus.Role.Medium.Tab">Le Médium est un équipier. Après chaque réunion, il voit l'âme des joueurs morts pendant la manche d'avant, là où ils sont tombés, et peut les interroger pour un indice.</string>
-    <string name="ProjetMogus.Role.Medium.Wiki">Le Médium est un équipier. Après chaque réunion, l'âme de chaque joueur mort pendant la manche précédente apparaît là où il est tombé ; lui seul les voit, et elles sont remplacées à la réunion suivante. Il s'approche d'une âme et l'interroge en restant près d'elle le temps réglé par l'hôte. L'âme répond par un indice tiré au hasard : son rôle, depuis combien de temps elle est morte, le rôle de son tueur, ou si son tueur porte une couleur claire ou sombre (si l'hôte le permet). Il arrive aussi, rarement, qu'elle réponde par une blague qui n'apprend rien. La réponse s'affiche en bas de l'écran, puis dans la discussion du Médium à la réunion suivante.</string>
+    <string name="ProjetMogus.Role.Medium.Wiki">Le Médium est un équipier. Après chaque réunion, l'âme de chaque joueur mort pendant la manche précédente apparaît là où il est tombé ; lui seul les voit, et elles sont remplacées à la réunion suivante. Il s'approche d'une âme et l'interroge en restant près d'elle le temps réglé par l'hôte. Si l'hôte le règle ainsi, une âme ne répond qu'une fois, puis s'en va. L'âme répond par un indice tiré au hasard : son rôle, depuis combien de temps elle est morte, le rôle de son tueur, ou si son tueur porte une couleur claire ou sombre (si l'hôte le permet). Il arrive aussi, rarement, qu'elle réponde par une blague qui n'apprend rien. La réponse n'est écrite que dans la discussion du Médium, à la réunion suivante, et lui seul la lit.</string>
     <string name="ProjetMogus.Role.Medium.Ask">Interroger</string>
     <string name="ProjetMogus.Role.Medium.Cooldown">Délai entre deux questions</string>
     <string name="ProjetMogus.Role.Medium.Duration">Durée d'une question</string>
@@ -322,6 +322,7 @@
     <string name="ProjetMogus.Role.Medium.JokeChance">Chance que l'âme réponde par une blague</string>
     <string name="ProjetMogus.Role.Medium.ExtraChance">Chance d'une information en plus</string>
     <string name="ProjetMogus.Role.Medium.SoulLine">Âme de %name% : « %text% »</string>
+    <string name="ProjetMogus.Role.Medium.Answered">L'âme de %name% a répondu : réponse dans la discussion, à la prochaine réunion.</string>
     <string name="ProjetMogus.Role.Medium.AnswerRole">Mon rôle : %role%.</string>
     <string name="ProjetMogus.Role.Medium.AnswerKillerRole">Le rôle de mon tueur : %role%.</string>
     <string name="ProjetMogus.Role.Medium.AnswerLight">Mon tueur porte une couleur claire.</string>
@@ -408,7 +409,7 @@
     <string name="ProjetMogus.Role.Lighter.Intro">Tu vois plus loin que les autres</string>
     <string name="ProjetMogus.Role.Lighter.Med">Tu vois plus loin quand les lumières sont allumées, et moins mal quand elles sont éteintes.</string>
     <string name="ProjetMogus.Role.Lighter.Tab">L'Éclaireur est un équipier sans bouton. Son rayon de vision est plus grand que celui des autres quand les lumières sont allumées, et il voit moins mal quand elles sont éteintes.</string>
-    <string name="ProjetMogus.Role.Lighter.Wiki">L'Éclaireur est un équipier passif : il n'a pas de bouton et fait ses tâches comme les autres. Son rayon de vision est celui des équipiers lumières allumées, multiplié par un coefficient qui varie, selon le niveau des lumières, entre le réglage « lumières éteintes » (0,5 par défaut) et le réglage « lumières allumées » (1,5 par défaut). Quand le Farceur coupe les lumières, il voit comme si elles étaient éteintes, au lieu d'être réduit au minimum comme les autres. Il n'a pas de lampe torche. Mort, il voit comme tous les fantômes.</string>
+    <string name="ProjetMogus.Role.Lighter.Wiki">L'Éclaireur est un équipier passif : il n'a pas de bouton et fait ses tâches comme les autres. Son rayon de vision ne suit pas la vision des équipiers : il vient de ses deux réglages, et varie, selon le niveau des lumières, entre le réglage « lumières éteintes » (0,5 par défaut) et le réglage « lumières allumées » (1,5 par défaut). Ces réglages se lisent comme la vision des équipiers : pour qu'il voie plus loin qu'eux, réglez-les plus haut. Quand le Farceur coupe les lumières, il voit comme si elles étaient éteintes, au lieu d'être réduit au minimum comme les autres. Il n'a pas de lampe torche. Mort, il voit comme tous les fantômes.</string>
     <string name="ProjetMogus.Role.Lighter.VisionOn">Vision lumières allumées</string>
     <string name="ProjetMogus.Role.Lighter.VisionOff">Vision lumières éteintes</string>
 
@@ -524,6 +525,10 @@
     <string name="ProjetMogus.MeetingInfo.TasksWhenDead.Help">En réunion, quand on est mort : pour les équipiers, les tâches faites sur le total.</string>
     <string name="ProjetMogus.MeetingInfo.OwnRole.Help">En réunion, quand on est vivant : un rappel de son rôle sous son pseudo.</string>
     <string name="ProjetMogus.MeetingInfo.OwnTasks.Help">En réunion, quand on est vivant : ses tâches faites sur le total, sous son pseudo.</string>
+    <string name="ProjetMogus.MeetingInfo.ColorTone">Couleur claire ou sombre</string>
+    <string name="ProjetMogus.MeetingInfo.ColorTone.Help">En réunion, une lettre sous chaque pseudo : C pour une couleur claire, O pour une couleur sombre. Elle sert à lire les indices qui parlent de couleur claire ou sombre.</string>
+    <string name="ProjetMogus.MeetingInfo.ToneLight">C</string>
+    <string name="ProjetMogus.MeetingInfo.ToneDark">O</string>
 
     <!-- Outils de développement -->
     <string name="ProjetMogus.Dev">Développement</string>

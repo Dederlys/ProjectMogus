@@ -15,7 +15,8 @@ namespace ProjetMogus.Features.MeetingInfo;
 /// <summary>
 /// En réunion, ajoute une petite ligne sous le pseudo des joueurs : pour un mort, le rôle de
 /// chacun et, pour les équipiers, les tâches faites sur le total ; pour un vivant, un rappel de
-/// son propre rôle et de ses propres tâches. Tout se passe chez le joueur qui regarde, d'après ses propres réglages
+/// son propre rôle et de ses propres tâches. S'y ajoute, pour chaque joueur, une lettre qui dit
+/// si sa couleur compte comme claire ou sombre. Tout se passe chez le joueur qui regarde, d'après ses propres réglages
 /// (<see cref="PlayerSettingsTab"/>) : rien n'est envoyé aux autres.
 /// </summary>
 [HarmonyPatch]
@@ -73,6 +74,9 @@ public static class MeetingInfoPatches
         if (local == null || local.Data == null || meeting.playerStates == null || GameData.Instance == null) return;
 
         var settings = PlayerSettingsTab.Meeting;
+        var tone = PlayerSettingsTab.ColorTone;
+        var lightLetter = Texts.Get(TextKeys.MeetingInfoToneLight);
+        var darkLetter = Texts.Get(TextKeys.MeetingInfoToneDark);
         var viewerIsDead = local.Data.IsDead;
         byte localId = local.PlayerId;
         var shown = new List<string>();
@@ -84,15 +88,24 @@ public static class MeetingInfoPatches
             byte id = area.PlayerId;
             var info = GameData.Instance.GetPlayerById(id);
             var rich = string.Empty;
-            if (info != null && Describe(info, id == localId, viewerIsDead, settings, out rich, out var plain))
+            var plain = string.Empty;
+            if (info != null)
             {
-                shown.Add($"{info.PlayerName} : {plain}");
+                Describe(info, id == localId, viewerIsDead, settings, out rich, out plain);
+
+                // La lettre clair/sombre vaut pour tous les joueurs, morts compris : un tueur peut être mort.
+                var colorKnown = TryGetLight(info, out var isLight);
+                var letter = MeetingInfoRule.ToneLetter(tone, colorKnown, isLight, lightLetter, darkLetter);
+                rich = MeetingInfoRule.WithTone(rich, letter);
+                plain = MeetingInfoRule.WithTone(plain, letter);
+                if (plain.Length > 0) shown.Add($"{info.PlayerName} : {plain}");
             }
 
             Apply(area, rich);
         }
 
-        var why = MeetingInfoRule.Explain(viewerIsDead, settings);
+        var why = MeetingInfoRule.Explain(viewerIsDead, settings)
+            + $" ; lettre clair/sombre ({lightLetter}/{darkLetter}) = {(tone ? "oui" : "non")}";
         var journal = shown.Count > 0
             ? $"Réunion : ligne sous les pseudos ({why}) : {string.Join(" ; ", shown)}."
             : $"Réunion : rien sous les pseudos ({why}).";
@@ -155,6 +168,20 @@ public static class MeetingInfoPatches
         return plain.Length > 0;
     }
 
+    // Même calcul que les indices du Médium, du Détective et du journal des portails : la vraie
+    // couleur du joueur (pas celle d'un Morphling transformé), classée par NinjaRules.IsLightColor.
+    private static bool TryGetLight(NetworkedPlayerInfo info, out bool isLight)
+    {
+        isLight = false;
+        var outfit = info.DefaultOutfit;
+        var colors = Palette.PlayerColors;
+        if (outfit == null || colors == null || outfit.ColorId < 0 || outfit.ColorId >= colors.Length) return false;
+
+        var color = colors[outfit.ColorId];
+        isLight = Roles.Ninja.NinjaRules.IsLightColor(color.r, color.g, color.b);
+        return true;
+    }
+
     // Le rôle retenu de son vivant d'abord : un mort n'a plus qu'un rôle de fantôme.
     private static bool TryGetRole(NetworkedPlayerInfo info, out RoleTypes roleType)
     {
@@ -194,7 +221,7 @@ public static class MeetingInfoPatches
         {
             var showGameColor = colorBlind && rich.Length == 0;
             if (colorName.gameObject.activeSelf != showGameColor) colorName.gameObject.SetActive(showGameColor);
-            if (colorBlind && rich.Length > 0 && !string.IsNullOrEmpty(colorName.text)) rich += " · " + colorName.text;
+            if (colorBlind && rich.Length > 0 && !string.IsNullOrEmpty(colorName.text)) rich += MeetingInfoRule.Separator + colorName.text;
         }
 
         var nameText = area.NameText;

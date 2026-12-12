@@ -19,6 +19,22 @@ public static class MeetingInfoRuleTests
         tests.Add(("Réunion : compte des tâches faites sur le total", TaskCount));
         tests.Add(("Réunion : écriture de la ligne, avec et sans rôle, avec et sans tâches", LineText));
         tests.Add(("Réunion : couleur du rôle au format des balises du jeu", ColorHex));
+        tests.Add(("Réunion : lettre clair/sombre selon le réglage du joueur, au bout de la ligne ou seule", ToneLetter));
+    }
+
+    private static void ToneLetter()
+    {
+        Check.Equal("C", MeetingInfoRule.ToneLetter(settingOn: true, colorKnown: true, isLight: true, "C", "O"), "Couleur claire, en français");
+        Check.Equal("O", MeetingInfoRule.ToneLetter(true, true, isLight: false, "C", "O"), "Couleur sombre, en français");
+        Check.Equal("L", MeetingInfoRule.ToneLetter(true, true, true, "L", "D"), "Couleur claire, en anglais");
+        Check.Equal("D", MeetingInfoRule.ToneLetter(true, true, false, "L", "D"), "Couleur sombre, en anglais");
+        Check.True(MeetingInfoRule.ToneLetter(settingOn: false, true, true, "C", "O") == null, "Réglage coupé : pas de lettre");
+        Check.True(MeetingInfoRule.ToneLetter(true, colorKnown: false, true, "C", "O") == null, "Couleur inconnue : pas de lettre");
+
+        Check.Equal("Shérif (3/8) · C", MeetingInfoRule.WithTone("Shérif (3/8)", "C"), "Au bout de la ligne du rôle");
+        Check.Equal("O", MeetingInfoRule.WithTone(string.Empty, "O"), "Seule quand il n'y a pas de ligne");
+        Check.Equal("Shérif", MeetingInfoRule.WithTone("Shérif", null), "Sans lettre : la ligne telle quelle");
+        Check.Equal(string.Empty, MeetingInfoRule.WithTone(string.Empty, null), "Rien du tout : toujours rien");
     }
 
     private static void WhoSeesRoles()

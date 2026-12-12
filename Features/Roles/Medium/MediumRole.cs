@@ -56,6 +56,7 @@ public class MediumOptions : AbstractOptionGroup<MediumRole>
     [ModdedNumberOption(TextKeys.MediumDuration, 0, 10, 0.5f, MiraNumberSuffixes.Seconds)]
     public float Duration { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 1;
 
+
     [ModdedToggleOption(TextKeys.MediumOneQuestion)]
     public bool OneQuestionPerSoul { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = false;
 

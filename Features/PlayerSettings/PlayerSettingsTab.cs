@@ -46,6 +46,9 @@ public class PlayerSettingsTab : LocalSettingsTab
         MeetingOwnTasksWhenAlive = config.Bind(
             TextKeys.MeetingInfo, "OwnTasksWhenAlive", true,
             "En réunion, quand on est vivant : ses propres tâches faites sur le total, sous son pseudo.");
+        MeetingColorTone = config.Bind(
+            TextKeys.MeetingInfo, "ColorTone", true,
+            "En réunion : une lettre sous chaque pseudo dit si sa couleur compte comme claire ou sombre (indices du Médium, du Détective, journal des portails).");
     }
 
     public override string TabName => "Projet Mogus";
@@ -61,6 +64,12 @@ public class PlayerSettingsTab : LocalSettingsTab
 
     [LocalToggleSetting(TextKeys.MeetingInfoOwnTasks, TextKeys.MeetingInfoOwnTasksHelp)]
     public ConfigEntry<bool> MeetingOwnTasksWhenAlive { get; }
+
+    [LocalToggleSetting(TextKeys.MeetingInfoColorTone, TextKeys.MeetingInfoColorToneHelp)]
+    public ConfigEntry<bool> MeetingColorTone { get; }
+
+    /// <summary>Vrai si le joueur veut la lettre clair/sombre sous chaque pseudo en réunion.</summary>
+    public static bool ColorTone => LocalSettingsTabSingleton<PlayerSettingsTab>.Instance.MeetingColorTone.Value;
 
     /// <summary>Réglages de la ligne ajoutée sous les pseudos en réunion.</summary>
     public static MeetingInfoSettings Meeting

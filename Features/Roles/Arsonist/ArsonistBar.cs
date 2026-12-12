@@ -9,7 +9,7 @@ namespace ProjetMogus.Features.Roles.Arsonist;
 /// Bandeau du Pyromane, en bas à gauche de l'écran en jeu (coin laissé libre de boutons, demande
 /// de l'utilisateur le 10 décembre 2026) et en bas au centre en réunion : un personnage par
 /// autre joueur, sans accessoires, dans sa couleur. Luminosité normale : arrosé ; atténuée : pas
-/// encore arrosé ; sombre : mort ou parti. Les morts n'y apparaissent qu'à la réunion (voir
+/// encore arrosé ; tout noir : mort ou parti, arrosé ou non. Les morts n'y apparaissent qu'à la réunion (voir
 /// <see cref="ArsonistRules.RefreshesKnownDead"/>). Seul le Pyromane vivant le voit.
 /// </summary>
 /// <remarks>

@@ -4,6 +4,17 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.9] - 12 décembre 2026
+
+### Ajouté
+- **Réunions, couleur claire ou sombre** : une lettre sous chaque pseudo dit si la couleur du joueur compte comme claire (C) ou sombre (O) ; en anglais, L et D. Elle sert à lire les indices du Médium, du Détective et du journal des portails. Réglage du joueur « Couleur claire ou sombre », dans l'onglet « Projet Mogus » des options du jeu, actif par défaut.
+
+### Modifié
+- **Médium** : la réponse d'une âme n'est plus affichée en bas de l'écran. Elle est écrite dans la discussion du Médium à la réunion suivante, chez lui seul ; en jeu, une ligne dit seulement que l'âme a répondu. « Mort il y a N s » compte jusqu'à la réunion.
+- **Médium** : les âmes sont deux fois plus petites qu'un personnage.
+- **Éclaireur** : sa vision ne dépend plus que de ses deux réglages, « Vision lumières allumées » et « Vision lumières éteintes », qui se lisent comme la vision des équipiers du jeu. La vision des équipiers n'entre plus dans le calcul : pour qu'il voie plus loin qu'eux, réglez-le plus haut.
+- **Pyromane** : dans le bandeau, un joueur mort est tout noir, qu'il ait été arrosé ou non. Il se confondait avec un joueur pas encore arrosé.
+
 ## [0.1.8] - 10 décembre 2026
 
 ### Modifié

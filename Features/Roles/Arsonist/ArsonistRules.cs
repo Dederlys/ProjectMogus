@@ -11,7 +11,7 @@ public enum DouseIconState
     /// <summary>Pas encore arrosé : luminosité atténuée.</summary>
     NotDoused,
 
-    /// <summary>Mort ou parti, tel que le Pyromane le sait : sombre.</summary>
+    /// <summary>Mort ou parti, tel que le Pyromane le sait : tout noir.</summary>
     Dead,
 }
 
@@ -66,18 +66,22 @@ public static class ArsonistRules
         inMeetingOrExile || wasInMeetingOrExile;
 
     /// <summary>
-    /// État d'un joueur dans le bandeau du Pyromane. Un mort connu reste sombre même s'il était
-    /// arrosé. Un joueur parti compte comme mort tout de suite : son départ est annoncé à tous.
+    /// État d'un joueur dans le bandeau du Pyromane. Le mort passe avant l'arrosé : un mort connu
+    /// est noir même s'il était arrosé. Un joueur parti compte comme mort tout de suite : son départ est annoncé à tous.
     /// </summary>
     public static DouseIconState IconState(bool knownDead, bool disconnected, bool doused) =>
         knownDead || disconnected ? DouseIconState.Dead : doused ? DouseIconState.Doused : DouseIconState.NotDoused;
 
-    /// <summary>Luminosité d'un personnage du bandeau (1 : normale).</summary>
+    /// <summary>
+    /// Luminosité d'un personnage du bandeau (1 : normale). Un mort est tout noir : à 0,15, il se
+    /// confondait avec un non-arrosé (demande de l'utilisateur le 12 décembre 2026 ; sa couleur
+    /// ne se lit plus, ce qui est accepté).
+    /// </summary>
     public static float Brightness(DouseIconState state) => state switch
     {
         DouseIconState.Doused => 1f,
         DouseIconState.NotDoused => 0.5f,
-        _ => 0.15f,
+        _ => 0f,
     };
 
     /// <summary>Délai du bouton après un arrosage réussi : aucun si tout le monde est arrosé, pour allumer aussitôt.</summary>

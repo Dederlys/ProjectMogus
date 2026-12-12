@@ -196,7 +196,7 @@ Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » s
 Réglages : « Rôle de l'hôte » sur Pyromane, 3 joueurs de test.
 
 - [x] (C7.1, validé le 10 décembre en 0.1.6) « Arroser » près d'un joueur de test : décompte de 1 s sur le bouton ; s'éloigner avant la fin annule et rend le bouton.
-- [ ] (C7.3, modifié le 10 décembre) Bandeau en bas de l'écran : un personnage par autre joueur, dans sa couleur, sans accessoires ; clair = arrosé, atténué = pas arrosé, sombre = mort. Un joueur tué en pleine manche reste atténué jusqu'à la réunion ; le bandeau reste visible en réunion ; un joueur éliminé passe sombre à la fin de l'écran d'élimination. Plus de pseudo orange ni de ligne « Arrosés ». Une réunion pendant un arrosage l'annule.
+- [ ] (C7.3, modifié le 10 décembre) Bandeau en bas de l'écran : un personnage par autre joueur, dans sa couleur, sans accessoires ; clair = arrosé, atténué = pas arrosé, tout noir = mort, arrosé ou non (C7.5, modifié et validé le 12 décembre : il était sombre et se confondait avec un non-arrosé). Un joueur tué en pleine manche reste atténué jusqu'à la réunion ; le bandeau reste visible en réunion ; un joueur éliminé passe sombre à la fin de l'écran d'élimination. Plus de pseudo orange ni de ligne « Arrosés ». Une réunion pendant un arrosage l'annule.
 - [x] (C7.2, validé le 10 décembre en 0.1.6, y compris avec un joueur mort) Tous arrosés : le bouton devient « Allumer » (libellé, icône, sans délai). Clic : écran de fin orange « Le Pyromane gagne », personne d'autre parmi les gagnants, les autres « brûlé par X ».
 - [ ] Les consoles de tâche lui sont fermées, pas d'évent.
 
@@ -204,9 +204,10 @@ Réglages : « Rôle de l'hôte » sur Pyromane, 3 joueurs de test.
 
 Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de test.
 
-- [ ] Tuer un joueur de test ; « Rôle » → Médium ; appeler une réunion. Après : l'âme apparaît là où il est tombé (taille, profondeur).
-- [ ] « Interroger » à côté de l'âme : rester 1 s ; s'éloigner annule. Réponse 12 s en bas de l'écran, puis recopiée dans sa discussion à la réunion suivante.
-- [ ] « Chance que l'âme réponde par une blague » à 50 %, « Chance d'une information en plus » à 100 % : plusieurs âmes, plusieurs sortes de réponses ; « Une seule question par âme ».
+- [ ] Tuer un joueur de test ; « Rôle » → Médium ; appeler une réunion. Après : l'âme apparaît là où il est tombé, haute comme la moitié d'un personnage (modifié le 12 décembre ; journal : « âme dessinée à l'échelle 0,43… »), derrière les joueurs.
+- [ ] (C8.1, modifié le 12 décembre) « Interroger » à côté de l'âme : rester 1 s ; s'éloigner annule. En bas de l'écran, seulement « L'âme de … a répondu », 5 s, sans la réponse ; la réponse n'est écrite que dans sa discussion, à la réunion suivante, chez lui seul (« mort il y a N s » compté jusqu'à la réunion). Journal : « Réponse gardée pour sa discussion… », puis « réponse écrite dans sa discussion… ». Par défaut, l'âme reste et répond de nouveau, comme dans Better Other Roles ; journal : « l'âme de … reste ».
+- [ ] « Chance que l'âme réponde par une blague » à 50 %, « Chance d'une information en plus » à 100 % : plusieurs âmes, plusieurs sortes de réponses ; « Une seule question par âme » : l'âme s'en va après sa réponse.
+- [ ] (C13.5, nouveau le 12 décembre) Onglet « Projet Mogus » des options du jeu, « Couleur claire ou sombre » (actif par défaut) : en réunion, sous chaque pseudo, « C » ou « O » (« L » ou « D » en anglais), au bout de la ligne du rôle s'il y en a une ; même classement que l'indice de couleur du Médium. Journal : « Réunion : ligne sous les pseudos (… lettre clair/sombre (C/O) = oui) ».
 
 ### Vautour
 
@@ -257,7 +258,7 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs.
 
 ### Éclaireur
 
-- [ ] (C10.2, corrigé le 10 décembre) « Rôle de l'hôte » sur Éclaireur : vision nettement plus large qu'un équipier, **aussi avec une vision des équipiers réglée haut** (2,25 par exemple : le 10 décembre, Asthmatix voyait moins loin que les équipiers) ; « Vision lumières allumées » change le rayon. Journal : « rayon de vision … changé … vision des équipiers x… ».
+- [x] (C10.2, modifié et validé le 12 décembre) « Rôle de l'hôte » sur Éclaireur : sa vision ne suit que ses deux réglages, lus comme la vision des équipiers du jeu ; la vision des équipiers n'y change rien. Exemple : équipiers à x0,50, Éclaireur à x1,00 et x0,75 : il voit deux fois plus loin qu'eux lumières allumées (comparer avec « Rôle » → Équipier). Réglé plus bas que les équipiers, il voit moins loin qu'eux (voulu). Journal : « rayon de vision … changé … réglages du rôle x… ; la vision des équipiers, x…, n'entre pas dans le calcul ».
 - [x] (C10.2, partie lumières, validé par Asthmatix le 10 décembre) « Rôle » → Imposteur, saboter les lumières, « Rôle » → Éclaireur : rayon réduit (0,5), pas au minimum.
 
 ### Morphling

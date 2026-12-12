@@ -4,6 +4,17 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.9] - 2026-12-12
+
+### Added
+- **Meetings, light or dark colour**: a letter under each name tells whether the player's colour counts as light (L) or dark (D); in French, C and O. It helps read the clues from the Medium, the Detective and the portal log. Player setting "Light or dark colour", in the "Projet Mogus" tab of the game options, on by default.
+
+### Changed
+- **Medium**: a soul's answer no longer shows at the bottom of the screen. It is written in the Medium's chat at the next meeting, for the Medium only; in game, a line only says the soul has answered. "I died N s ago" counts up to the meeting.
+- **Medium**: souls are half the size of a player.
+- **Lighter**: their vision now depends only on their two settings, "Vision with lights on" and "Vision with lights off", which read like the game's Crewmate vision. Crewmate vision is no longer part of the calculation: set the Lighter higher for them to see farther than Crewmates.
+- **Arsonist**: in the strip, a dead player is fully black, doused or not. They used to look like a player not doused yet.
+
 ## [0.1.8] - 2026-12-10
 
 ### Changed

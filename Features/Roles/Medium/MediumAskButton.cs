@@ -9,7 +9,8 @@ namespace ProjetMogus.Features.Roles.Medium;
 /// <summary>
 /// Bouton « Interroger » du Médium : utilisable près d'une âme. Il faut rester près d'elle
 /// pendant la durée réglée, sinon l'interrogation est annulée et le bouton redevient utilisable
-/// aussitôt ; à la fin, l'âme répond (<see cref="MediumState.Answer"/>). Les décisions suivent
+/// aussitôt ; à la fin, l'âme répond (<see cref="MediumState.Answer"/>) et le Médium lira sa
+/// réponse dans sa discussion, à la réunion suivante. Les décisions suivent
 /// <see cref="MediumRules"/>.
 /// </summary>
 /// <remarks>

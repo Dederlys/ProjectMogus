@@ -14,7 +14,7 @@ public static class ArsonistRulesTests
         tests.Add(("Pyromane : allume quand tous les autres vivants sont arrosés ; les morts ne comptent pas", CanIgnite));
         tests.Add(("Pyromane : allume si le dernier non-arrosé est mort en pleine manche, même sans le savoir", CanIgniteAfterUnknownDeath));
         tests.Add(("Pyromane : bandeau, morts repris seulement en réunion, à l'élimination et juste après", RefreshesKnownDead));
-        tests.Add(("Pyromane : bandeau, arrosé clair, non arrosé atténué, mort ou parti sombre", IconState));
+        tests.Add(("Pyromane : bandeau, arrosé clair, non arrosé atténué, mort ou parti tout noir", IconState));
         tests.Add(("Pyromane : pas de délai après le dernier arrosage, délai normal sinon", CooldownAfterDouse));
         tests.Add(("Pyromane : victoire valable pour un seul gagnant, le Pyromane", IsValidWin));
     }
@@ -74,6 +74,8 @@ public static class ArsonistRulesTests
         Check.True(ArsonistRules.Brightness(DouseIconState.Doused) > ArsonistRules.Brightness(DouseIconState.NotDoused)
                    && ArsonistRules.Brightness(DouseIconState.NotDoused) > ArsonistRules.Brightness(DouseIconState.Dead),
             "Trois luminosités dans l'ordre");
+        Check.Near(0, ArsonistRules.Brightness(DouseIconState.Dead), 0.0001, "Mort : tout noir, pour ne pas le confondre avec un non-arrosé");
+        Check.Near(0, ArsonistRules.Brightness(ArsonistRules.IconState(knownDead: true, disconnected: false, doused: true)), 0.0001, "Mort et arrosé : noir, le mort passe avant l'arrosé");
     }
 
     private static void CooldownAfterDouse()
