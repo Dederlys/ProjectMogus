@@ -14,20 +14,60 @@ public static class MediumRulesTests
         tests.Add(("Médium : blague sous la chance réglée, sinon une réponse possible", Pick));
         tests.Add(("Médium : information en plus seulement avec un tueur et une vraie réponse", Extra));
         tests.Add(("Médium : l'âme fait la moitié de la hauteur d'un personnage, pied à la même hauteur qu'avant", SoulSize));
+        tests.Add(("Médium : l'âme qui s'en va monte de 1,5 en 1,5 s, en 2 zigzags de 0,20, et s'efface", Leaving));
     }
 
     private static void SoulSize()
     {
         var scale = MediumRules.SoulScale(MediumRules.CrewmateHeight, MediumRules.SoulDrawnHeight);
         Check.Near(MediumRules.CrewmateHeight / 2, MediumRules.SoulDrawnHeight * scale, 0.0001, "Hauteur dessinée : la moitié d'un personnage");
-        Check.True(scale > 0.4f && scale < 0.47f, "Avec l'image actuelle : un peu moins de la moitié de sa taille d'origine");
+        Check.True(scale > 0.2f && scale < 0.25f, "Avec l'image actuelle (corps de 1,67) : un peu moins du quart de sa taille");
         Check.Near(0.5, MediumRules.SoulScale(crewmateHeight: 1f, soulDrawnHeight: 1f), 0.0001, "Image de la taille d'un personnage : échelle 0,5");
         Check.Near(1, MediumRules.SoulScale(1f, 0f), 0.0001, "Image sans hauteur : échelle laissée à 1");
 
-        // Avant la réduction : centre à 0,25 au-dessus, image de 0,90, donc pied à -0,20.
-        Check.Near(0.25, MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, 1f), 0.0001, "À l'échelle 1 : le centre d'avant");
-        var offset = MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, scale);
-        Check.Near(-0.20, offset - (MediumRules.SoulDrawnHeight * scale / 2), 0.0001, "Réduite : le pied n'a pas bougé");
+        // Première image (drap de 0,90, sans auréole) : centre à 0,25 au-dessus, donc pied à -0,20.
+        Check.Near(0.25, MediumRules.SoulCenterOffset(0.90f, 1f), 0.0001, "Première image, à l'échelle 1 : le centre d'origine");
+
+        // Image à auréole : le centre de l'image est au-dessus du milieu du corps ; le pied du corps reste à -0,20.
+        var offset = MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, scale, MediumRules.SoulBodyBelowCenter);
+        var bodyCenter = offset - (MediumRules.SoulBodyBelowCenter * scale);
+        Check.Near(-0.20, bodyCenter - (MediumRules.SoulDrawnHeight * scale / 2), 0.0001, "Réduite, avec auréole : le pied du corps n'a pas bougé");
+        Check.True(offset > bodyCenter, "L'auréole remonte le centre de l'image");
+    }
+
+    private static void Leaving()
+    {
+        var start = MediumRules.Leave(0f);
+        Check.Near(0, start.X, 0.0001, "Au départ : à sa place, de côté");
+        Check.Near(0, start.Y, 0.0001, "Au départ : à sa place, en hauteur");
+        Check.Near(MediumRules.SoulAlpha, start.Alpha, 0.0001, "Au départ : son opacité de repos");
+
+        var end = MediumRules.Leave(MediumRules.LeaveSeconds);
+        Check.Near(MediumRules.LeaveHeight, end.Y, 0.0001, "À la fin : montée de 1,5");
+        Check.Near(0, end.X, 0.0001, "À la fin : revenue sur la verticale (nombre entier de zigzags)");
+        Check.Near(0, end.Alpha, 0.0001, "À la fin : effacée");
+
+        // 2 zigzags en 1,5 s : écart maximal à droite au huitième du temps, à gauche aux trois huitièmes.
+        Check.Near(MediumRules.LeaveAmplitude, MediumRules.Leave(MediumRules.LeaveSeconds / 8f).X, 0.0001, "Premier écart : à droite, de l'amplitude réglée");
+        Check.Near(-MediumRules.LeaveAmplitude, MediumRules.Leave(MediumRules.LeaveSeconds * 3f / 8f).X, 0.0001, "Puis à gauche");
+
+        var half = MediumRules.Leave(MediumRules.LeaveSeconds / 2f);
+        Check.Near(MediumRules.SoulAlpha / 2f, half.Alpha, 0.0001, "À mi-temps : à moitié effacée");
+        Check.True(half.Y > 0f && half.Y < MediumRules.LeaveHeight / 2f, "À mi-temps : moins de la moitié de la montée, elle accélère");
+
+        var previous = -1f;
+        for (var step = 0; step <= 30; step++)
+        {
+            var drift = MediumRules.Leave(MediumRules.LeaveSeconds * step / 30f);
+            Check.True(drift.Y > previous, "Elle ne redescend jamais");
+            Check.True(drift.X <= MediumRules.LeaveAmplitude + 0.0001f && drift.X >= -MediumRules.LeaveAmplitude - 0.0001f, "Elle reste dans l'amplitude");
+            previous = drift.Y;
+        }
+
+        Check.Near(0, MediumRules.Leave(-1f).Y, 0.0001, "Temps négatif : à sa place");
+        Check.Near(MediumRules.LeaveHeight, MediumRules.Leave(10f).Y, 0.0001, "Temps dépassé : en haut, pas plus");
+        Check.True(!MediumRules.LeaveDone(1.49f), "À 1,49 s : pas fini");
+        Check.True(MediumRules.LeaveDone(MediumRules.LeaveSeconds), "À 1,5 s : fini, l'âme est retirée");
     }
 
     private static void Asking()

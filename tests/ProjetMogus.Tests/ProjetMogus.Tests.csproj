@@ -41,6 +41,7 @@
     <Compile Include="..\..\Features\Roles\Guesser\NamePanelRules.cs" Link="Mod\NamePanelRules.cs" />
     <Compile Include="..\..\Features\Roles\Guesser\ScrollListRules.cs" Link="Mod\ScrollListRules.cs" />
     <Compile Include="..\..\Features\Roles\Lovers\LoversRules.cs" Link="Mod\LoversRules.cs" />
+    <Compile Include="..\..\Features\Roles\Lovers\GriefRules.cs" Link="Mod\GriefRules.cs" />
     <Compile Include="..\..\Features\Roles\TieBreaker\TieBreakerRule.cs" Link="Mod\TieBreakerRule.cs" />
     <Compile Include="..\..\Features\Roles\Tracker\TrackerRules.cs" Link="Mod\TrackerRules.cs" />
     <Compile Include="..\..\Features\Roles\Vulture\VultureRules.cs" Link="Mod\VultureRules.cs" />
@@ -58,6 +59,7 @@
     <Compile Include="..\..\Features\Roles\Thief\ThiefRules.cs" Link="Mod\ThiefRules.cs" />
     <Compile Include="..\..\Features\Roles\PortalMaker\PortalRules.cs" Link="Mod\PortalRules.cs" />
     <Compile Include="..\..\Features\Roles\Trickster\TricksterRules.cs" Link="Mod\TricksterRules.cs" />
+    <Compile Include="..\..\Features\Roles\ButtonStartRules.cs" Link="Mod\ButtonStartRules.cs" />
     <Compile Include="..\..\Features\Roles\Bloody\BloodyRules.cs" Link="Mod\BloodyRules.cs" />
     <Compile Include="..\..\Features\Roles\Lighter\LighterRules.cs" Link="Mod\LighterRules.cs" />
     <Compile Include="..\..\Features\Roles\Deputy\DeputyRules.cs" Link="Mod\DeputyRules.cs" />

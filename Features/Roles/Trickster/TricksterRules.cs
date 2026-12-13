@@ -50,10 +50,28 @@ public static class TricksterRules
     public static bool CanUseBoxVent(bool isTrickster) => isTrickster;
 
     /// <summary>
-    /// Vrai si le bouton « Boîte » s'affiche : jusqu'à ce que les boîtes deviennent des évents.
-    /// « Lumières » prend alors sa place (signalé par La Menace, 6 décembre 2026 : les deux restaient).
+    /// Vrai si le Farceur est à portée d'un évent né d'une boîte : il peut emprunter un évent et
+    /// se tient à la distance d'usage. Le jeu exige en plus que rien ne se trouve entre le
+    /// joueur et l'évent ; pour une boîte, posée là où le Farceur se tenait, cette exigence est
+    /// levée (sur Polus, la boîte posée près du bouton d'urgence était inutilisable, 13 décembre 2026).
     /// </summary>
-    public static bool ShowsBoxButton(bool isTrickster, bool converted) => isTrickster && !converted;
+    public static bool ReachesBoxVent(bool couldUse, float distance, float usableDistance) =>
+        couldUse && distance <= usableDistance;
+
+    /// <summary>
+    /// Vrai si le mod désigne lui-même l'évent de boîte au bouton « Évent » : le Farceur en a un
+    /// à portée et le jeu n'en propose aucun (ni celui-ci, ni un évent de la carte).
+    /// </summary>
+    public static bool TakesVentTarget(bool boxVentInReach, bool gameHasVentTarget) => boxVentInReach && !gameHasVentTarget;
+
+    /// <summary>
+    /// Vrai si le bouton « Boîte » s'affiche : tant qu'il reste une boîte à poser, comme dans
+    /// Better Other Roles (« visible tant que la limite n'est pas atteinte »). Jusqu'au
+    /// 13 décembre 2026 il restait, grisé, jusqu'à la réunion suivante ; l'utilisateur l'a relevé.
+    /// « Lumières » n'apparaît qu'une fois les boîtes devenues des évents, jamais avec « Boîte »
+    /// (signalé par La Menace, 6 décembre 2026 : les deux restaient).
+    /// </summary>
+    public static bool ShowsBoxButton(bool isTrickster, int placed) => isTrickster && placed < BoxCount;
 
     /// <summary>Vrai si le bouton « Lumières » s'affiche : une fois les boîtes devenues des évents.</summary>
     public static bool ShowsLightsButton(bool isTrickster, bool converted) => isTrickster && converted;

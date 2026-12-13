@@ -186,7 +186,7 @@ public static class MediumState
     private static GameObject MakeSoul(Vector2 position)
     {
         var scale = MediumRules.SoulScale(MediumRules.CrewmateHeight, MediumRules.SoulDrawnHeight);
-        var offset = MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, scale);
+        var offset = MediumRules.SoulCenterOffset(MediumRules.SoulDrawnHeight, scale, MediumRules.SoulBodyBelowCenter);
         var soul = new GameObject("ProjetMogusSoul");
         soul.transform.position = new Vector3(position.x, position.y + offset, (position.y / 1000f) + 0.001f);
         soul.transform.localScale = new Vector3(scale, scale, 1f);
@@ -194,13 +194,13 @@ public static class MediumState
         {
             _sizeLogged = true;
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Médium : âme dessinée à l'échelle {scale:0.00}, haute de {MediumRules.SoulDrawnHeight * scale:0.00} " +
-                $"(moitié d'un personnage, compté {MediumRules.CrewmateHeight:0.00}), centre à {offset:0.00} du point de la mort.");
+                $"Médium : âme dessinée à l'échelle {scale:0.00}, corps haut de {MediumRules.SoulDrawnHeight * scale:0.00} " +
+                $"(moitié d'un personnage, compté {MediumRules.CrewmateHeight:0.00}), auréole au-dessus, centre de l'image à {offset:0.00} du point de la mort.");
         }
 
         var renderer = soul.AddComponent<SpriteRenderer>();
         renderer.sprite = SoulImage.LoadAsset();
-        renderer.color = new Color(1f, 1f, 1f, 0.8f);
+        renderer.color = new Color(1f, 1f, 1f, MediumRules.SoulAlpha);
         return soul;
     }
 
@@ -294,14 +294,41 @@ public static class MediumState
                 return;
             }
 
-            if (soul.Object != null) Object.Destroy(soul.Object);
+            // Elle ne se laisse plus interroger dès maintenant ; son image, elle, met 1,5 s à partir.
+            var leaving = soul.Object;
+            soul.Object = null;
             Souls.Remove(soul);
-            ProjetMogusPlugin.Logger.LogInfo($"Médium : l'âme de {victimName} s'en va (réglage « une seule question par âme ») ; il reste {Souls.Count} âme(s) à interroger.");
+            if (leaving != null) Coroutines.Start(CoLeave(leaving));
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Médium : l'âme de {victimName} s'en va (réglage « une seule question par âme ») : " +
+                (leaving != null
+                    ? $"elle monte de {MediumRules.LeaveHeight:0.00} en {MediumRules.LeaveSeconds:0.0} s, en {MediumRules.LeaveZigzags:0.#} zigzag(s) de {MediumRules.LeaveAmplitude:0.00}, et s'efface"
+                    : "elle n'était pas à l'écran, rien à animer") +
+                $" ; il reste {Souls.Count} âme(s) à interroger.");
         }
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Médium : réponse de l'âme non donnée : {exception}");
         }
+    }
+
+    // L'âme qui a répondu s'envole : elle suit MediumRules.Leave, puis elle est retirée. Une
+    // réunion qui commence la retire tout de suite.
+    private static IEnumerator CoLeave(GameObject soul)
+    {
+        var renderer = soul.GetComponent<SpriteRenderer>();
+        var origin = soul.transform.position;
+        for (var elapsed = 0f; !MediumRules.LeaveDone(elapsed); elapsed += Time.deltaTime)
+        {
+            if (soul == null || MeetingHud.Instance != null) break;
+
+            var drift = MediumRules.Leave(elapsed);
+            soul.transform.position = new Vector3(origin.x + drift.X, origin.y + drift.Y, origin.z);
+            if (renderer != null) renderer.color = new Color(1f, 1f, 1f, drift.Alpha);
+            yield return null;
+        }
+
+        if (soul != null) Object.Destroy(soul);
     }
 
     private static Soul? Find(int soulId)

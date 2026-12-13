@@ -51,6 +51,7 @@ public class NiceGuesserOptions : AbstractOptionGroup<NiceGuesserRole>
 {
     public override string GroupName => TextKeys.RoleNiceGuesser;
 
-    [ModdedNumberOption(TextKeys.NiceGuesserShots, 1, 15, 1)]
+    // 0 s'affiche « ∞ » : devinettes sans limite, comme pour le Devin maléfique.
+    [ModdedNumberOption(TextKeys.NiceGuesserShots, 0, 15, 1, MiraAPI.Utilities.MiraNumberSuffixes.None, zeroInfinity: true)]
     public float Shots { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 2;
 }

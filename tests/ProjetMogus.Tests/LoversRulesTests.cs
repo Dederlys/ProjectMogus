@@ -23,6 +23,81 @@ public static class LoversRulesTests
         tests.Add(("Amoureux : cœurs vus par le couple et les fantômes ; victoire valable pour les deux amoureux", HeartsAndWin));
         tests.Add(("Amoureux : discussion du couple en manche, jamais envoyée à tous", Chat));
         tests.Add(("Amoureux : messages lus par le couple et les fantômes seulement, sans balises", ChatReaders));
+        tests.Add(("Amoureux : animation de chagrin, vue par celui qui meurt, après l'élimination en cours", GriefWho));
+        tests.Add(("Amoureux : chagrin en 3 s, entrée, pleurs, cœur fêlé puis brisé, chute sur le ventre, fondu", GriefTimeline));
+        tests.Add(("Amoureux : les larmes tombent en s'écartant et s'effacent, seulement pendant les pleurs", GriefTears));
+    }
+
+    private static void GriefWho()
+    {
+        Check.True(GriefRules.Plays(dyingIsLocalPlayer: true), "Chez l'amoureux qui meurt");
+        Check.True(!GriefRules.Plays(dyingIsLocalPlayer: false), "Pas chez les autres joueurs");
+        Check.True(GriefRules.Waits(exileOnScreen: true), "Élimination à l'écran : on attend");
+        Check.True(!GriefRules.Waits(exileOnScreen: false), "Sinon tout de suite");
+        Check.True(!GriefRules.Done(2.99f) && GriefRules.Done(3f), "Finie au bout de 3 s");
+    }
+
+    private static void GriefTimeline()
+    {
+        Check.Near(3.0, GriefRules.Seconds, 0.0001, "Durée validée par l'utilisateur");
+
+        var start = GriefRules.At(0f);
+        Check.Near(0, start.Enter, 0.0001, "Début : hors écran");
+        Check.True(!start.Crying && start.FallAngle == 0f && start.BubbleScale == 0f && start.BubbleAlpha == 0f, "Début : ni larmes, ni bulle, debout");
+        Check.Near(1, start.Alpha, 0.0001, "Début : opaque");
+        Check.True(GriefRules.Step(0f) == GriefStep.Enter, "Début : entrée");
+
+        var crying = GriefRules.At(0.6f);
+        Check.Near(1, crying.Enter, 0.0001, "0,6 s : en place");
+        Check.True(crying.Crying && crying.Heart == GriefHeart.Whole, "0,6 s : il pleure, cœur entier");
+        Check.True(crying.BubbleScale > 0f && crying.BubbleAlpha == 1f, "0,6 s : la bulle apparaît");
+        Check.True(MathF.Abs(crying.Shake) <= 1f && crying.Sob >= 0f && crying.Sob <= 1f, "Sanglots bornés");
+        Check.True(GriefRules.Step(0.6f) == GriefStep.Cry, "0,6 s : pleurs");
+
+        Check.Near(1, GriefRules.At(0.75f).BubbleScale, 0.0001, "0,75 s : bulle à sa taille");
+        Check.True(GriefRules.At(GriefRules.CrackAt + 0.01f).Heart == GriefHeart.Cracked, "Juste après 0,84 s : cœur fêlé");
+        Check.Near(0, GriefRules.At(0.9f).HeartSplit, 0.0001, "Fêlé : moitiés encore jointes");
+
+        var broken = GriefRules.At(1.3f);
+        Check.True(broken.Heart == GriefHeart.Broken, "1,3 s : cœur brisé");
+        Check.Near(1, broken.HeartSplit, 0.0001, "1,3 s : moitiés écartées");
+        Check.Near(0, broken.FallAngle, 0.0001, "1,3 s : encore debout");
+        Check.True(GriefRules.Step(1.3f) == GriefStep.Break, "1,3 s : cœur");
+
+        var falling = GriefRules.At(1.92f);
+        Check.True(!falling.Crying, "Pendant la chute : plus de larmes");
+        Check.True(falling.FallAngle > 0f && falling.FallAngle < 90f, "1,92 s : en train de tomber");
+        Check.True(GriefRules.At(1.8f).FallAngle < falling.FallAngle, "La chute avance");
+        Check.Near(90, GriefRules.At(GriefRules.LandAt).FallAngle, 0.01, "2,16 s : à plat ventre");
+        Check.True(GriefRules.At(2.28f).FallAngle < 90f, "Petit rebond après l'atterrissage");
+        Check.Near(90, GriefRules.At(2.5f).FallAngle, 0.0001, "2,5 s : à plat, immobile");
+        Check.Near(0, GriefRules.At(2.1f).BubbleAlpha, 0.0001, "La bulle a disparu avant l'atterrissage");
+        Check.True(GriefRules.Step(2.3f) == GriefStep.Fall, "2,3 s : chute");
+
+        Check.Near(1, GriefRules.At(2.7f).Alpha, 0.0001, "2,7 s : pas encore de fondu");
+        Check.Near(0.5, GriefRules.At(2.85f).Alpha, 0.001, "2,85 s : à moitié effacé");
+        Check.Near(0, GriefRules.At(3f).Alpha, 0.0001, "3 s : effacé");
+        Check.Near(0, GriefRules.At(99f).Alpha, 0.0001, "Au-delà : reste effacé");
+        Check.True(GriefRules.Step(2.9f) == GriefStep.Fade, "2,9 s : fondu");
+    }
+
+    private static void GriefTears()
+    {
+        Check.Near(0, GriefRules.Tear(0, 1f, crying: false).Alpha, 0.0001, "Hors des pleurs : invisible");
+
+        var first = GriefRules.Tear(0, 0f, crying: true);
+        Check.Near(1, first.Alpha, 0.0001, "Départ : opaque");
+        Check.Near(0, first.Y, 0.0001, "Départ : à la hauteur de la visière");
+        Check.True(first.X < 0f && GriefRules.Tear(1, 0.01f, true).X > 0f, "Une larme de chaque côté");
+
+        var later = GriefRules.Tear(0, 0.26f, true);
+        Check.True(later.Y < first.Y, "Elle tombe");
+        Check.True(later.X < first.X, "Elle s'écarte");
+        Check.Near(0.5, later.Alpha, 0.001, "À mi-chute : à moitié effacée");
+
+        var again = GriefRules.Tear(0, GriefRules.TearSeconds + 0.01f, true);
+        Check.True(again.Alpha > 0.9f, "Elle recommence au bout de sa chute");
+        Check.True(MathF.Abs(GriefRules.Tear(2, 0f, true).Alpha - first.Alpha) > 0.1f, "Les larmes sont décalées dans le temps");
     }
 
     private static void Chat()

@@ -225,10 +225,11 @@
     <string name="ProjetMogus.Role.EvilGuesser.Intro">Guess their roles in meetings</string>
     <string name="ProjetMogus.Role.EvilGuesser.Med">In a meeting, name a player's role: right, they die; wrong, you die.</string>
     <string name="ProjetMogus.Role.EvilGuesser.Tab">The Evil Guesser is an Impostor who can name a player's role during a meeting. If the guess is right, that player dies at once; if it is wrong, the Guesser dies instead.</string>
-    <string name="ProjetMogus.Role.EvilGuesser.Wiki">The Evil Guesser is an Impostor. During the vote of a meeting, a target button shows next to each living player who is not an Impostor: it opens the list of roles that can be in the game. Clicking a role guesses it at once, with no confirmation. Right, the target dies at once, in the middle of the meeting; wrong, the Guesser dies. The number of guesses is limited for the whole game, and to one per meeting unless the host allows more. The host also sets whether a guess goes through the Medic's shield.</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Wiki">The Evil Guesser is an Impostor. During the vote of a meeting, a target button shows next to every other living player, Impostors included unless the host forbids it: it opens the list of roles that can be in the game. Clicking a role guesses it at once, with no confirmation. Right, the target dies at once, in the middle of the meeting; wrong, the Guesser dies. The number of guesses is limited for the whole game, unless the host sets it to ∞, and to one per meeting unless the host allows more. The host also sets whether a guess goes through the Medic's shield.</string>
     <string name="ProjetMogus.Role.EvilGuesser.Shots">Number of guesses</string>
     <string name="ProjetMogus.Role.EvilGuesser.MultipleShots">Several guesses per meeting</string>
     <string name="ProjetMogus.Role.EvilGuesser.IgnoreShield">Guesses ignore the Medic's shield</string>
+    <string name="ProjetMogus.Role.EvilGuesser.CanGuessImpostors">Can target Impostors</string>
 
     <!-- Modifiers: Bait -->
     <string name="ProjetMogus.Modifier.Bait">Bait</string>
@@ -419,7 +420,7 @@
     <string name="ProjetMogus.Role.NiceGuesser.Intro">Guess their roles in meetings</string>
     <string name="ProjetMogus.Role.NiceGuesser.Med">In a meeting, name a player's role: right, they die; wrong, you die.</string>
     <string name="ProjetMogus.Role.NiceGuesser.Tab">The Nice Guesser is a Crewmate who can name a player's role during a meeting. If the guess is right, that player dies at once; if it is wrong, the Guesser dies instead.</string>
-    <string name="ProjetMogus.Role.NiceGuesser.Wiki">The Nice Guesser is a Crewmate. During the vote of a meeting, a target button shows next to every other living player, teammates included: it opens the list of roles that can be in the game, except the Nice Guesser (their own). Clicking a role guesses it at once, with no confirmation. Right, the target dies at once, in the middle of the meeting; wrong, the Guesser dies. The number of guesses is set separately from the Evil Guesser's and is limited for the whole game. The other settings (one guess per meeting unless the host allows more, the Medic's shield) are the Evil Guesser's.</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Wiki">The Nice Guesser is a Crewmate. During the vote of a meeting, a target button shows next to every other living player, teammates included: it opens the list of roles that can be in the game, except the Nice Guesser (their own). Clicking a role guesses it at once, with no confirmation. Right, the target dies at once, in the middle of the meeting; wrong, the Guesser dies. The number of guesses is set separately from the Evil Guesser's and is limited for the whole game, unless the host sets it to ∞. The other settings (one guess per meeting unless the host allows more, the Medic's shield) are the Evil Guesser's.</string>
     <string name="ProjetMogus.Role.NiceGuesser.Shots">Nice Guesser shots</string>
 
     <!-- Roles: Deputy -->

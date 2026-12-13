@@ -85,6 +85,17 @@ public static class MedicRules
     public static bool HearsAttempt(bool viewerIsKiller) => viewerIsKiller;
 
     /// <summary>
+    /// Vrai si le bouton de rôle du tueur lui est rendu tout de suite après une tentative arrêtée
+    /// par le bouclier : chez le tueur seul, quand il a frappé avec un bouton du mod (« Tirer » du
+    /// Shérif, « Voler » du Voleur). Comme dans Better Other Roles : « ni mort ni délai consommé ».
+    /// MiraAPI relance le délai d'un bouton à chaque clic ; sans cela, le tueur attendait un délai
+    /// entier pour un coup qui n'a rien fait (signalé par l'utilisateur le 13 décembre 2026). Le
+    /// bouton Tuer du jeu n'est pas concerné : son délai ne part qu'après un meurtre réussi.
+    /// </summary>
+    public static bool GivesButtonBack(bool viewerIsKiller, bool struckWithRoleButton) =>
+        viewerIsKiller && struckWithRoleButton;
+
+    /// <summary>
     /// Vrai si ce joueur est prévenu (éclair) d'une tentative de meurtre arrêtée par le
     /// bouclier : le tueur toujours (il doit comprendre pourquoi rien ne s'est passé), les
     /// fantômes toujours, le Médecin et le protégé selon leurs réglages.

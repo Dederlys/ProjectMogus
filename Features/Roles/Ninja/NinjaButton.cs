@@ -123,9 +123,19 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>
 
         // Toute tentative efface la marque, réussie ou non.
         _marked = null;
-        var strike = NinjaRules.Strike(marked.Data != null && !marked.Data.IsDead);
+        var strike = NinjaRules.Strike(
+            marked.Data != null && !marked.Data.IsDead,
+            Medic.MedicShield.Protected == marked.PlayerId);
         ProjetMogusPlugin.Logger.LogInfo($"Ninja : assassinat de {NameOf(marked)} : {NinjaRules.Explain(strike)}.");
-        if (strike != NinjaStrike.Kill) return;
+        if (strike == NinjaStrike.TargetGone) return;
+
+        if (!NinjaRules.LeavesTraces(strike))
+        {
+            // Le coup part quand même, pour que le bouclier l'arrête et prévienne qui de droit ;
+            // un meurtre annulé ne téléporte pas le Ninja.
+            ninja.RpcCustomMurder(marked, resetKillTimer: true, teleportMurderer: true);
+            return;
+        }
 
         Vector2 from = ninja.transform.position;
         Vector2 to = marked.transform.position;

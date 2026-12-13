@@ -44,13 +44,15 @@ public static class GuesserRulesTests
         Check.Equal(5, GuesserRules.ShotsFor(GuesserKind.Nice, evilShots: 2, niceShots: 5), "Tirs du gentil, réglage à part");
         Check.Equal(0, GuesserRules.ShotsFor(GuesserKind.None, 2, 5), "Pas de Devin : aucun tir");
 
-        Check.True(GuesserRules.CanTarget(GuesserKind.Nice, targetIsAlive: true, targetIsSelf: false, targetIsImpostor: true), "Le gentil peut viser un imposteur");
-        Check.True(GuesserRules.CanTarget(GuesserKind.Nice, true, false, targetIsImpostor: false), "Le gentil peut viser un coéquipier");
-        Check.True(!GuesserRules.CanTarget(GuesserKind.Nice, true, targetIsSelf: true, false), "Pas lui-même");
-        Check.True(!GuesserRules.CanTarget(GuesserKind.Nice, targetIsAlive: false, false, false), "Pas un mort");
-        Check.True(!GuesserRules.CanTarget(GuesserKind.Evil, true, false, targetIsImpostor: true), "Le maléfique épargne ses coéquipiers imposteurs");
-        Check.True(GuesserRules.CanTarget(GuesserKind.Evil, true, false, targetIsImpostor: false), "Le maléfique vise un équipier");
-        Check.True(!GuesserRules.CanTarget(GuesserKind.None, true, false, false), "Sans rôle de Devin : aucune cible");
+        Check.True(GuesserRules.CanTarget(GuesserKind.Nice, targetIsAlive: true, targetIsSelf: false, targetIsImpostor: true, evilCanGuessImpostors: false), "Le gentil peut viser un imposteur, quel que soit le réglage du maléfique");
+        Check.True(GuesserRules.CanTarget(GuesserKind.Nice, true, false, targetIsImpostor: false, false), "Le gentil peut viser un coéquipier");
+        Check.True(!GuesserRules.CanTarget(GuesserKind.Nice, true, targetIsSelf: true, false, true), "Pas lui-même");
+        Check.True(!GuesserRules.CanTarget(GuesserKind.Nice, targetIsAlive: false, false, false, true), "Pas un mort");
+        Check.True(GuesserRules.CanTarget(GuesserKind.Evil, true, false, targetIsImpostor: true, evilCanGuessImpostors: true), "Le maléfique peut viser un coéquipier imposteur (défaut, comme Better Other Roles)");
+        Check.True(!GuesserRules.CanTarget(GuesserKind.Evil, true, false, targetIsImpostor: true, evilCanGuessImpostors: false), "Réglage décoché : le maléfique épargne ses coéquipiers imposteurs");
+        Check.True(GuesserRules.CanTarget(GuesserKind.Evil, true, false, targetIsImpostor: false, evilCanGuessImpostors: false), "Réglage décoché : il vise toujours un équipier");
+        Check.True(!GuesserRules.CanTarget(GuesserKind.Evil, true, targetIsSelf: true, true, true), "Le maléfique ne se vise jamais lui-même");
+        Check.True(!GuesserRules.CanTarget(GuesserKind.None, true, false, false, true), "Sans rôle de Devin : aucune cible");
 
         Check.Equal("Devin gentil", GuesserRules.Label(GuesserKind.Nice), "Libellé du journal");
     }
@@ -70,6 +72,20 @@ public static class GuesserRulesTests
         Check.True(!GuesserRules.CanShoot(guesserIsAlive: true, shotsLeft: 2, shotThisMeeting: false, multipleShots: false, votingOpen: false), "Vote pas ouvert");
         Check.True(!GuesserRules.CanShoot(guesserIsAlive: true, shotsLeft: 1, shotThisMeeting: true, multipleShots: false, votingOpen: true), "Déjà tiré dans cette réunion");
         Check.True(GuesserRules.CanShoot(guesserIsAlive: true, shotsLeft: 1, shotThisMeeting: true, multipleShots: true, votingOpen: true), "Déjà tiré, plusieurs tirs permis");
+
+        // Réglage « ∞ » : les tirs ne sont pas comptés, mais la règle d'un tir par réunion tient.
+        Check.Equal(GuesserRules.Unlimited, GuesserRules.StartingShots(0), "Réglage à 0 : sans limite");
+        Check.Equal(2, GuesserRules.StartingShots(2), "Réglage à 2, le défaut de Better Other Roles : 2 tirs");
+        Check.Equal(15, GuesserRules.StartingShots(15), "Réglage au maximum");
+        Check.Equal(1, GuesserRules.AfterShot(2), "Un tir de moins après une devinette");
+        Check.Equal(0, GuesserRules.AfterShot(1), "Dernier tir consommé");
+        Check.Equal(0, GuesserRules.AfterShot(0), "Jamais sous zéro");
+        Check.Equal(GuesserRules.Unlimited, GuesserRules.AfterShot(GuesserRules.Unlimited), "Sans limite : rien n'est décompté");
+        Check.True(GuesserRules.CanShoot(true, GuesserRules.Unlimited, shotThisMeeting: false, multipleShots: false, votingOpen: true), "Sans limite : il peut tirer");
+        Check.True(!GuesserRules.CanShoot(true, GuesserRules.Unlimited, shotThisMeeting: true, multipleShots: false, votingOpen: true), "Sans limite : toujours un seul tir par réunion");
+        Check.True(!GuesserRules.CanShoot(false, GuesserRules.Unlimited, false, false, true), "Sans limite, mais mort : plus de tir");
+        Check.Equal("illimités", GuesserRules.ShotsText(GuesserRules.Unlimited), "Journal : sans limite");
+        Check.Equal("2", GuesserRules.ShotsText(2), "Journal : nombre de tirs");
     }
 
     private static void CanTarget()

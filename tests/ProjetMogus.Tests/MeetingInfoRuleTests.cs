@@ -20,21 +20,42 @@ public static class MeetingInfoRuleTests
         tests.Add(("Réunion : écriture de la ligne, avec et sans rôle, avec et sans tâches", LineText));
         tests.Add(("Réunion : couleur du rôle au format des balises du jeu", ColorHex));
         tests.Add(("Réunion : lettre clair/sombre selon le réglage du joueur, au bout de la ligne ou seule", ToneLetter));
+        tests.Add(("Réunion : ligne réduite pour tenir dans la case de vote, jamais sous l'échelle minimale", FitInVoteArea));
     }
 
     private static void ToneLetter()
     {
-        Check.Equal("C", MeetingInfoRule.ToneLetter(settingOn: true, colorKnown: true, isLight: true, "C", "O"), "Couleur claire, en français");
-        Check.Equal("O", MeetingInfoRule.ToneLetter(true, true, isLight: false, "C", "O"), "Couleur sombre, en français");
-        Check.Equal("L", MeetingInfoRule.ToneLetter(true, true, true, "L", "D"), "Couleur claire, en anglais");
-        Check.Equal("D", MeetingInfoRule.ToneLetter(true, true, false, "L", "D"), "Couleur sombre, en anglais");
+        Check.Equal("(C)", MeetingInfoRule.ToneLetter(settingOn: true, colorKnown: true, isLight: true, "C", "O"), "Couleur claire, en français, entre parenthèses");
+        Check.Equal("(O)", MeetingInfoRule.ToneLetter(true, true, isLight: false, "C", "O"), "Couleur sombre, en français");
+        Check.Equal("(L)", MeetingInfoRule.ToneLetter(true, true, true, "L", "D"), "Couleur claire, en anglais");
+        Check.Equal("(D)", MeetingInfoRule.ToneLetter(true, true, false, "L", "D"), "Couleur sombre, en anglais");
         Check.True(MeetingInfoRule.ToneLetter(settingOn: false, true, true, "C", "O") == null, "Réglage coupé : pas de lettre");
         Check.True(MeetingInfoRule.ToneLetter(true, colorKnown: false, true, "C", "O") == null, "Couleur inconnue : pas de lettre");
 
-        Check.Equal("Shérif (3/8) · C", MeetingInfoRule.WithTone("Shérif (3/8)", "C"), "Au bout de la ligne du rôle");
-        Check.Equal("O", MeetingInfoRule.WithTone(string.Empty, "O"), "Seule quand il n'y a pas de ligne");
+        Check.Equal("Shérif (3/8) · (C)", MeetingInfoRule.WithTone("Shérif (3/8)", "(C)"), "Au bout de la ligne du rôle");
+        Check.Equal("(O)", MeetingInfoRule.WithTone(string.Empty, "(O)"), "Seule quand il n'y a pas de ligne");
         Check.Equal("Shérif", MeetingInfoRule.WithTone("Shérif", null), "Sans lettre : la ligne telle quelle");
         Check.Equal(string.Empty, MeetingInfoRule.WithTone(string.Empty, null), "Rien du tout : toujours rien");
+    }
+
+    private static void FitInVoteArea()
+    {
+        Check.Equal(1f, MeetingInfoRule.FitScale(textWidth: 1.4f, availableWidth: 2f), "La ligne tient : pas de réduction");
+        Check.Equal(1f, MeetingInfoRule.FitScale(2f, 2f), "Juste à la largeur de la case : pas de réduction");
+        Check.Equal(0.8f, MeetingInfoRule.FitScale(2.5f, 2f), "Trop large d'un quart : réduite à 80 %");
+        Check.Equal(MeetingInfoRule.MinFitScale, MeetingInfoRule.FitScale(4f, 2f), "Deux fois trop large : arrêtée à l'échelle minimale");
+        Check.Equal(1f, MeetingInfoRule.FitScale(0f, 2f), "Largeur non mesurée : échelle laissée à 1");
+        Check.Equal(1f, MeetingInfoRule.FitScale(2.5f, 0f), "Place non mesurée : échelle laissée à 1");
+
+        Check.True(!MeetingInfoRule.Overflows(2.5f, 2f, 0.8f), "Réduite à 80 %, elle tient");
+        Check.True(MeetingInfoRule.Overflows(4f, 2f, MeetingInfoRule.MinFitScale), "À l'échelle minimale, elle déborde encore");
+        Check.True(!MeetingInfoRule.Overflows(0f, 2f, 1f), "Largeur non mesurée : pas de débordement annoncé");
+
+        Check.Equal(
+            "Devin maléfique · (O) · Vert forêt",
+            MeetingInfoRule.StripTags("<color=#FF1919>Devin maléfique</color> · (O) · Vert forêt"),
+            "Journal : la ligne sans ses balises");
+        Check.Equal("(3/8)", MeetingInfoRule.StripTags("<color=#FAD934>(3/8)</color>"), "Journal : tâches seules");
     }
 
     private static void WhoSeesRoles()

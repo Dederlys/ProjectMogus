@@ -203,6 +203,9 @@ public static class LoversState
             GameSummary.DeathLog.Note(partnerId.Value, GameSummary.DeathCause.Grief, dead.PlayerId);
             if (inMeeting) GuesserMeeting.KillInMeeting(partner!);
             else CustomMurderRpc.CustomMurder(partner!, partner!, MurderResultFlags.Succeeded, false, true, false, false, false);
+
+            // Chez celui qui meurt de chagrin seulement : son personnage pleure, le cœur se brise, il tombe.
+            if (GriefRules.Plays(partner!.AmOwner)) GriefOverlay.Play(partner.Data, NameOf(dead.PlayerId));
         }
         catch (Exception exception)
         {

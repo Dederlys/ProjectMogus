@@ -178,7 +178,9 @@ foreach ($v in @(
         "$g.Roles.Deputy.DeputyOptions|Promotion|AfterMeeting"
         "$g.Roles.Deputy.DeputyOptions|KeepCuffs|false"
         "$g.Roles.Lovers.LoversOptions|Chat|true"
-        "$g.Maps.Settings.FungleSettings|BinocularsGlintDelay|2")) {
+        "$g.Maps.Settings.FungleSettings|BinocularsGlintDelay|2"
+        # Ajouté en 0.1.10 : absent du preset Default tant que le jeu n'a pas été lancé avec cette version.
+        "$g.Roles.Guesser.GuesserOptions|CanGuessImpostors|true")) {
     $section, $cle, $valeur = $v -split '\|'
     $base = Set-OuAjouteCfg $base $section $cle $valeur
 }

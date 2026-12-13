@@ -14,7 +14,8 @@ public class GuesserOptions : AbstractOptionGroup<EvilGuesserRole>
 {
     public override string GroupName => TextKeys.RoleEvilGuesser;
 
-    [ModdedNumberOption(TextKeys.GuesserShots, 1, 15, 1)]
+    // 0 s'affiche « ∞ » : devinettes sans limite (ajout du 13 décembre 2026 ; Better Other Roles va de 1 à 15).
+    [ModdedNumberOption(TextKeys.GuesserShots, 0, 15, 1, MiraAPI.Utilities.MiraNumberSuffixes.None, zeroInfinity: true)]
     public float Shots { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 2;
 
     [ModdedToggleOption(TextKeys.GuesserMultipleShots)]
@@ -22,4 +23,9 @@ public class GuesserOptions : AbstractOptionGroup<EvilGuesserRole>
 
     [ModdedToggleOption(TextKeys.GuesserIgnoreShield)]
     public bool IgnoreShield { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = true;
+
+    // Réglage du mod (Better Other Roles n'en a pas : son Devin maléfique vise tout le monde).
+    // Coché par défaut pour faire comme lui ; décoché, il épargne ses coéquipiers imposteurs.
+    [ModdedToggleOption(TextKeys.GuesserCanGuessImpostors)]
+    public bool CanGuessImpostors { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = true;
 }

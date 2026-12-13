@@ -73,7 +73,7 @@ public sealed class TricksterBoxButton : CustomActionButton
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
-    public override bool Enabled(RoleBehaviour? role) => TricksterRules.ShowsBoxButton(role is TricksterRole, TricksterState.Converted);
+    public override bool Enabled(RoleBehaviour? role) => TricksterRules.ShowsBoxButton(role is TricksterRole, TricksterState.Placed);
 
     public override bool CanUse()
     {

@@ -224,10 +224,11 @@
     <string name="ProjetMogus.Role.EvilGuesser.Intro">Devine leurs rôles en réunion</string>
     <string name="ProjetMogus.Role.EvilGuesser.Med">En réunion, annonce le rôle d'un joueur : juste, il meurt ; faux, c'est toi qui meurs.</string>
     <string name="ProjetMogus.Role.EvilGuesser.Tab">Le Devin maléfique est un imposteur qui peut annoncer le rôle d'un joueur pendant une réunion. Si c'est le bon, ce joueur meurt aussitôt ; sinon, c'est le Devin qui meurt.</string>
-    <string name="ProjetMogus.Role.EvilGuesser.Wiki">Le Devin maléfique est un imposteur. Pendant le vote d'une réunion, un bouton cible apparaît à côté de chaque joueur vivant qui n'est pas imposteur : il ouvre la liste des rôles qui peuvent être dans la partie. Un clic sur un rôle l'annonce aussitôt, sans confirmation. Juste, la cible meurt aussitôt, en pleine réunion ; faux, c'est le Devin qui meurt. Le nombre de devinettes est limité pour toute la partie, et à une par réunion sauf si l'hôte en permet plusieurs. L'hôte règle aussi si une devinette traverse le bouclier du Médecin.</string>
+    <string name="ProjetMogus.Role.EvilGuesser.Wiki">Le Devin maléfique est un imposteur. Pendant le vote d'une réunion, un bouton cible apparaît à côté de chaque autre joueur vivant, imposteurs compris sauf si l'hôte le lui interdit : il ouvre la liste des rôles qui peuvent être dans la partie. Un clic sur un rôle l'annonce aussitôt, sans confirmation. Juste, la cible meurt aussitôt, en pleine réunion ; faux, c'est le Devin qui meurt. Le nombre de devinettes est limité pour toute la partie, sauf si l'hôte le règle sur ∞, et à une par réunion sauf s'il en permet plusieurs. L'hôte règle aussi si une devinette traverse le bouclier du Médecin.</string>
     <string name="ProjetMogus.Role.EvilGuesser.Shots">Nombre de devinettes</string>
     <string name="ProjetMogus.Role.EvilGuesser.MultipleShots">Plusieurs devinettes par réunion</string>
     <string name="ProjetMogus.Role.EvilGuesser.IgnoreShield">Les devinettes ignorent le bouclier du Médecin</string>
+    <string name="ProjetMogus.Role.EvilGuesser.CanGuessImpostors">Peut viser les imposteurs</string>
 
     <!-- Modificateurs : Appât -->
     <string name="ProjetMogus.Modifier.Bait">Appât</string>
@@ -418,7 +419,7 @@
     <string name="ProjetMogus.Role.NiceGuesser.Intro">Devine leurs rôles en réunion</string>
     <string name="ProjetMogus.Role.NiceGuesser.Med">En réunion, annonce le rôle d'un joueur : juste, il meurt ; faux, c'est toi qui meurs.</string>
     <string name="ProjetMogus.Role.NiceGuesser.Tab">Le Devin gentil est un équipier qui peut annoncer le rôle d'un joueur pendant une réunion. Si c'est le bon, ce joueur meurt aussitôt ; sinon, c'est le Devin qui meurt.</string>
-    <string name="ProjetMogus.Role.NiceGuesser.Wiki">Le Devin gentil est un équipier. Pendant le vote d'une réunion, un bouton cible apparaît à côté de chaque autre joueur vivant, coéquipiers compris : il ouvre la liste des rôles qui peuvent être dans la partie, sauf le Devin gentil (c'est le sien). Un clic sur un rôle l'annonce aussitôt, sans confirmation. Juste, la cible meurt aussitôt, en pleine réunion ; faux, c'est le Devin qui meurt. Son nombre de devinettes est réglé à part de celui du Devin maléfique et limité pour toute la partie. Les autres réglages (une seule devinette par réunion sauf si l'hôte en permet plusieurs, bouclier du Médecin) sont ceux du Devin maléfique.</string>
+    <string name="ProjetMogus.Role.NiceGuesser.Wiki">Le Devin gentil est un équipier. Pendant le vote d'une réunion, un bouton cible apparaît à côté de chaque autre joueur vivant, coéquipiers compris : il ouvre la liste des rôles qui peuvent être dans la partie, sauf le Devin gentil (c'est le sien). Un clic sur un rôle l'annonce aussitôt, sans confirmation. Juste, la cible meurt aussitôt, en pleine réunion ; faux, c'est le Devin qui meurt. Son nombre de devinettes est réglé à part de celui du Devin maléfique et limité pour toute la partie, sauf si l'hôte le règle sur ∞. Les autres réglages (une seule devinette par réunion sauf si l'hôte en permet plusieurs, bouclier du Médecin) sont ceux du Devin maléfique.</string>
     <string name="ProjetMogus.Role.NiceGuesser.Shots">Tirs du Devin gentil</string>
 
     <!-- Rôles : Adjoint -->

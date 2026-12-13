@@ -4,6 +4,25 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.10] - 13 décembre 2026
+
+### Ajouté
+- **Amoureux** : quand son partenaire meurt, l'amoureux qui meurt de chagrin voit une courte animation : son personnage pleure, un cœur se brise dans une bulle, puis il tombe. Une petite mélodie de boîte à musique l'accompagne. Lui seul la voit et l'entend.
+- **Devins** : « Nombre de devinettes » et « Tirs du Devin gentil » peuvent se régler sur « ∞ », sous 1 : les devinettes ne sont plus comptées pour la partie. La valeur par défaut reste 2, et la limite d'une devinette par réunion ne change pas.
+- **Devin maléfique** : nouveau réglage « Peut viser les imposteurs », coché par défaut.
+
+### Modifié
+- **Devin maléfique** : il peut viser ses coéquipiers imposteurs, comme dans Better Other Roles. Décochez « Peut viser les imposteurs » pour qu'il les épargne comme avant.
+- **Réunions, couleur claire ou sombre** : la lettre est entre parenthèses, « (C) » ou « (O) ». Une ligne trop large sous un pseudo est réduite pour tenir dans la case.
+- **Médium** : l'âme a un nouveau dessin, un petit personnage à auréole qui flotte sous un drap. Avec « Une seule question par âme », l'âme interrogée s'envole en zigzag et s'efface.
+- **Farceur** : le bouton « Boîte » disparaît dès la dernière boîte posée. « Lumières » apparaît toujours après la réunion suivante.
+
+### Corrigé
+- **Boutons de rôle** : au début d'une partie, un bouton gardait le délai qui restait de la partie précédente. Chaque bouton part maintenant sur son délai entier, ou sur son « premier délai » pour le Pyromane et le Ninja.
+- **Médecin** : un tir du Shérif ou un vol du Voleur arrêté par le bouclier ne lance plus le délai du bouton.
+- **Médecin et Ninja** : un assassinat arrêté par le bouclier ne laisse plus de trace, ne rend plus le Ninja invisible et ne montre plus rien au protégé. La marque est perdue.
+- **Farceur** : sur Polus, une boîte posée contre la table du bouton d'urgence ne pouvait pas être empruntée. Correction à confirmer en jeu.
+
 ## [0.1.9] - 12 décembre 2026
 
 ### Ajouté
@@ -151,5 +170,9 @@ Corrections de la première soirée à quatre.
 
 Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai.
 
+[0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10
+[0.1.9]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.8...v0.1.9
+[0.1.8]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.7...v0.1.8
+[0.1.7]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/Dederlys/ProjectMogus/tree/v0.1.5

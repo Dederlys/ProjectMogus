@@ -4,7 +4,7 @@
 
 Un mod pour [Among Us](https://www.innersloth.com/games/among-us/) qui ajoute des rôles, retouche les cartes et donne à l'hôte des réglages plus fins. Il est pensé pour rester amusant en petit groupe. Textes en français et en anglais, selon la langue du jeu.
 
-> **Version de test (0.1.6).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu. Ce qui change à chaque version est dans le [journal des versions](CHANGELOG.fr.md).
+> **Version de test (0.1.10).** Le mod se joue sur PC (Steam), mais une partie des fonctions n'a pas encore été vérifiée à plusieurs. La version Android, prévue avec [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compile mais n'a jamais été lancée. iOS n'est pas prévu. Ce qui change à chaque version est dans le [journal des versions](CHANGELOG.fr.md).
 
 ## Rôles
 
@@ -69,6 +69,7 @@ Projet Mogus doit beaucoup à la communauté des mods d'Among Us.
 
 **Sons**
 - Le bruit du piège du Trappeur (`Resources/PiegeLoup.wav`) est le fichier `trapperTrap` de Better Other Roles, hérité de The Other Roles (GPL-3.0), converti en WAV 16 bits. D'après leur liste de crédits, il est fait de deux sons Freesound placés en CC0 1.0 : [Karabiner_Click_04.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457454/) de Rudmer_Rotteveel et [Steel Spring Bear Trap](https://freesound.org/people/fractionalist/sounds/644245/) de fractionalist.
+- Le son du chagrin des Amoureux (`Resources/Chagrin.wav`) est fait maison : une petite mélodie de boîte à musique calculée par `docs/propositions/chagrin-son.ps1`, sans aucun enregistrement.
 
 **Références techniques**
 - [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) et [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).

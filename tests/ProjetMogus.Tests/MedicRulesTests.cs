@@ -141,6 +141,11 @@ public static class MedicRulesTests
         // Le bruitage de refus : le tueur seul, même quand d'autres voient l'éclair.
         Check.True(MedicRules.HearsAttempt(viewerIsKiller: true), "Le tueur entend le bruitage");
         Check.True(!MedicRules.HearsAttempt(viewerIsKiller: false), "Médecin, protégé, fantôme ou autre : pas de bruitage");
+
+        // Le délai du bouton de rôle : rendu au tueur, pour un coup qui n'a rien fait.
+        Check.True(MedicRules.GivesButtonBack(viewerIsKiller: true, struckWithRoleButton: true), "Shérif ou Voleur arrêté par le bouclier : bouton rendu tout de suite");
+        Check.True(!MedicRules.GivesButtonBack(viewerIsKiller: true, struckWithRoleButton: false), "Bouton Tuer du jeu : son délai n'est pas parti, rien à rendre");
+        Check.True(!MedicRules.GivesButtonBack(viewerIsKiller: false, struckWithRoleButton: true), "Un autre joueur que le tueur : ses boutons ne bougent pas");
     }
 
     private static void SecondsSinceKill()

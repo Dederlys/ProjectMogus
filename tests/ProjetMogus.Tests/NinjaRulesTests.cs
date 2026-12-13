@@ -43,8 +43,13 @@ public static class NinjaRulesTests
 
     private static void StrikeResult()
     {
-        Check.Equal(NinjaStrike.Kill, NinjaRules.Strike(targetIsAlive: true), "Cible vivante");
-        Check.Equal(NinjaStrike.TargetGone, NinjaRules.Strike(targetIsAlive: false), "Cible déjà morte");
+        Check.Equal(NinjaStrike.Kill, NinjaRules.Strike(targetIsAlive: true, targetIsShielded: false), "Cible vivante");
+        Check.Equal(NinjaStrike.TargetGone, NinjaRules.Strike(targetIsAlive: false, targetIsShielded: false), "Cible déjà morte");
+        Check.Equal(NinjaStrike.Shielded, NinjaRules.Strike(targetIsAlive: true, targetIsShielded: true), "Cible sous le bouclier du Médecin");
+        Check.Equal(NinjaStrike.TargetGone, NinjaRules.Strike(targetIsAlive: false, targetIsShielded: true), "Morte et protégée : morte d'abord");
+        Check.True(NinjaRules.LeavesTraces(NinjaStrike.Kill), "Assassinat réussi : traces, invisibilité, téléportation");
+        Check.True(!NinjaRules.LeavesTraces(NinjaStrike.Shielded), "Arrêté par le bouclier : rien à voir, la cible ne doit pas savoir qu'un Ninja l'a visée");
+        Check.True(!NinjaRules.LeavesTraces(NinjaStrike.TargetGone), "Cible déjà morte : rien");
     }
 
     private static void InvisibilityByViewer()

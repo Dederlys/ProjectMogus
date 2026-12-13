@@ -52,12 +52,14 @@ public static class GuesserMeeting
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
-        _evilShotsLeft = (int)Options.Shots;
-        _niceShotsLeft = (int)NiceOptions.Shots;
+        _evilShotsLeft = GuesserRules.StartingShots((int)Options.Shots);
+        _niceShotsLeft = GuesserRules.StartingShots((int)NiceOptions.Shots);
         _shotThisMeeting = false;
         _failed = false;
         Buttons.Clear();
-        ProjetMogusPlugin.Logger.LogInfo($"Devin : {_evilShotsLeft} tir(s) pour le Devin maléfique et {_niceShotsLeft} pour le Devin gentil, pour cette partie (réglages).");
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Devin : tirs pour cette partie : Devin maléfique {GuesserRules.ShotsText(_evilShotsLeft)} (réglage {(int)Options.Shots}), " +
+            $"Devin gentil {GuesserRules.ShotsText(_niceShotsLeft)} (réglage {(int)NiceOptions.Shots}) ; un réglage à 0 s'affiche « ∞ » : sans limite.");
     }
 
     // --- Boutons en réunion, chez le Devin seul ----------------------------------------------
@@ -92,8 +94,11 @@ public static class GuesserMeeting
             }
 
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Devin : réunion ouverte, {made} bouton(s) cible posé(s) pour le {GuesserRules.Label(KindOf(local.Data))} ; {ShotsLeft(KindOf(local.Data))} tir(s) restant(s), " +
-                (Options.MultipleShots ? "plusieurs tirs par réunion permis." : "un seul tir par réunion."));
+                $"Devin : réunion ouverte, {made} bouton(s) cible posé(s) pour le {GuesserRules.Label(KindOf(local.Data))} ; tirs restants : {GuesserRules.ShotsText(ShotsLeft(KindOf(local.Data)))}, " +
+                (Options.MultipleShots ? "plusieurs tirs par réunion permis" : "un seul tir par réunion") +
+                (KindOf(local.Data) == GuesserKind.Evil
+                    ? (Options.CanGuessImpostors ? " ; imposteurs visables (réglage, comme Better Other Roles)." : " ; imposteurs épargnés (réglage décoché).")
+                    : "."));
         }
         catch (Exception exception)
         {
@@ -254,8 +259,8 @@ public static class GuesserMeeting
             }
 
             var kind = KindOf(local.Data);
-            if (kind == GuesserKind.Nice) _niceShotsLeft--;
-            else _evilShotsLeft--;
+            if (kind == GuesserKind.Nice) _niceShotsLeft = GuesserRules.AfterShot(_niceShotsLeft);
+            else _evilShotsLeft = GuesserRules.AfterShot(_evilShotsLeft);
             _shotThisMeeting = true;
             _nextRefresh = 0f;
 
@@ -263,7 +268,7 @@ public static class GuesserMeeting
             var outcome = GuesserRules.Resolve(entry.Role, actual);
             var dying = outcome == GuessOutcome.TargetDies ? target : local;
             ProjetMogusPlugin.Logger.LogInfo(
-                $"{GuesserRules.Label(kind)} : annonce « {entry.Name} » pour {NameOf(targetId)} : {GuesserRules.Explain(outcome)} ; reste {ShotsLeft(kind)} tir(s).");
+                $"{GuesserRules.Label(kind)} : annonce « {entry.Name} » pour {NameOf(targetId)} : {GuesserRules.Explain(outcome)} ; tirs restants : {GuesserRules.ShotsText(ShotsLeft(kind))}.");
             local.RpcGuesserShot(dying.PlayerId, targetId);
         }
         catch (Exception exception)
@@ -418,7 +423,7 @@ public static class GuesserMeeting
         if (info == null || info.Disconnected) return false;
 
         var role = info.Role;
-        return GuesserRules.CanTarget(KindOf(local.Data), !info.IsDead, targetId == local.PlayerId, role != null && role.IsImpostor);
+        return GuesserRules.CanTarget(KindOf(local.Data), !info.IsDead, targetId == local.PlayerId, role != null && role.IsImpostor, Options.CanGuessImpostors);
     }
 
     // Sorte de Devin de ce joueur : le maléfique et le gentil partagent les boutons, la fenêtre et les règles de tir.

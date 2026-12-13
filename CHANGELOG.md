@@ -4,6 +4,25 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.10] - 2026-12-13
+
+### Added
+- **Lovers**: when their partner dies, the Lover who dies of grief sees a short animation: their character cries, a heart breaks in a speech bubble, then they fall over. A short music-box melody plays with it. Only they see and hear it.
+- **Guessers**: "Number of guesses" and "Nice Guesser shots" can be set to "∞", below 1: guesses are no longer counted for the game. The default stays 2, and the limit of one guess per meeting does not change.
+- **Evil Guesser**: new setting "Can target Impostors", on by default.
+
+### Changed
+- **Evil Guesser**: they can target their fellow Impostors, as in Better Other Roles. Turn "Can target Impostors" off to spare them as before.
+- **Meetings, light or dark colour**: the letter is in brackets, "(L)" or "(D)". A line too wide under a name is shrunk to fit the box.
+- **Medium**: the soul has a new drawing, a small haloed character floating under a sheet. With "Only one question per soul", the questioned soul flies up in a zigzag and fades out.
+- **Trickster**: the "Box" button disappears as soon as the last box is placed. "Lights" still appears after the next meeting.
+
+### Fixed
+- **Role buttons**: at the start of a game, a button kept the cooldown left over from the previous game. Each button now starts on its full cooldown, or on its "first cooldown" for the Arsonist and the Ninja.
+- **Medic**: a Sheriff shot or a Thief steal stopped by the shield no longer starts the button's cooldown.
+- **Medic and Ninja**: an assassination stopped by the shield no longer leaves a trace, no longer makes the Ninja invisible and no longer shows anything to the shielded player. The mark is lost.
+- **Trickster**: on Polus, a box placed against the emergency button table could not be used. Fix to be confirmed in game.
+
 ## [0.1.9] - 2026-12-12
 
 ### Added
@@ -151,5 +170,9 @@ Fixes after the first evening with four players.
 
 First version sent to testers: 24 roles, 4 modifiers and the Lovers, random map selection, per-map settings, test tools and test presets.
 
+[0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10
+[0.1.9]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.8...v0.1.9
+[0.1.8]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.7...v0.1.8
+[0.1.7]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/Dederlys/ProjectMogus/tree/v0.1.5

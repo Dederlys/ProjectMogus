@@ -83,7 +83,7 @@ Réglages : « Rôle de l'hôte » sur Devin maléfique ; joueur de test n° 1 f
 - [ ] Régler plus de 15 rôles au-dessus de zéro dans l'onglet Rôles. Regarder : **liste qui défile** à la molette (une rangée par cran), en la faisant glisser (souris, doigt sur Android) et par la barre à droite ; les rangées s'effacent proprement en haut et en bas ; le dernier rôle est atteignable.
 - [ ] **Faire glisser la liste en partant d'une case : aucun tir.** Si ça rate, le dire tout de suite. Journal : « clic ignoré sur la case…, c'était un défilement ».
 - [ ] (B3.3 et B3.5 validés seul le 8 décembre ; reste chez les autres joueurs) Devinette juste puis devinette fausse : **bruit de meurtre** dans les deux cas, chez tous les joueurs.
-- [ ] Bouclier : hôte Médecin, « Bouclier » sur Test 1 ; bouton « Rôle » → Devin maléfique ; en réunion, deviner juste sur Test 1. Avec « Les devinettes ignorent le bouclier du Médecin » : il meurt ; décoché : éclair, rien ne se passe, devinette non comptée.
+- [x] Bouclier : hôte Médecin, « Bouclier » sur Test 1 ; bouton « Rôle » → Devin maléfique ; en réunion, deviner juste sur Test 1. Avec « Les devinettes ignorent le bouclier du Médecin » : il meurt ; décoché : éclair, rien ne se passe, devinette non comptée. (Validé le 13 décembre, version 0.1.9.)
 
 ### Voleur (changement de rôle en pleine partie : une première)
 
@@ -127,7 +127,7 @@ Réglages : « Rôle de l'hôte » sur Poseur de bombe ; 2 imposteurs, 9 joueurs
 - [ ] Commencer à désamorcer 3 s avant l'explosion : une seule issue (désamorcée ou explosion), noter laquelle.
 - [ ] Près de la bombe, ouvrir la carte, puis une tâche (si on en a une à portée). Regarder : « Désamorcer » ne se montre pas par-dessus ; il revient une fois la carte ou la tâche fermée.
 - [ ] Appât et Sanglant à 100 % : un Appât tué par la bombe n'est signalé par personne ; un Sanglant tué par la bombe ne laisse pas de traînée.
-- [ ] Bouclier : hôte Médecin, « Bouclier » sur un joueur de test ; « Rôle » → Poseur de bombe ; bombe sur lui et un voisin. Regarder : le protégé survit, le voisin meurt.
+- [x] Bouclier : hôte Médecin, « Bouclier » sur un joueur de test ; « Rôle » → Poseur de bombe ; bombe sur lui et un voisin. Regarder : le protégé survit, le voisin meurt. (Validé le 13 décembre, version 0.1.9.)
 - [ ] « L'hôte est l'un des Amoureux » et « Les deux amoureux meurent ensemble » : bombe sur le partenaire seul. Regarder : l'hôte meurt aussi ; partenaire et hôte dans le rayon : pas de boucle.
 
 ### Échangeur
@@ -188,7 +188,7 @@ Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » s
 - [x] (C6.1, validé par l'utilisateur le 7 décembre, 0.1.2) Début de partie : ligne « ♥ Amoureux de X » en bas, cœur rose après les deux pseudos, en jeu et en réunion (le caractère ♥ doit s'afficher).
 - [ ] Tuer deux joueurs qui ne sont ni le partenaire ni l'autre imposteur (4 vivants, 2 imposteurs). Regarder : pas de victoire des imposteurs tant que le couple vit.
 - [x] (C6.2, validé par l'utilisateur le 7 décembre, 0.1.2) Tuer un joueur de plus (3 vivants). Regarder : écran de fin rose, « Les Amoureux gagnent ».
-- [ ] « Les deux amoureux meurent ensemble » coché : tuer son partenaire. Regarder : l'hôte meurt aussi, deux corps, pas de boucle ; « n'a pas survécu à X ».
+- [x] « Les deux amoureux meurent ensemble » coché : tuer son partenaire. Regarder : l'hôte meurt aussi, deux corps, pas de boucle ; « n'a pas survécu à X ». (Validé le 13 décembre, version 0.1.9.)
 - [ ] Même réglage, « Comme l'hôte », voter contre le partenaire. Regarder : l'hôte meurt aussi, sans corps.
 
 ### Pyromane
@@ -204,10 +204,10 @@ Réglages : « Rôle de l'hôte » sur Pyromane, 3 joueurs de test.
 
 Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de test.
 
-- [ ] Tuer un joueur de test ; « Rôle » → Médium ; appeler une réunion. Après : l'âme apparaît là où il est tombé, haute comme la moitié d'un personnage (modifié le 12 décembre ; journal : « âme dessinée à l'échelle 0,43… »), derrière les joueurs.
+- [x] Tuer un joueur de test ; « Rôle » → Médium ; appeler une réunion. Après : l'âme apparaît là où il est tombé, haute comme la moitié d'un personnage (modifié le 12 décembre ; journal : « âme dessinée à l'échelle 0,43… »), derrière les joueurs. (Validé le 13 décembre, version 0.1.9.)
 - [ ] (C8.1, modifié le 12 décembre) « Interroger » à côté de l'âme : rester 1 s ; s'éloigner annule. En bas de l'écran, seulement « L'âme de … a répondu », 5 s, sans la réponse ; la réponse n'est écrite que dans sa discussion, à la réunion suivante, chez lui seul (« mort il y a N s » compté jusqu'à la réunion). Journal : « Réponse gardée pour sa discussion… », puis « réponse écrite dans sa discussion… ». Par défaut, l'âme reste et répond de nouveau, comme dans Better Other Roles ; journal : « l'âme de … reste ».
 - [ ] « Chance que l'âme réponde par une blague » à 50 %, « Chance d'une information en plus » à 100 % : plusieurs âmes, plusieurs sortes de réponses ; « Une seule question par âme » : l'âme s'en va après sa réponse.
-- [ ] (C13.5, nouveau le 12 décembre) Onglet « Projet Mogus » des options du jeu, « Couleur claire ou sombre » (actif par défaut) : en réunion, sous chaque pseudo, « C » ou « O » (« L » ou « D » en anglais), au bout de la ligne du rôle s'il y en a une ; même classement que l'indice de couleur du Médium. Journal : « Réunion : ligne sous les pseudos (… lettre clair/sombre (C/O) = oui) ».
+- [x] (C13.5, nouveau le 12 décembre) Onglet « Projet Mogus » des options du jeu, « Couleur claire ou sombre » (actif par défaut) : en réunion, sous chaque pseudo, « C » ou « O » (« L » ou « D » en anglais), au bout de la ligne du rôle s'il y en a une ; même classement que l'indice de couleur du Médium. Journal : « Réunion : ligne sous les pseudos (… lettre clair/sombre (C/O) = oui) ». (Validé le 13 décembre, version 0.1.9.)
 
 ### Vautour
 
@@ -227,7 +227,7 @@ Réglages : « Rôle de l'hôte » sur Traqueur, 2 imposteurs, 9 joueurs de test
 
 - [ ] « Traquer » un joueur de test : bouton grisé ensuite ; flèche violette vers lui.
 - [ ] « Oublier le joueur suivi après une réunion » coché : bouton rendu après la réunion.
-- [ ] « Rôle » → Imposteur, tuer le joueur suivi et un autre ; « Rôle » → Traqueur. Regarder : flèche vers le corps du suivi (si le suivi est oublié au changement de rôle, le noter) ; « Corps » : délai 30 s, une flèche blanche par corps pendant 5 s, décompte sur le bouton.
+- [x] « Rôle » → Imposteur, tuer le joueur suivi et un autre ; « Rôle » → Traqueur. Regarder : flèche vers le corps du suivi (si le suivi est oublié au changement de rôle, le noter) ; « Corps » : délai 30 s, une flèche blanche par corps pendant 5 s, décompte sur le bouton. (Validé le 13 décembre, version 0.1.9.)
 
 ### Détective
 
@@ -235,7 +235,7 @@ Réglages : « Rôle de l'hôte » sur Détective, 2 imposteurs, 9 joueurs de te
 
 - [ ] Empreintes sous chaque joueur, même immobile, à sa couleur ; sous les joueurs, au-dessus du sol ; taille ; effacement en 5 s.
 - [ ] « Empreintes anonymes » : empreintes grises. Pas d'empreinte en réunion.
-- [ ] « Rôle » → Imposteur, tuer ; « Rôle » → Détective ; signaler tout de suite : « Rapport du corps : … couleur claire/sombre. » Avec « Le rapport donne le nom du tueur jusqu'à » au-dessus de 0 : le nom. Un corps de plus de 20 s : « trop ancien ».
+- [x] « Rôle » → Imposteur, tuer ; « Rôle » → Détective ; signaler tout de suite : « Rapport du corps : … couleur claire/sombre. » Avec « Le rapport donne le nom du tueur jusqu'à » au-dessus de 0 : le nom. Un corps de plus de 20 s : « trop ancien ». (Validé le 13 décembre, version 0.1.9.)
 
 ### Médecin
 
@@ -245,8 +245,8 @@ Réglages : « Rôle de l'hôte » sur Médecin, 2 imposteurs, 9 joueurs de test
 - [ ] « Rôle » → Imposteur, tuer le protégé. Regarder : meurtre annulé, éclair bleu, nouvel essai possible aussitôt. (D31, à revoir en 0.1.3) Cliquer très vite une trentaine de fois : l'écran redevient normal moins d'une seconde après le dernier clic ; refaire pendant un sabotage du réacteur : le voile rouge du jeu continue, puis s'arrête avec lui.
 - [ ] (C9.4, C9.5) Même chose en Shérif (« Tirer », sur un protégé **imposteur** : sur un innocent, c'est le Shérif qui meurt) et en Ninja (« Assassiner ») : annulé ; le Ninja ne se téléporte pas (regarder ses traces).
 - [ ] « Rôle » → Chasseur de primes : le protégé n'est jamais la prime.
-- [ ] Tuer un autre joueur (en Imposteur), « Rôle » → Médecin, signaler : « Rapport du Médecin : X a été tué il y a N s. » dans sa discussion.
-- [ ] « Le bouclier agit » sur Après une réunion : meurtre possible avant la réunion, plus après ; sur Tout de suite, vu après une réunion : contour seulement après la réunion.
+- [x] Tuer un autre joueur (en Imposteur), « Rôle » → Médecin, signaler : « Rapport du Médecin : X a été tué il y a N s. » dans sa discussion. (Validé le 13 décembre, version 0.1.9.)
+- [x] « Le bouclier agit » sur Après une réunion : meurtre possible avant la réunion, plus après ; sur Tout de suite, vu après une réunion : contour seulement après la réunion. (Validé le 13 décembre, version 0.1.9.)
 
 ### Ingénieur
 

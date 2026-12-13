@@ -16,3 +16,6 @@ TestResults/
 # Journaux et rapports des testeurs : données personnelles
 /beta-tests/
 *.log
+
+# Propositions de sons : refaites par docs/propositions/chagrin-son.ps1
+/docs/propositions/*.wav

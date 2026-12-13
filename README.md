@@ -4,7 +4,7 @@
 
 A mod for [Among Us](https://www.innersloth.com/games/among-us/) that adds roles, tweaks the maps and gives the host finer control over the settings. It is designed to stay fun in small groups. In-game text is available in English and French, following the game's language.
 
-> **Test version (0.1.6).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned. What changed in each version is in the [changelog](CHANGELOG.md).
+> **Test version (0.1.10).** The mod is playable on PC (Steam), but some features have not been checked in multiplayer yet. The Android version, planned through [Starlight](https://allofus.dev/guides/starlight-dev-guide/), compiles but has never been run. iOS is not planned. What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Roles
 
@@ -71,6 +71,7 @@ Projet Mogus owes a lot to the Among Us modding community.
 
 **Sounds**
 - The Trapper's trap sound (`Resources/PiegeLoup.wav`) is the `trapperTrap` file from Better Other Roles, inherited from The Other Roles (GPL-3.0), converted to 16-bit WAV. According to their credits list, it is made of two Freesound clips released under CC0 1.0: [Karabiner_Click_04.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457454/) by Rudmer_Rotteveel and [Steel Spring Bear Trap](https://freesound.org/people/fractionalist/sounds/644245/) by fractionalist.
+- The Lovers' grief sound (`Resources/Chagrin.wav`) is home-made: a short music-box melody computed by `docs/propositions/chagrin-son.ps1`, with no recording involved.
 
 **Technical references**
 - [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) and [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).

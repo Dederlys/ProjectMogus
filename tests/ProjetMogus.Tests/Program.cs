@@ -42,6 +42,7 @@ public static class Program
         ThiefRulesTests.Register(tests);
         PortalRulesTests.Register(tests);
         TricksterRulesTests.Register(tests);
+        ButtonStartRulesTests.Register(tests);
         BloodyRulesTests.Register(tests);
         LighterRulesTests.Register(tests);
         DeputyRulesTests.Register(tests);

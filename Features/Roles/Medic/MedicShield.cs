@@ -7,8 +7,11 @@ using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Events.Vanilla.Meeting;
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
+using MiraAPI.Roles;
 using ProjetMogus.Localization;
 using ProjetMogus.Features.Maps.Layout;
+using ProjetMogus.Features.Roles.Sheriff;
+using ProjetMogus.Features.Roles.Thief;
 using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
@@ -92,10 +95,47 @@ public static class MedicShield
                 (hears ? ", bruitage de refus joué ici (le tueur seul l'entend)." : ", pas de bruitage ici (le tueur seul l'entend)."));
             if (sees) ScreenFlash.Show(MedicRole.ShieldColor, 0.6f);
             if (hears) DenySound.Play("bouclier du Médecin");
+            if (local.PlayerId == killer.PlayerId) Coroutines.Start(CoGiveButtonBack());
         }
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Médecin : tentative de meurtre non signalée : {exception}");
+        }
+    }
+
+    // Une image plus tard : MiraAPI relance le délai du bouton juste après le clic, et chez
+    // l'hôte ce signal arrive pendant le clic lui-même.
+    private static IEnumerator CoGiveButtonBack()
+    {
+        yield return null;
+        GiveButtonBack();
+    }
+
+    // Chez le tueur : son bouton de rôle redevient utilisable, le coup n'a rien fait.
+    private static void GiveButtonBack()
+    {
+        try
+        {
+            var local = PlayerControl.LocalPlayer;
+            if (local == null || local.Data == null) return;
+
+            var roleType = local.Data.RoleType;
+            var isSheriff = roleType == RoleId.GetType<SheriffRole>();
+            var isThief = roleType == RoleId.GetType<ThiefRole>();
+            if (!MedicRules.GivesButtonBack(viewerIsKiller: true, isSheriff || isThief))
+            {
+                ProjetMogusPlugin.Logger.LogInfo("Médecin : le tueur n'a pas frappé avec « Tirer » ni « Voler » : aucun délai de bouton à rendre.");
+                return;
+            }
+
+            if (isSheriff) CustomButtonSingleton<SheriffShootButton>.Instance.SetTimer(0f);
+            else CustomButtonSingleton<ThiefStealButton>.Instance.SetTimer(0f);
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Médecin : meurtre arrêté par le bouclier, le bouton « {(isSheriff ? "Tirer" : "Voler")} » est rendu tout de suite (aucun délai consommé, comme dans Better Other Roles).");
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Médecin : bouton du tueur non rendu après un meurtre arrêté par le bouclier : {exception}");
         }
     }
 

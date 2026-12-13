@@ -12,7 +12,8 @@ public static class TricksterRulesTests
         tests.Add(("Farceur : pose trois boîtes, qui deviennent des évents en boucle à la fin de la réunion suivante", Boxes));
         tests.Add(("Farceur : boîtes vues de lui seul avant conversion, évents utilisables par lui seul", SeeAndUse));
         tests.Add(("Farceur : lumières coupées après conversion ; les imposteurs et les morts gardent leur vue", Lights));
-        tests.Add(("Farceur : « Lumières » remplace « Boîte » après conversion, jamais les deux", OneButton));
+        tests.Add(("Farceur : « Boîte » disparaît à la dernière boîte, « Lumières » vient après conversion, jamais les deux", OneButton));
+        tests.Add(("Farceur : évent de boîte à portée sans regarder les murs ; désigné au bouton si le jeu ne propose rien", BoxVentReach));
         tests.Add(("Farceur : lumières coupées une seule fois par partie", LightsOnce));
         tests.Add(("Farceur : le noir vient et repart progressivement, plus vite qu'une panne du jeu", LightsFade));
     }
@@ -72,11 +73,24 @@ public static class TricksterRulesTests
 
     private static void OneButton()
     {
-        Check.True(TricksterRules.ShowsBoxButton(isTrickster: true, converted: false), "Avant conversion : « Boîte »");
-        Check.True(!TricksterRules.ShowsLightsButton(isTrickster: true, converted: false), "Avant conversion : pas « Lumières »");
-        Check.True(!TricksterRules.ShowsBoxButton(isTrickster: true, converted: true), "Après conversion : plus « Boîte »");
+        Check.True(TricksterRules.ShowsBoxButton(isTrickster: true, placed: 0), "Aucune boîte posée : « Boîte »");
+        Check.True(TricksterRules.ShowsBoxButton(isTrickster: true, placed: 2), "Il en reste une à poser : « Boîte »");
+        Check.True(!TricksterRules.ShowsBoxButton(isTrickster: true, placed: 3), "Dernière boîte posée : « Boîte » disparaît tout de suite");
+        Check.True(!TricksterRules.ShowsLightsButton(isTrickster: true, converted: false), "Avant conversion : pas « Lumières » (aucun bouton entre la dernière boîte et la réunion)");
         Check.True(TricksterRules.ShowsLightsButton(isTrickster: true, converted: true), "Après conversion : « Lumières »");
-        Check.True(!TricksterRules.ShowsBoxButton(false, false) && !TricksterRules.ShowsLightsButton(false, true), "Autre rôle : aucun des deux");
+        Check.True(!TricksterRules.ShowsBoxButton(false, 0) && !TricksterRules.ShowsLightsButton(false, true), "Autre rôle : aucun des deux");
+    }
+
+    private static void BoxVentReach()
+    {
+        Check.True(TricksterRules.ReachesBoxVent(couldUse: true, distance: 0.3f, usableDistance: 0.75f), "À portée");
+        Check.True(TricksterRules.ReachesBoxVent(true, 0.75f, 0.75f), "Juste à la distance d'usage");
+        Check.True(!TricksterRules.ReachesBoxVent(true, 0.8f, 0.75f), "Trop loin");
+        Check.True(!TricksterRules.ReachesBoxVent(couldUse: false, 0f, 0.75f), "Ne peut pas emprunter d'évent (mort, immobilisé)");
+
+        Check.True(TricksterRules.TakesVentTarget(boxVentInReach: true, gameHasVentTarget: false), "Le jeu ne propose rien : le mod désigne la boîte");
+        Check.True(!TricksterRules.TakesVentTarget(true, gameHasVentTarget: true), "Le jeu propose déjà un évent : on le laisse");
+        Check.True(!TricksterRules.TakesVentTarget(boxVentInReach: false, false), "Aucune boîte à portée");
     }
 
     private static void LightsOnce()

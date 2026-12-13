@@ -35,6 +35,13 @@ public static class MeetingInfoPatches
     // Position d'origine du pseudo de chaque zone de vote, pour le remettre en place.
     private static readonly Dictionary<int, Vector3> NamePositions = new();
 
+    // Échelle d'origine de chaque ligne, et dernière mesure de sa largeur dans la case.
+    private static readonly Dictionary<int, Vector3> LabelScales = new();
+    private static readonly Dictionary<int, FitResult> Fits = new();
+
+    // Marge gardée de chaque côté de la ligne, en unités de l'écran de réunion.
+    private const float EdgeMargin = 0.08f;
+
     private static float _nextRefresh;
     private static string _lastJournal = string.Empty;
     private static bool _failed;
@@ -44,6 +51,8 @@ public static class MeetingInfoPatches
     public static void AfterStart()
     {
         NamePositions.Clear();
+        LabelScales.Clear();
+        Fits.Clear();
         _nextRefresh = 0f;
         _lastJournal = string.Empty;
         _failed = false;
@@ -107,7 +116,7 @@ public static class MeetingInfoPatches
         var why = MeetingInfoRule.Explain(viewerIsDead, settings)
             + $" ; lettre clair/sombre ({lightLetter}/{darkLetter}) = {(tone ? "oui" : "non")}";
         var journal = shown.Count > 0
-            ? $"Réunion : ligne sous les pseudos ({why}) : {string.Join(" ; ", shown)}."
+            ? $"Réunion : ligne sous les pseudos ({why}) : {string.Join(" ; ", shown)}. Place dans la case : {DescribeFit()}."
             : $"Réunion : rien sous les pseudos ({why}).";
         if (journal == _lastJournal) return;
 
@@ -232,6 +241,7 @@ public static class MeetingInfoPatches
 
         if (rich.Length == 0)
         {
+            Fits.Remove(key);
             if (label == null || !label.gameObject.activeSelf) return;
 
             label.gameObject.SetActive(false);
@@ -250,6 +260,7 @@ public static class MeetingInfoPatches
             label.fontSize *= LabelScale;
             label.fontSizeMax *= LabelScale;
             label.fontSizeMin = Mathf.Min(label.fontSizeMin, label.fontSizeMax);
+            label.enableWordWrapping = false;
             label.color = Color.white;
         }
 
@@ -259,6 +270,59 @@ public static class MeetingInfoPatches
             nameText.transform.localPosition = namePosition + (Vector3.up * NameRise);
         }
 
-        if (label.text != rich) label.text = rich;
+        if (label.text == rich && Fits.ContainsKey(key)) return;
+
+        label.text = rich;
+        Fit(area, label, key, rich);
     }
+
+    /// <summary>
+    /// Réduit la ligne si elle dépasse de la case de vote. La place est mesurée à l'écran : du
+    /// centre de la ligne au bord droit de la case, des deux côtés (le texte est centré, et le
+    /// personnage occupe la gauche de la case sur la même largeur), moins une marge.
+    /// </summary>
+    private static void Fit(PlayerVoteArea area, TextMeshPro label, int key, string rich)
+    {
+        if (!LabelScales.TryGetValue(key, out var baseScale))
+        {
+            baseScale = label.transform.localScale;
+            LabelScales[key] = baseScale;
+        }
+
+        label.transform.localScale = baseScale;
+        label.ForceMeshUpdate(true);
+
+        var bounds = label.textBounds;
+        var left = label.transform.TransformPoint(bounds.min).x;
+        var right = label.transform.TransformPoint(bounds.max).x;
+        var width = right - left;
+        var background = area.Background;
+        var available = background != null ? (2f * (background.bounds.max.x - ((left + right) / 2f))) - (2f * EdgeMargin) : 0f;
+
+        var scale = MeetingInfoRule.FitScale(width, available);
+        if (scale < 1f) label.transform.localScale = baseScale * scale;
+        Fits[key] = new FitResult(MeetingInfoRule.StripTags(rich), width, available, scale);
+    }
+
+    // La ligne la plus serrée de la réunion, pour le journal : sa largeur, la place, l'échelle.
+    private static string DescribeFit()
+    {
+        FitResult? worst = null;
+        foreach (var fit in Fits.Values)
+        {
+            if (fit.Available <= 0f || fit.Width <= 0f) continue;
+            if (worst == null || fit.Width / fit.Available > worst.Value.Width / worst.Value.Available) worst = fit;
+        }
+
+        if (worst is not { } found) return "largeur des lignes non mesurée";
+
+        var verdict = found.Scale >= 1f
+            ? "elle tient sans réduction"
+            : MeetingInfoRule.Overflows(found.Width, found.Available, found.Scale)
+                ? $"réduite à {found.Scale * 100f:0} %, le minimum : elle déborde encore de la case"
+                : $"réduite à {found.Scale * 100f:0} % pour tenir";
+        return $"ligne la plus large « {found.Text} » : {found.Width:0.00} pour {found.Available:0.00} de place, {verdict}";
+    }
+
+    private readonly record struct FitResult(string Text, float Width, float Available, float Scale);
 }

@@ -40,6 +40,11 @@ public static class TricksterState
 
     private static readonly List<(Vector2 Position, GameObject? Object, SpriteRenderer? Renderer)> Boxes = new();
     private static readonly HashSet<int> BoxVentIds = new();
+    private static readonly List<Vent> BoxVents = new();
+    // Évents de boîte déjà expliqués au journal : acceptés malgré un obstacle, ou désignés au bouton par le mod.
+    private static readonly HashSet<int> WallLogged = new();
+    private static readonly HashSet<int> TargetLogged = new();
+    private static bool _ventFailed;
 
     private static bool _converted;
     // Boîtes converties : « Lumières » doit prendre la place de « Boîte » à la reprise de la manche.
@@ -84,6 +89,10 @@ public static class TricksterState
         // Les évents créés appartiennent à la carte précédente : elle les a emportés avec elle.
         Boxes.Clear();
         BoxVentIds.Clear();
+        BoxVents.Clear();
+        WallLogged.Clear();
+        TargetLogged.Clear();
+        _ventFailed = false;
         _converted = false;
         _refreshHud = false;
         _lightsUsed = false;
@@ -124,6 +133,9 @@ public static class TricksterState
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Farceur : boîte {Boxes.Count} sur {TricksterRules.BoxCount} posée par {NameOf(trickster)} en ({position.x:0.0} ; {position.y:0.0})" +
                 (Boxes.Count == TricksterRules.BoxCount ? " ; elles deviendront des évents à la fin de la prochaine réunion." : "."));
+
+            // Dernière boîte : MiraAPI doit relire quels boutons afficher, « Boîte » disparaît.
+            if (Boxes.Count == TricksterRules.BoxCount) _refreshHud = true;
         }
         catch (Exception exception)
         {
@@ -189,6 +201,7 @@ public static class TricksterState
                 // L'évent garde son fonctionnement mais pas son dessin : c'est la boîte qu'on voit.
                 if (vent.myRend != null) vent.myRend.enabled = false;
                 BoxVentIds.Add(vent.Id);
+                BoxVents.Add(vent);
                 made.Add(vent);
             }
 
@@ -225,11 +238,104 @@ public static class TricksterState
     public static void AfterVentCanUse(Vent __instance, NetworkedPlayerInfo pc, ref bool canUse, ref bool couldUse, ref float __result)
     {
         if (BoxVentIds.Count == 0 || !BoxVentIds.Contains(__instance.Id)) return;
-        if (TricksterRules.CanUseBoxVent(TricksterRole.Is(pc))) return;
+        if (!TricksterRules.CanUseBoxVent(TricksterRole.Is(pc)))
+        {
+            canUse = false;
+            couldUse = false;
+            __result = float.MaxValue;
+            return;
+        }
 
-        canUse = false;
-        couldUse = false;
-        __result = float.MaxValue;
+        // Le Farceur : le jeu refuse un évent dès que quelque chose se trouve entre lui et l'évent.
+        // Une boîte est posée là où il se tenait : être à portée suffit.
+        if (canUse || _ventFailed) return;
+
+        try
+        {
+            var player = pc != null ? pc.Object : null;
+            if (player == null || player.Collider == null) return;
+
+            Vector2 center = player.Collider.bounds.center;
+            Vector2 position = __instance.transform.position;
+            var distance = Vector2.Distance(center, position);
+            // Comme le jeu : vivant, et libre de bouger ou déjà dans un évent.
+            var able = couldUse && !pc!.IsDead && (player.CanMove || player.inVent);
+            if (!TricksterRules.ReachesBoxVent(able, distance, __instance.UsableDistance)) return;
+
+            canUse = true;
+            __result = distance;
+            if (!WallLogged.Add(__instance.Id)) return;
+
+            var between = new List<string>();
+            foreach (var hit in Physics2D.LinecastAll(center, position, Constants.ShipOnlyMask))
+            {
+                var collider = hit.collider;
+                if (collider == null || collider == player.Collider) continue;
+
+                between.Add($"{collider.name} (couche {LayerMask.LayerToName(collider.gameObject.layer)}{(collider.isTrigger ? ", zone de contact" : string.Empty)})");
+            }
+
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Farceur : le jeu refusait l'évent n° {__instance.Id} (boîte en ({position.x:0.0} ; {position.y:0.0})) à {NameOf(player)}, pourtant à {distance:0.00} de lui " +
+                $"(portée {__instance.UsableDistance:0.00}) ; entre les deux : {(between.Count > 0 ? string.Join(", ", between) : "rien trouvé sur la couche des murs")}. " +
+                "Accepté quand même : la boîte a été posée là où il se tenait. (Dit une fois par boîte.)");
+        }
+        catch (Exception exception)
+        {
+            _ventFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Farceur : portée de l'évent de boîte non recalculée, règle du jeu gardée pour cette partie : {exception}");
+        }
+    }
+
+    // Chez le Farceur : si le jeu ne propose aucun évent alors qu'il est à portée d'une de ses
+    // boîtes (ou dedans), le bouton « Évent » la reçoit pour cible. Le jeu choisit sa cible parmi
+    // les objets utilisables qu'il trouve autour du joueur, dans un tableau de taille fixe.
+    [HarmonyPostfix]
+    [HarmonyPriority(Priority.Last)]
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    public static void AfterPlayerFixedUpdate(PlayerControl __instance)
+    {
+        if (!_converted || _ventFailed || BoxVents.Count == 0 || !__instance.AmOwner) return;
+
+        try
+        {
+            var data = __instance.Data;
+            if (data == null || data.IsDead || MeetingHud.Instance != null || !TricksterRole.Is(data)) return;
+
+            var hud = HudManager.Instance;
+            var button = hud != null ? hud.ImpostorVentButton : null;
+            if (button == null) return;
+
+            Vent? best = null;
+            var bestDistance = float.MaxValue;
+            foreach (var vent in BoxVents)
+            {
+                if (vent == null) continue;
+
+                var distance = vent.CanUse(data, out var canUse, out _);
+                if (!canUse || distance >= bestDistance) continue;
+
+                best = vent;
+                bestDistance = distance;
+            }
+
+            if (!TricksterRules.TakesVentTarget(best != null, button.currentTarget != null)) return;
+
+            button.SetTarget(best);
+            if (!TargetLogged.Add(best!.Id)) return;
+
+            var around = Physics2D.OverlapCircleAll(__instance.GetTruePosition(), __instance.MaxReportDistance, Constants.Usables);
+            var slots = __instance.hitBuffer != null ? __instance.hitBuffer.Length : 0;
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Farceur : le jeu ne proposait pas l'évent n° {best.Id} à {NameOf(__instance)}, pourtant à {bestDistance:0.00} de lui{(__instance.inVent ? " (il est dans un évent)" : string.Empty)} ; " +
+                $"{(around != null ? around.Length : 0)} objet(s) utilisable(s) dans un rayon de {__instance.MaxReportDistance:0.0}, pour un tableau du jeu de {slots} place(s). " +
+                "Le mod le désigne au bouton « Évent ». (Dit une fois par boîte.)");
+        }
+        catch (Exception exception)
+        {
+            _ventFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Farceur : évent de boîte non désigné au bouton, choix du jeu gardé pour cette partie : {exception}");
+        }
     }
 
     // Coupure en cours : les joueurs qui ne sont pas imposteurs voient au minimum.
@@ -307,7 +413,9 @@ public static class TricksterState
                 if (TricksterRole.Is(local.Data))
                 {
                     __instance.SetHudActive(local, local.Data.Role, true);
-                    ProjetMogusPlugin.Logger.LogInfo("Farceur : le bouton « Lumières » prend la place de « Boîte ».");
+                    ProjetMogusPlugin.Logger.LogInfo(_converted
+                        ? "Farceur : les boîtes sont des évents, le bouton « Lumières » apparaît."
+                        : "Farceur : dernière boîte posée, le bouton « Boîte » disparaît ; « Lumières » viendra après la prochaine réunion.");
                 }
             }
         }

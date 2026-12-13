@@ -186,6 +186,7 @@ public static class TextKeys
     public const string RoleEvilGuesserWiki = "ProjetMogus.Role.EvilGuesser.Wiki";
     public const string GuesserShots = "ProjetMogus.Role.EvilGuesser.Shots";
     public const string GuesserMultipleShots = "ProjetMogus.Role.EvilGuesser.MultipleShots";
+    public const string GuesserCanGuessImpostors = "ProjetMogus.Role.EvilGuesser.CanGuessImpostors";
     public const string GuesserIgnoreShield = "ProjetMogus.Role.EvilGuesser.IgnoreShield";
     public const string RoleNiceGuesser = "ProjetMogus.Role.NiceGuesser";
     public const string RoleNiceGuesserIntro = "ProjetMogus.Role.NiceGuesser.Intro";

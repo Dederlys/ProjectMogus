@@ -73,13 +73,56 @@ public static class MeetingInfoRule
     /// <summary>
     /// Lettre qui dit si la couleur d'un joueur compte comme claire ou sombre, pour lire les
     /// indices du Médium, du Détective et du journal des portails (demande de l'utilisateur le
-    /// 12 décembre 2026 : « aucun moyen de savoir ce qui est considéré light ou dark »). Rien si
-    /// le joueur a coupé le réglage ou si la couleur du joueur est inconnue.
+    /// 12 décembre 2026 : « aucun moyen de savoir ce qui est considéré light ou dark »). Elle est
+    /// entre parenthèses (demande du 13 décembre 2026, après l'avoir vue en jeu) : « (C) ». Rien
+    /// si le joueur a coupé le réglage ou si la couleur du joueur est inconnue.
     /// </summary>
     /// <param name="lightLetter">Lettre d'une couleur claire dans la langue du jeu (« L », « C »).</param>
     /// <param name="darkLetter">Lettre d'une couleur sombre (« D », « O »).</param>
     public static string? ToneLetter(bool settingOn, bool colorKnown, bool isLight, string lightLetter, string darkLetter) =>
-        settingOn && colorKnown ? (isLight ? lightLetter : darkLetter) : null;
+        settingOn && colorKnown ? $"({(isLight ? lightLetter : darkLetter)})" : null;
+
+    /// <summary>
+    /// Plus petite échelle de la ligne : en dessous, elle ne se lit plus ; elle déborde alors de
+    /// la case plutôt que de rapetisser encore, et le journal le dit.
+    /// </summary>
+    public const float MinFitScale = 0.7f;
+
+    /// <summary>
+    /// Échelle à donner à la ligne pour qu'elle tienne dans la case de vote : 1 si elle tient,
+    /// sinon le rapport entre la place et sa largeur, sans descendre sous
+    /// <see cref="MinFitScale"/>. Un rôle au nom long, ses tâches, la lettre clair/sombre et le
+    /// nom de couleur de l'aide aux daltoniens peuvent dépasser la case (crainte de l'utilisateur
+    /// le 13 décembre 2026). Une mesure nulle ou négative laisse l'échelle à 1.
+    /// </summary>
+    /// <param name="textWidth">Largeur de la ligne à l'échelle 1.</param>
+    /// <param name="availableWidth">Place dans la case, marges retirées.</param>
+    public static float FitScale(float textWidth, float availableWidth)
+    {
+        if (textWidth <= 0f || availableWidth <= 0f || textWidth <= availableWidth) return 1f;
+
+        var scale = availableWidth / textWidth;
+        return scale < MinFitScale ? MinFitScale : scale;
+    }
+
+    /// <summary>Vrai si la ligne déborde encore de la case une fois réduite à cette échelle.</summary>
+    public static bool Overflows(float textWidth, float availableWidth, float scale) =>
+        textWidth > 0f && availableWidth > 0f && textWidth * scale > availableWidth * 1.001f;
+
+    /// <summary>La ligne sans ses balises de couleur, pour le journal.</summary>
+    public static string StripTags(string rich)
+    {
+        var plain = new System.Text.StringBuilder(rich.Length);
+        var inTag = false;
+        foreach (var character in rich)
+        {
+            if (character == '<') inTag = true;
+            else if (character == '>' && inTag) inTag = false;
+            else if (!inTag) plain.Append(character);
+        }
+
+        return plain.ToString();
+    }
 
     /// <summary>La ligne suivie de la lettre clair/sombre ; la lettre seule si la ligne est vide.</summary>
     public static string WithTone(string line, string? letter)

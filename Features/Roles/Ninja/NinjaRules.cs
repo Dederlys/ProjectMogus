@@ -10,6 +10,13 @@ public enum NinjaStrike
 
     /// <summary>La cible est déjà morte ou partie : rien ne se passe, la marque est perdue.</summary>
     TargetGone,
+
+    /// <summary>
+    /// La cible porte le bouclier du Médecin : le coup part et le bouclier l'arrête (éclair, son
+    /// de refus chez le Ninja), mais le Ninja ne bouge pas, ne devient pas invisible et ne laisse
+    /// aucune trace ; la marque est perdue.
+    /// </summary>
+    Shielded,
 }
 
 /// <summary>
@@ -43,13 +50,26 @@ public static class NinjaRules
     public static bool ShowsArrow(bool optionOn, bool localIsNinja, bool localIsAlive, bool inMeeting) =>
         optionOn && localIsNinja && localIsAlive && !inMeeting;
 
-    /// <summary>Résultat d'une tentative d'assassinat. Dans tous les cas la marque est perdue.</summary>
-    public static NinjaStrike Strike(bool targetIsAlive) => targetIsAlive ? NinjaStrike.Kill : NinjaStrike.TargetGone;
+    /// <summary>
+    /// Résultat d'une tentative d'assassinat. Dans tous les cas la marque est perdue. Une cible
+    /// sous bouclier n'est pas tuée, et l'assassinat ne laisse rien voir : avant, le Ninja
+    /// devenait invisible et posait ses deux traces, dont une sous la cible, qui apprenait ainsi
+    /// qu'un Ninja l'avait visée (signalé par l'utilisateur le 13 décembre 2026 : « Pas bon du
+    /// tout »). Better Other Roles : « cible morte ou protégée : rien ne se passe ».
+    /// </summary>
+    public static NinjaStrike Strike(bool targetIsAlive, bool targetIsShielded) =>
+        !targetIsAlive ? NinjaStrike.TargetGone : targetIsShielded ? NinjaStrike.Shielded : NinjaStrike.Kill;
+
+    /// <summary>Vrai si l'assassinat montre quelque chose : traces, invisibilité, téléportation. Seulement s'il tue.</summary>
+    public static bool LeavesTraces(NinjaStrike strike) => strike == NinjaStrike.Kill;
 
     /// <summary>Le résultat en clair, pour le journal.</summary>
-    public static string Explain(NinjaStrike strike) => strike == NinjaStrike.Kill
-        ? "la cible est vivante : trace au départ, invisibilité, téléportation et meurtre, trace à l'arrivée"
-        : "la cible est déjà morte ou partie : rien ne se passe, la marque est perdue";
+    public static string Explain(NinjaStrike strike) => strike switch
+    {
+        NinjaStrike.Kill => "la cible est vivante : trace au départ, invisibilité, téléportation et meurtre, trace à l'arrivée",
+        NinjaStrike.Shielded => "la cible porte le bouclier du Médecin : le coup part et le bouclier l'arrête ; ni trace, ni invisibilité, ni téléportation ; la marque est perdue",
+        _ => "la cible est déjà morte ou partie : rien ne se passe, la marque est perdue",
+    };
 
     /// <summary>
     /// Opacité du Ninja invisible vu par un joueur : les imposteurs et les fantômes le devinent
