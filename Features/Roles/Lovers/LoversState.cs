@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
 using MiraAPI.Events;
@@ -11,17 +12,19 @@ using MiraAPI.Roles;
 using ProjetMogus.Features.Roles.Guesser;
 using ProjetMogus.Features.TestPlayers;
 using ProjetMogus.Localization;
-using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
+using Reactor.Utilities;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Lovers;
 
 /// <summary>
 /// Le couple d'Amoureux de la partie, connu de tous les joueurs. L'hôte le tire avant les
-/// modificateurs et l'annonce à tous au début de la première manche (message Reactor) ; ensuite chaque joueur applique les
-/// mêmes règles (<see cref="LoversRules"/>) : cœurs à côté des pseudos pour le couple et les
-/// fantômes, mort liée si le réglage le dit. L'hôte seul surveille la victoire du couple et
+/// modificateurs et l'annonce à tous avant l'introduction (message Reactor), puis le redit au
+/// début de la première manche ; ensuite chaque joueur applique les mêmes règles
+/// (<see cref="LoversRules"/>) : à l'écran de révélation du rôle, une ligne nomme le partenaire,
+/// comme dans Better Other Roles ; cœurs à côté des pseudos pour le couple et les fantômes, mort
+/// liée si le réglage le dit. L'hôte seul surveille la victoire du couple et
 /// retient la victoire des imposteurs par le nombre quand un amoureux est imposteur.
 /// </summary>
 [RegisterEventContainer]
@@ -33,8 +36,20 @@ public static class LoversState
 
     private const string Heart = " <color=#E839B9>♥</color>";
 
+    private const string IntroLineOpen = "<color=#E839B9>";
+    private const string IntroLineClose = "</color>";
+
+    /// <summary>Images laissées au vaisseau pour démarrer avant l'annonce (voir <see cref="CoAnnounceBeforeIntro"/>).</summary>
+    private const int FramesBeforeAnnounce = 2;
+
+    /// <summary>Premières relectures de la ligne d'introduction, une par image, puis <see cref="IntroLineRecheck"/>.</summary>
+    private const int IntroLineFramePasses = 3;
+
+    /// <summary>Relectures suivantes, pendant les 2,5 s où le jeu montre le rôle.</summary>
+    private const int IntroLineSlowPasses = 12;
+    private const float IntroLineRecheck = 0.25f;
+
     private static readonly System.Random Dice = new();
-    private static readonly HudLine Line = new("ProjetMogusLoversText", Color, -1.5f);
 
     private static byte? _first;
     private static byte? _second;
@@ -70,7 +85,7 @@ public static class LoversState
         LoversGameOver.WinnerIds.Clear();
     }
 
-    // --- Tirage du couple, chez l'hôte : avant les modificateurs, annoncé à la première manche ---
+    // --- Tirage du couple, chez l'hôte : avant les modificateurs, annoncé avant l'introduction ---
 
     /// <summary>Hôte : vrai si ce joueur est du couple tiré pour cette partie, pas encore annoncé.</summary>
     public static bool IsDrawnLover(byte playerId) =>
@@ -116,12 +131,36 @@ public static class LoversState
 
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Amoureux : hôte, couple tiré (chance {chance} %, imposteur dans le couple {impostorChance} %" +
-                (forceHost ? ", hôte imposé par l'outil de test" : string.Empty) + ") ; annonce à tous au début de la manche.");
+                (forceHost ? ", hôte imposé par l'outil de test" : string.Empty) + ") ; annonce à tous avant l'introduction, redite au début de la manche.");
             _drawnCouple = ((byte)couple.Value.First, (byte)couple.Value.Second);
+            Coroutines.Start(CoAnnounceBeforeIntro());
         }
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Amoureux : tirage du couple impossible : {exception}");
+        }
+    }
+
+    // Hôte : le couple est annoncé avant l'introduction, pour que chaque amoureux y lise le nom de
+    // son partenaire. Pas tout de suite : en partie locale sans autre joueur, le jeu tire les
+    // rôles dans l'image où il crée le vaisseau, et ShipStatus.Start, qui vide le couple de la
+    // partie d'avant, ne passe qu'à l'image suivante. Le couple reste dans _drawnCouple jusqu'à
+    // la première manche, où il est redit (sans effet s'il est déjà connu).
+    private static IEnumerator CoAnnounceBeforeIntro()
+    {
+        for (var frame = 0; frame < FramesBeforeAnnounce; frame++) yield return null;
+
+        try
+        {
+            var couple = _drawnCouple;
+            var host = PlayerControl.LocalPlayer;
+            if (!couple.HasValue || host == null || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) yield break;
+
+            host.RpcSetLovers(couple.Value.First, couple.Value.Second);
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Amoureux : couple non annoncé avant l'introduction (il le sera au début de la manche) : {exception}");
         }
     }
 
@@ -161,6 +200,12 @@ public static class LoversState
     [MethodRpc((uint)ModRpc.LoversSet)]
     public static void RpcSetLovers(this PlayerControl host, byte first, byte second)
     {
+        if (_first == first && _second == second)
+        {
+            ProjetMogusPlugin.Logger.LogInfo("Amoureux : couple redit par l'hôte au début de la manche, déjà connu ici ; rien ne change.");
+            return;
+        }
+
         _first = first;
         _second = second;
         var local = PlayerControl.LocalPlayer;
@@ -168,6 +213,55 @@ public static class LoversState
         ProjetMogusPlugin.Logger.LogInfo(
             $"Amoureux : le couple est {NameOf(first)} et {NameOf(second)}" +
             (mine.HasValue ? $" ; le joueur local est amoureux de {NameOf(mine.Value)}." : " ; le joueur local n'en fait pas partie (cœurs cachés tant qu'il est vivant)."));
+    }
+
+    // --- Introduction : le nom du partenaire sous la description du rôle ------------------------
+
+    // Chez chaque joueur, quand son rôle est révélé (événement public de MiraAPI). Better Other
+    // Roles écrit au même endroit « ♥ You are in love with X ♥ », dans le rose des Amoureux.
+    [RegisterEvent]
+    public static void OnIntroRoleReveal(IntroRoleRevealEvent e)
+    {
+        try
+        {
+            var intro = e.IntroCutscene;
+            var local = PlayerControl.LocalPlayer;
+            var mine = local != null ? PartnerOf(local.PlayerId) : null;
+            if (intro == null || !mine.HasValue)
+            {
+                ProjetMogusPlugin.Logger.LogInfo(
+                    "Amoureux : révélation du rôle, pas de ligne d'amoureux ici (" +
+                    (!_first.HasValue ? "aucun couple reçu à ce moment" : "le joueur local n'est pas du couple") + ").");
+                return;
+            }
+
+            var partner = NameOf(mine.Value);
+            var line = IntroLineOpen + Texts.Get(TextKeys.LoversIntro).Replace("%name%", partner) + IntroLineClose;
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Amoureux : révélation du rôle, ligne « {Texts.Get(TextKeys.LoversIntro).Replace("%name%", partner)} » ajoutée sous la description du rôle (plus de ligne en bas de l'écran pendant la partie).");
+            Coroutines.Start(CoIntroLine(intro, line));
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Amoureux : ligne d'introduction non écrite : {exception}");
+        }
+    }
+
+    // Le jeu et MiraAPI écrivent la description du rôle autour de l'événement : la ligne est
+    // relue pendant que le rôle est à l'écran, et remise si elle a été effacée.
+    private static IEnumerator CoIntroLine(IntroCutscene intro, string line)
+    {
+        for (var pass = 0; pass < IntroLineFramePasses + IntroLineSlowPasses; pass++)
+        {
+            if (intro == null || intro.RoleBlurbText == null) yield break;
+
+            var blurb = intro.RoleBlurbText.text;
+            var withLine = LoversRules.WithIntroLine(blurb, line);
+            if (!string.Equals(withLine, blurb, StringComparison.Ordinal)) intro.RoleBlurbText.text = withLine;
+
+            if (pass < IntroLineFramePasses) yield return null;
+            else yield return new WaitForSeconds(IntroLineRecheck);
+        }
     }
 
     // --- Mort liée ----------------------------------------------------------------------------
@@ -204,8 +298,12 @@ public static class LoversState
             if (inMeeting) GuesserMeeting.KillInMeeting(partner!);
             else CustomMurderRpc.CustomMurder(partner!, partner!, MurderResultFlags.Succeeded, false, true, false, false, false);
 
+            // Après un vote : montrer à tous cette mort de chagrin (seconde éjection, ou ligne sur The Airship).
+            if (inMeeting) LoversFarewell.OnPartnerDied(dead, partner!);
+
             // Chez celui qui meurt de chagrin seulement : son personnage pleure, le cœur se brise, il tombe.
-            if (GriefRules.Plays(partner!.AmOwner)) GriefOverlay.Play(partner.Data, NameOf(dead.PlayerId));
+            if (GriefRules.Plays(partner!.AmOwner, !inMeeting)) GriefOverlay.Play(partner.Data, NameOf(dead.PlayerId));
+            else if (partner.AmOwner) ProjetMogusPlugin.Logger.LogInfo("Amoureux : pas d'animation de chagrin ici, la mort a lieu en réunion ou pendant une élimination (elle ne se joue qu'en pleine manche).");
         }
         catch (Exception exception)
         {
@@ -224,23 +322,9 @@ public static class LoversState
         try
         {
             var local = PlayerControl.LocalPlayer;
-            if (local == null || local.Data == null || ShipStatus.Instance == null || !_first.HasValue || !_second.HasValue)
-            {
-                Line.Hide();
-                return;
-            }
+            if (local == null || local.Data == null || ShipStatus.Instance == null || !_first.HasValue || !_second.HasValue) return;
 
-            var mine = PartnerOf(local.PlayerId);
-            if (LoversRules.SeesHearts(mine.HasValue, local.Data.IsDead)) ShowHearts();
-
-            if (mine.HasValue && !local.Data.IsDead && MeetingHud.Instance == null)
-            {
-                Line.Show(TextKeys.LoversHud, NameOf(mine.Value), static (text, name) => text.Replace("%name%", name));
-            }
-            else
-            {
-                Line.Hide();
-            }
+            if (LoversRules.SeesHearts(IsLover(local.PlayerId), local.Data.IsDead)) ShowHearts();
 
             if (Time.time < _nextCheck) return;
 
@@ -382,13 +466,13 @@ public static class LoversState
     private static bool IsAlive(PlayerControl player) =>
         player.Data != null && !player.Data.IsDead && !player.Data.Disconnected;
 
-    private static PlayerControl? PlayerById(byte id)
+    internal static PlayerControl? PlayerById(byte id)
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(id) : null;
         return info != null ? info.Object : null;
     }
 
-    private static string NameOf(byte playerId)
+    internal static string NameOf(byte playerId)
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";

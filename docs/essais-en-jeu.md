@@ -185,11 +185,17 @@ Réglages : « Rôle de l'hôte » sur Croque-mort ; « Peut emprunter les éven
 
 Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 5 joueurs de test.
 
-- [x] (C6.1, validé par l'utilisateur le 7 décembre, 0.1.2) Début de partie : ligne « ♥ Amoureux de X » en bas, cœur rose après les deux pseudos, en jeu et en réunion (le caractère ♥ doit s'afficher).
+- [x] (C6.1, validé par l'utilisateur le 7 décembre, 0.1.2) Début de partie : cœur rose après les deux pseudos, en jeu et en réunion (le caractère ♥ doit s'afficher). La ligne « ♥ Amoureux de X » en bas de l'écran est retirée en 0.1.11.
+- [x] (C6.6, validé le 14 décembre, 0.1.11) Révélation du rôle : ligne rose « ♥ Amoureux de X ♥ » sous la description du rôle ; plus de ligne en bas de l'écran.
 - [ ] Tuer deux joueurs qui ne sont ni le partenaire ni l'autre imposteur (4 vivants, 2 imposteurs). Regarder : pas de victoire des imposteurs tant que le couple vit.
 - [x] (C6.2, validé par l'utilisateur le 7 décembre, 0.1.2) Tuer un joueur de plus (3 vivants). Regarder : écran de fin rose, « Les Amoureux gagnent ».
 - [x] « Les deux amoureux meurent ensemble » coché : tuer son partenaire. Regarder : l'hôte meurt aussi, deux corps, pas de boucle ; « n'a pas survécu à X ». (Validé le 13 décembre, version 0.1.9.)
-- [ ] Même réglage, « Comme l'hôte », voter contre le partenaire. Regarder : l'hôte meurt aussi, sans corps.
+- [x] Même réglage, « Comme l'hôte », voter contre le partenaire. Regarder : l'hôte meurt aussi, sans corps. (Validé le 14 décembre, version 0.1.10.)
+- [x] (C6.4, C6.5, validés le 14 décembre, 0.1.10) Animation de chagrin et sa mélodie, première version : en manche, après un vote, après une devinette. En réunion, les cases de vote cachaient une partie du personnage.
+- [x] (C6.9, validé le 14 décembre sur Polus, 0.1.11) Après l'éjection du partenaire, seconde éjection à la tenue de l'hôte : « Y n'a pas supporté de perdre X. »
+- [ ] (C6.7) Animation de chagrin refaite à la manière du jeu, en pleine manche : taille et place du personnage (trop gros le 14 décembre, ramené à la taille des victimes du jeu).
+- [ ] (C6.8) Plus d'animation de chagrin en réunion (devinette) ni après un vote.
+- [ ] (C6.10) Seconde éjection sur The Skeld, MIRA HQ et The Fungle ; sur The Airship, phrase ajoutée à la première éjection.
 
 ### Pyromane
 
@@ -243,7 +249,7 @@ Réglages : « Rôle de l'hôte » sur Médecin, 2 imposteurs, 9 joueurs de test
 
 - [x] (C9.1, validé par l'utilisateur le 7 décembre, 0.1.2) « Bouclier » sur un joueur de test : compteur à 1, puis bouton grisé ; contour bleu clair autour du protégé.
 - [ ] « Rôle » → Imposteur, tuer le protégé. Regarder : meurtre annulé, éclair bleu, nouvel essai possible aussitôt. (D31, à revoir en 0.1.3) Cliquer très vite une trentaine de fois : l'écran redevient normal moins d'une seconde après le dernier clic ; refaire pendant un sabotage du réacteur : le voile rouge du jeu continue, puis s'arrête avec lui.
-- [ ] (C9.4, C9.5) Même chose en Shérif (« Tirer », sur un protégé **imposteur** : sur un innocent, c'est le Shérif qui meurt) et en Ninja (« Assassiner ») : annulé ; le Ninja ne se téléporte pas (regarder ses traces).
+- [x] (C9.4, C9.5, validés le 14 décembre, 0.1.10) Même chose en Shérif (« Tirer », sur un protégé **imposteur** : sur un innocent, c'est le Shérif qui meurt) et en Ninja (« Assassiner ») : annulé ; le Ninja ne se téléporte pas (regarder ses traces).
 - [ ] « Rôle » → Chasseur de primes : le protégé n'est jamais la prime.
 - [x] Tuer un autre joueur (en Imposteur), « Rôle » → Médecin, signaler : « Rapport du Médecin : X a été tué il y a N s. » dans sa discussion. (Validé le 13 décembre, version 0.1.9.)
 - [x] « Le bouclier agit » sur Après une réunion : meurtre possible avant la réunion, plus après ; sur Tout de suite, vu après une réunion : contour seulement après la réunion. (Validé le 13 décembre, version 0.1.9.)

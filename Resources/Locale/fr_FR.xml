@@ -496,7 +496,8 @@
     <string name="ProjetMogus.Lovers.ImpostorChance">Chance qu'un amoureux soit imposteur</string>
     <string name="ProjetMogus.Lovers.BothDie">Les deux amoureux meurent ensemble</string>
     <string name="ProjetMogus.Lovers.Chat">Discussion privée entre amoureux</string>
-    <string name="ProjetMogus.Lovers.Hud">♥ Amoureux de %name%</string>
+    <string name="ProjetMogus.Lovers.Farewell">%name% n'a pas supporté de perdre %partner%.</string>
+    <string name="ProjetMogus.Lovers.Intro">♥ Amoureux de %name% ♥</string>
     <string name="ProjetMogus.Lovers.Win">Les Amoureux gagnent</string>
 
     <!-- Résumé de fin de partie, en haut à droite de l'écran de fin : une ligne par joueur. -->

@@ -17,6 +17,109 @@ public enum LoversMessage
     Dropped,
 }
 
+/// <summary>Comment les autres joueurs apprennent la mort de chagrin d'un amoureux après un vote.</summary>
+public enum LoversFarewellKind
+{
+    /// <summary>Rien à montrer.</summary>
+    None,
+
+    /// <summary>Une seconde éjection, purement visuelle, celle du partenaire, après celle de l'éjecté.</summary>
+    SecondEjection,
+
+    /// <summary>
+    /// Une ligne ajoutée au texte de l'éjection : sur The Airship, l'éjection finit par le choix
+    /// du point d'apparition, qu'une seconde scène recouvrirait.
+    /// </summary>
+    LineOnFirstEjection,
+}
+
+/// <summary>Décision prise à un début de manche annoncé par MiraAPI, à la fin d'une éjection.</summary>
+public enum LoversRoundStart
+{
+    /// <summary>Le laisser partir.</summary>
+    Pass,
+
+    /// <summary>L'annuler : il part déjà, ou partira à la fin de la seconde éjection.</summary>
+    Hold,
+}
+
+/// <summary>Où en est la seconde éjection de la réunion.</summary>
+public enum LoversFarewellPhase
+{
+    /// <summary>Aucune seconde éjection dans cette réunion.</summary>
+    Idle,
+
+    /// <summary>Prévue : elle attend la fin de la première éjection.</summary>
+    Scheduled,
+
+    /// <summary>À l'écran.</summary>
+    Showing,
+}
+
+/// <summary>
+/// Un seul début de manche par réunion, malgré deux éjections. MiraAPI annonce un début de manche
+/// à la fin de chaque éjection ; on ne sait pas si son annonce de la première passe avant ou
+/// après la mort de l'éjecté (donc avant ou après que la seconde éjection soit prévue). Les deux
+/// ordres sont traités : on retient tout début de manche pendant que la seconde éjection attend,
+/// et tout début de manche après le premier laissé passer. Si la seconde éjection échoue ou
+/// disparaît sans finir, <see cref="End"/> dit de lancer soi-même le début de manche retenu.
+/// Logique pure, sans dépendance au jeu : testée par tests/ProjetMogus.Tests.
+/// </summary>
+public sealed class LoversRoundStarts
+{
+    /// <summary>Où en est la seconde éjection.</summary>
+    public LoversFarewellPhase Phase { get; private set; }
+
+    /// <summary>Vrai si un début de manche est déjà parti dans cette réunion.</summary>
+    public bool Passed { get; private set; }
+
+    /// <summary>Vrai si un début de manche a été retenu dans cette réunion.</summary>
+    public bool Held { get; private set; }
+
+    /// <summary>Vrai tant que la seconde éjection est prévue ou à l'écran.</summary>
+    public bool Busy => Phase != LoversFarewellPhase.Idle;
+
+    /// <summary>Début de réunion, ou de partie : tout repart de zéro.</summary>
+    public void Reset()
+    {
+        Phase = LoversFarewellPhase.Idle;
+        Passed = false;
+        Held = false;
+    }
+
+    /// <summary>La seconde éjection est prévue, après la première.</summary>
+    public void Schedule() => Phase = LoversFarewellPhase.Scheduled;
+
+    /// <summary>La seconde éjection est à l'écran.</summary>
+    public void Show() => Phase = LoversFarewellPhase.Showing;
+
+    /// <summary>Un début de manche est annoncé (hors introduction) : le laisser partir ou l'annuler.</summary>
+    public LoversRoundStart OnRoundStart()
+    {
+        if (Passed || Phase == LoversFarewellPhase.Scheduled)
+        {
+            Held = true;
+            return LoversRoundStart.Hold;
+        }
+
+        Passed = true;
+        return LoversRoundStart.Pass;
+    }
+
+    /// <summary>
+    /// La seconde éjection est finie, ratée ou abandonnée. Rend vrai s'il faut lancer soi-même le
+    /// début de manche : un a été retenu et aucun n'est parti ; il compte alors comme parti.
+    /// </summary>
+    public bool End()
+    {
+        Phase = LoversFarewellPhase.Idle;
+        if (!Held || Passed) return false;
+
+        Passed = true;
+        return true;
+    }
+}
+
 /// <summary>
 /// Règles des Amoureux, d'après Better Other Roles (voir docs/regles-roles-bor.md) : un seul
 /// couple par partie, tiré par l'hôte. Les deux se connaissent, peuvent mourir ensemble
@@ -90,6 +193,28 @@ public static class LoversRules
     public static bool PartnerDiesToo(bool bothDieOption, bool partnerIsAlive) => bothDieOption && partnerIsAlive;
 
     /// <summary>
+    /// Comment montrer à tous la mort de chagrin du partenaire d'un amoureux éjecté (demande de
+    /// l'utilisateur, 14 décembre 2026) : rien si le partenaire ne meurt pas ou si ce n'est pas un
+    /// vote ; une ligne sur l'éjection elle-même sur The Airship, dont
+    /// l'éjection finit par le choix du point d'apparition ; sinon une seconde éjection.
+    /// </summary>
+    /// <param name="partnerDiesToo">Le partenaire meurt avec l'éjecté (voir <see cref="PartnerDiesToo"/>).</param>
+    /// <param name="byVote">L'amoureux mort est celui qu'on éjecte (pas une devinette en réunion).</param>
+    /// <param name="mapPicksSpawn">La carte fait choisir le point d'apparition après l'éjection (The Airship).</param>
+    public static LoversFarewellKind Farewell(bool partnerDiesToo, bool byVote, bool mapPicksSpawn)
+    {
+        if (!partnerDiesToo || !byVote) return LoversFarewellKind.None;
+        return mapPicksSpawn ? LoversFarewellKind.LineOnFirstEjection : LoversFarewellKind.SecondEjection;
+    }
+
+    /// <summary>Texte d'éjection suivi de la ligne d'adieu, sur une nouvelle ligne et une seule fois.</summary>
+    public static string WithFarewellLine(string? text, string line)
+    {
+        if (string.IsNullOrEmpty(text)) return line;
+        return text.Contains(line, StringComparison.Ordinal) ? text : text + "\n" + line;
+    }
+
+    /// <summary>
     /// Vrai si le couple gagne seul : les deux sont vivants et il reste au plus trois joueurs
     /// vivants (donc même avec un troisième joueur innocent, comme dans le mod d'origine).
     /// </summary>
@@ -105,6 +230,18 @@ public static class LoversRules
 
     /// <summary>Vrai si ce joueur voit les cœurs à côté des pseudos du couple : les deux amoureux et les fantômes.</summary>
     public static bool SeesHearts(bool viewerIsLover, bool viewerIsDead) => viewerIsLover || viewerIsDead;
+
+    /// <summary>
+    /// Description du rôle à l'écran d'introduction, suivie de la ligne qui nomme le partenaire :
+    /// sur une nouvelle ligne, comme dans Better Other Roles, et une seule fois même si on repasse.
+    /// </summary>
+    /// <param name="blurb">Description écrite par le jeu, vide ou nulle si le rôle n'en a pas.</param>
+    /// <param name="line">Ligne de l'amoureux, déjà mise en couleur.</param>
+    public static string WithIntroLine(string? blurb, string line)
+    {
+        if (string.IsNullOrEmpty(blurb)) return line;
+        return blurb.Contains(line, StringComparison.Ordinal) ? blurb : blurb + "\n" + line;
+    }
 
     /// <summary>
     /// Vrai si la discussion du couple est ouverte à ce joueur : réglage actif, manche en cours

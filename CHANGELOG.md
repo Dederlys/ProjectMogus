@@ -4,6 +4,16 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.11] - 2026-12-14
+
+### Added
+- **Lovers**: with "Both Lovers die", when a Lover is voted out, a second ejection right after shows every player the death of their partner: "X couldn't bear to lose Y." On The Airship, the sentence is added to the text of the first ejection instead.
+
+### Changed
+- **Lovers**: the partner's name is shown on the role reveal screen, under the role description ("♥ You are in love with X ♥"), as in Better Other Roles. The line at the bottom of the screen during the game is gone; the heart after both names stays.
+- **Lovers**: the grief animation is redone in the style of the game's kill animations: white flash, the game's own band, choppy movement, thick-outlined pictures, character at the size of the game's victims. Size still to be confirmed in game.
+- **Lovers**: the grief animation now only plays for a death during a round. After a vote, the second ejection replaces it; in a meeting, the vote cards hid part of it.
+
 ## [0.1.10] - 2026-12-13
 
 ### Added
@@ -170,6 +180,7 @@ Fixes after the first evening with four players.
 
 First version sent to testers: 24 roles, 4 modifiers and the Lovers, random map selection, per-map settings, test tools and test presets.
 
+[0.1.11]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.7...v0.1.8

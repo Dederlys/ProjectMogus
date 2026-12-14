@@ -27,8 +27,10 @@ public static class LoversChat
     private static bool _shown;
     private static bool _failed;
 
+    // L'introduction n'est pas encore la manche : le couple est connu avant elle, mais la
+    // discussion ne s'ouvre qu'une fois les joueurs en jeu.
     private static bool InRound =>
-        ShipStatus.Instance != null && MeetingHud.Instance == null && ExileController.Instance == null;
+        ShipStatus.Instance != null && MeetingHud.Instance == null && ExileController.Instance == null && !IntroScreen.IsShowing;
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]

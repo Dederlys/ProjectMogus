@@ -4,6 +4,16 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.11] - 14 décembre 2026
+
+### Ajouté
+- **Amoureux** : avec « Les deux amoureux meurent ensemble », quand un amoureux est éjecté par le vote, une seconde éjection montre aussitôt à tous les joueurs la mort de son partenaire : « X n'a pas supporté de perdre Y. » Sur The Airship, la phrase s'ajoute au texte de la première éjection.
+
+### Modifié
+- **Amoureux** : le nom du partenaire s'affiche à la révélation du rôle, sous la description (« ♥ Amoureux de X ♥ »), comme dans Better Other Roles. La ligne en bas de l'écran pendant la partie est retirée ; le cœur après les deux pseudos reste.
+- **Amoureux** : l'animation de chagrin est refaite à la manière des animations de meurtre du jeu : éclair blanc, bande du jeu, mouvements saccadés, images au trait épais, personnage à la taille des victimes du jeu. Taille à confirmer en jeu.
+- **Amoureux** : l'animation de chagrin ne se joue plus que pour une mort en pleine manche. Après un vote, la seconde éjection la remplace ; en réunion, les cases de vote la cachaient en partie.
+
 ## [0.1.10] - 13 décembre 2026
 
 ### Ajouté
@@ -170,6 +180,7 @@ Corrections de la première soirée à quatre.
 
 Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai.
 
+[0.1.11]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.7...v0.1.8

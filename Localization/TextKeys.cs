@@ -436,7 +436,8 @@ public static class TextKeys
     public const string LoversImpostorChance = "ProjetMogus.Lovers.ImpostorChance";
     public const string LoversBothDie = "ProjetMogus.Lovers.BothDie";
     public const string LoversChat = "ProjetMogus.Lovers.Chat";
-    public const string LoversHud = "ProjetMogus.Lovers.Hud";
+    public const string LoversFarewell = "ProjetMogus.Lovers.Farewell";
+    public const string LoversIntro = "ProjetMogus.Lovers.Intro";
     public const string LoversWin = "ProjetMogus.Lovers.Win";
 
     // Résumé de fin de partie, en haut à gauche de l'écran de fin.

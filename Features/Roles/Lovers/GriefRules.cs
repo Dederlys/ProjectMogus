@@ -5,7 +5,7 @@ namespace ProjetMogus.Features.Roles.Lovers;
 /// <summary>Étapes de l'animation de chagrin, pour le journal.</summary>
 public enum GriefStep
 {
-    /// <summary>Le personnage entre sur le bandeau.</summary>
+    /// <summary>Éclair, la bande s'ouvre, le personnage apparaît.</summary>
     Enter,
 
     /// <summary>Il pleure, la bulle au cœur apparaît.</summary>
@@ -17,7 +17,7 @@ public enum GriefStep
     /// <summary>Il tombe sur le ventre.</summary>
     Fall,
 
-    /// <summary>Tout s'efface.</summary>
+    /// <summary>La bande se referme.</summary>
     Fade,
 }
 
@@ -34,38 +34,51 @@ public enum GriefHeart
     Broken,
 }
 
-/// <summary>Une image de l'animation : où en est chaque élément.</summary>
-/// <param name="Enter">Entrée du personnage et du bandeau, de 0 (hors écran) à 1 (en place).</param>
-/// <param name="Shake">Tremblement des sanglots, de -1 à 1 (gauche, droite) ; 0 hors des pleurs.</param>
-/// <param name="Sob">Affaissement des sanglots, de 0 à 1 ; 0 hors des pleurs.</param>
+/// <summary>Une image de l'animation : où en est chaque élément. Rien ne s'efface en fondu : tout apparaît et disparaît d'un coup.</summary>
+/// <param name="Flash">Éclair blanc sur tout l'écran (première image seulement).</param>
+/// <param name="BandScale">Hauteur de la bande, de 0 (fermée) à 1 (ouverte).</param>
+/// <param name="BandAngle">Inclinaison de la bande pendant qu'elle s'ouvre ou se ferme, en degrés.</param>
+/// <param name="Character">Vrai tant que le personnage est à l'écran.</param>
+/// <param name="StretchX">Étirement du personnage en largeur (1 : normal).</param>
+/// <param name="StretchY">Étirement du personnage en hauteur (1 : normal).</param>
+/// <param name="Shake">Tremblement des sanglots : -1, 0 ou 1 (gauche, repos, droite).</param>
 /// <param name="Crying">Vrai tant que les larmes coulent.</param>
-/// <param name="FallAngle">Angle de la chute vers l'avant, en degrés : 0 debout, 90 à plat ventre.</param>
-/// <param name="BubbleScale">Taille de la bulle, 0 (pas encore là) à 1, avec un léger dépassement à l'apparition.</param>
-/// <param name="BubbleAlpha">Opacité de la bulle, de 0 à 1.</param>
+/// <param name="FallAngle">Angle vers l'avant, en degrés : négatif pendant le recul, 0 debout, 90 à plat ventre.</param>
+/// <param name="Lift">Rebond à l'atterrissage : 1 en l'air, 0 au sol.</param>
+/// <param name="BubbleScale">Taille de la bulle : 0 (absente), puis un léger dépassement, puis 1.</param>
 /// <param name="Heart">État du cœur.</param>
+/// <param name="HeartPop">Taille du cœur : 1, et plus gros pendant l'image où il se fêle.</param>
 /// <param name="HeartSplit">Écartement des deux moitiés du cœur, de 0 à 1.</param>
-/// <param name="Alpha">Opacité de l'ensemble, de 1 à 0 pendant le fondu de fin.</param>
 public readonly record struct GriefFrame(
-    float Enter,
+    bool Flash,
+    float BandScale,
+    float BandAngle,
+    bool Character,
+    float StretchX,
+    float StretchY,
     float Shake,
-    float Sob,
     bool Crying,
     float FallAngle,
+    float Lift,
     float BubbleScale,
-    float BubbleAlpha,
     GriefHeart Heart,
-    float HeartSplit,
-    float Alpha);
+    float HeartPop,
+    float HeartSplit);
 
-/// <summary>Une larme : place par rapport à la visière, en hauteurs de personnage, et opacité.</summary>
+/// <summary>Une larme : place par rapport à la visière, en hauteurs de personnage, et opacité (1 ou 0).</summary>
 public readonly record struct GriefTear(float X, float Y, float Alpha);
 
 /// <summary>
 /// Animation de l'amoureux qui meurt de chagrin (demande de l'utilisateur le 13 décembre 2026 :
 /// « mon personnage qui pleure avec une info bulle partant de lui avec un cœur brisé puis tombe
-/// au sol »). Aperçu validé le même jour : 3,0 s, chute sur le ventre. Déroulé, en parts de la
-/// durée : entrée (0 à 8 %), pleurs (10 à 56 %), bulle (16 à 24 %), cœur fêlé (28 %) puis brisé
-/// (34 à 42 %), chute (56 à 72 %) avec un petit rebond, fondu (90 à 100 %).
+/// au sol » ; 3,0 s, chute sur le ventre). Reprise le 14 décembre à la manière des animations de
+/// meurtre du jeu (« elle ne respecte pas trop la DA des animations de mort », variante à bulle
+/// retenue) : images tenues un douzième de seconde, poses franches avec écrasements et
+/// étirements, éclair blanc puis bande qui s'ouvre en trois crans, aucune entrée glissée, aucun
+/// fondu. Le personnage regarde à droite, comme les victimes du jeu.
+/// Déroulé, en images de 1/12 s : éclair (0), bande (1 à 3), personnage (3), pleurs (5 à 19),
+/// bulle (6 à 19), cœur fêlé (10) puis brisé (12), recul et chute (20 à 26), rebond (27),
+/// bande refermée (33 à 35). Les instants de la fêlure et de l'atterrissage sont ceux du son.
 /// Logique pure, sans dépendance au jeu : testée par tests/ProjetMogus.Tests.
 /// </summary>
 public static class GriefRules
@@ -73,109 +86,192 @@ public static class GriefRules
     /// <summary>Durée de l'animation, en secondes (validée par l'utilisateur).</summary>
     public const float Seconds = 3.0f;
 
+    /// <summary>Images par seconde : chaque pose est tenue un douzième de seconde, comme dans les animations du jeu.</summary>
+    public const int FramesPerSecond = 12;
+
     /// <summary>Nombre de larmes qui coulent en même temps, une de chaque côté tour à tour.</summary>
     public const int TearCount = 6;
 
     /// <summary>Durée de la chute d'une larme, en secondes.</summary>
     public const float TearSeconds = 0.52f;
 
-    // Bornes des étapes, en parts de la durée.
-    private const float EnterEnd = 0.08f;
-    private const float CryStart = 0.10f;
-    private const float CryEnd = 0.56f;
-    private const float BubbleStart = 0.16f;
-    private const float BubbleEnd = 0.24f;
-    private const float CrackStart = 0.28f;
-    private const float BreakStart = 0.34f;
-    private const float BreakEnd = 0.42f;
-    private const float FallStart = 0.56f;
-    private const float FallEnd = 0.72f;
-    private const float BounceEnd = 0.80f;
-    private const float BubbleGoneStart = 0.58f;
-    private const float BubbleGoneEnd = 0.68f;
-    private const float FadeStart = 0.90f;
+    // Numéros d'image où chaque chose commence.
+    private const int BandOpenFrame = 3;
+    private const int SettledFrame = 5;
+    private const int BubbleFrame = 6;
+    private const int CrackFrame = 10;
+    private const int BreakFrame = 12;
+    private const int FallFrame = 20;
+    private const int LandFrame = 26;
+    private const int BounceFrame = 27;
+    private const int CloseFrame = 33;
+    private const int LastFrame = 35;
 
-    // Rebond à l'atterrissage, en degrés.
-    private const float BounceAngle = 6f;
+    // Bande : hauteur et inclinaison des deux crans d'ouverture, repris à l'envers à la fermeture.
+    private const float BandFirstScale = 0.3f;
+    private const float BandSecondScale = 0.5f;
+    private const float BandFirstAngle = 25f;
+    private const float BandSecondAngle = -15f;
 
-    /// <summary>Moment où le cœur se fêle, en secondes : c'est là que le son peut marquer un coup.</summary>
-    public const float CrackAt = CrackStart * Seconds;
+    // Poses : apparition écrasée puis étirée, sanglot, recul avant la chute, choc au sol.
+    private const float AppearSquashX = 1.2f;
+    private const float AppearSquashY = 0.75f;
+    private const float AppearStretchX = 0.9f;
+    private const float AppearStretchY = 1.12f;
+    private const float SobX = 1.05f;
+    private const float SobY = 0.93f;
+    private const float LeanBackAngle = -10f;
+    private const float ImpactX = 0.8f;
+    private const float ImpactY = 1.12f;
+    private const float CrackPop = 1.3f;
+    private const float BubbleSmall = 0.5f;
+    private const float BubbleOvershoot = 1.12f;
 
-    /// <summary>Moment où le personnage touche le sol, en secondes.</summary>
-    public const float LandAt = FallEnd * Seconds;
+    // Fin de la course d'une larme où elle disparaît d'un coup.
+    private const float TearGone = 0.8f;
+
+    // Angles de la chute, une pose par image, de l'image de la chute + 2 à l'atterrissage.
+    private static readonly float[] FallPoses = { 20f, 45f, 70f, 85f };
+
+    /// <summary>Moment où le cœur se fêle, en secondes : le son y marque un craquement.</summary>
+    public const float CrackAt = (float)CrackFrame / FramesPerSecond;
+
+    /// <summary>Moment où le personnage touche le sol, en secondes : le son y marque un choc.</summary>
+    public const float LandAt = (float)LandFrame / FramesPerSecond;
+
+    /// <summary>Hauteur du personnage, en unités du jeu, quand la taille des victimes du jeu ne se lit pas : mesurée sur ses animations de meurtre.</summary>
+    public const float MeasuredHeight = 1.9f;
+
+    /// <summary>Bornes entre lesquelles la taille lue dans le jeu est crue.</summary>
+    public const float MinHeight = 1.2f;
+    public const float MaxHeight = 2.4f;
 
     /// <summary>
-    /// Vrai si l'animation se joue chez ce joueur : seulement chez l'amoureux qui meurt de
-    /// chagrin, comme l'animation de meurtre du jeu que seule la victime voit.
+    /// Vrai si l'animation se joue : seulement chez l'amoureux qui meurt de chagrin, comme
+    /// l'animation de meurtre du jeu que seule la victime voit, et seulement pour une mort en
+    /// pleine manche. Après un vote, la seconde éjection montre déjà cette mort ; en réunion,
+    /// les cases de vote cachaient une partie du personnage (décision de l'utilisateur,
+    /// 14 décembre 2026 : « ne l'afficher que si le lover meurt pendant un round hors meeting »).
     /// </summary>
-    public static bool Plays(bool dyingIsLocalPlayer) => dyingIsLocalPlayer;
+    public static bool Plays(bool dyingIsLocalPlayer, bool inRound) => dyingIsLocalPlayer && inRound;
+
+    /// <summary>Vrai si la taille des victimes lue dans le jeu est crédible, donc employée.</summary>
+    /// <param name="modelHeight">Hauteur du modèle de personnage à l'échelle 1.</param>
+    /// <param name="gameVictimScale">Échelle des victimes dans les animations de meurtre du jeu, 0 si illisible.</param>
+    public static bool UsesGameScale(float modelHeight, float gameVictimScale)
+    {
+        var height = modelHeight * gameVictimScale;
+        return height >= MinHeight && height <= MaxHeight;
+    }
 
     /// <summary>
-    /// Vrai si l'animation attend : une élimination est à l'écran (le partenaire vient d'être
-    /// éjecté), on ne la cache pas ; l'animation se joue quand elle est finie.
+    /// Hauteur du personnage : celle des victimes des animations de meurtre du jeu (demande de
+    /// l'utilisateur, 14 décembre 2026 : « regarde le ratio de taille des mogus par rapport à la
+    /// bande et applique le même »), ou la hauteur mesurée si celle du jeu est illisible ou absurde.
     /// </summary>
-    public static bool Waits(bool exileOnScreen) => exileOnScreen;
+    public static float CharacterHeight(float modelHeight, float gameVictimScale) =>
+        UsesGameScale(modelHeight, gameVictimScale) ? modelHeight * gameVictimScale : MeasuredHeight;
 
     /// <summary>Vrai quand l'animation est finie.</summary>
     public static bool Done(float elapsed) => elapsed >= Seconds;
 
+    /// <summary>Numéro de l'image tenue à ce moment : le temps avance par douzièmes de seconde.</summary>
+    public static int FrameIndex(float elapsed) =>
+        Math.Clamp((int)MathF.Floor((elapsed * FramesPerSecond) + 0.001f), 0, LastFrame + 1);
+
     /// <summary>L'image de l'animation au bout de ce temps, en secondes.</summary>
     public static GriefFrame At(float elapsed)
     {
-        var t = Math.Clamp(elapsed / Seconds, 0f, 1f);
-        var crying = t > CryStart && t < CryEnd;
+        var n = FrameIndex(elapsed);
+        var character = n >= BandOpenFrame && n < CloseFrame;
+        var crying = n >= SettledFrame && n < FallFrame;
 
-        var pop = Part(t, BubbleStart, BubbleEnd);
-        // Dépassement à l'apparition : monte à 1,06 vers 60 % puis revient à 1.
-        var bubbleScale = pop * (1.25f - (0.25f * pop));
+        var (bandScale, bandAngle) = Band(n);
+        var (stretchX, stretchY) = Stretch(n, crying);
 
-        var fall = Part(t, FallStart, FallEnd);
-        var angle = 90f * fall * fall;
-        if (t > FallEnd && t < BounceEnd) angle -= BounceAngle * MathF.Sin(MathF.PI * Part(t, FallEnd, BounceEnd));
-
-        var heart = t < CrackStart ? GriefHeart.Whole : t < BreakStart ? GriefHeart.Cracked : GriefHeart.Broken;
+        var heart = n < CrackFrame ? GriefHeart.Whole : n < BreakFrame ? GriefHeart.Cracked : GriefHeart.Broken;
 
         return new GriefFrame(
-            Enter: Part(t, 0f, EnterEnd),
-            Shake: crying ? MathF.Sin(elapsed / 0.038f) : 0f,
-            Sob: crying ? MathF.Abs(MathF.Sin(elapsed / 0.150f)) : 0f,
+            Flash: n == 0,
+            BandScale: bandScale,
+            BandAngle: bandAngle,
+            Character: character,
+            StretchX: stretchX,
+            StretchY: stretchY,
+            Shake: crying ? (n % 2 == 0 ? -1f : 1f) : 0f,
             Crying: crying,
-            FallAngle: angle,
-            BubbleScale: bubbleScale,
-            BubbleAlpha: pop > 0f ? 1f - Part(t, BubbleGoneStart, BubbleGoneEnd) : 0f,
+            FallAngle: Fall(n),
+            Lift: n == BounceFrame ? 1f : 0f,
+            BubbleScale: Bubble(n),
             Heart: heart,
-            HeartSplit: Part(t, BreakStart, BreakEnd),
-            Alpha: 1f - Part(t, FadeStart, 1f));
+            HeartPop: n == CrackFrame ? CrackPop : 1f,
+            HeartSplit: n < BreakFrame ? 0f : Math.Min(1f, (n - BreakFrame + 1) * 0.4f));
     }
 
     /// <summary>
     /// La larme numéro <paramref name="index"/> au bout de ce temps : elle part du bord de la
-    /// visière, tombe en s'écartant et s'efface, puis recommence. Les larmes paires coulent d'un
-    /// côté, les impaires de l'autre, décalées dans le temps.
+    /// visière, tombe en s'écartant, disparaît d'un coup, puis recommence. Les larmes paires
+    /// coulent d'un côté, les impaires de l'autre, décalées dans le temps. Elle avance par
+    /// douzièmes de seconde, comme le reste.
     /// </summary>
     public static GriefTear Tear(int index, float elapsed, bool crying)
     {
         if (!crying) return new GriefTear(0f, 0f, 0f);
 
+        var held = (float)FrameIndex(elapsed) / FramesPerSecond;
         var side = index % 2 == 0 ? -1f : 1f;
-        var phase = (elapsed / TearSeconds) + ((float)index / TearCount);
+        var phase = (held / TearSeconds) + ((float)index / TearCount);
         phase -= MathF.Floor(phase);
         return new GriefTear(
             X: side * (0.12f + (0.09f * phase)),
             Y: -((0.55f * phase) + (0.16f * phase * phase)),
-            Alpha: 1f - phase);
+            Alpha: phase < TearGone ? 1f : 0f);
     }
 
     /// <summary>Étape en cours, pour le journal.</summary>
     public static GriefStep Step(float elapsed)
     {
-        var t = elapsed / Seconds;
-        if (t < CryStart) return GriefStep.Enter;
-        if (t < CrackStart) return GriefStep.Cry;
-        if (t < FallStart) return GriefStep.Break;
-        return t < FadeStart ? GriefStep.Fall : GriefStep.Fade;
+        var n = FrameIndex(elapsed);
+        if (n < SettledFrame) return GriefStep.Enter;
+        if (n < CrackFrame) return GriefStep.Cry;
+        if (n < FallFrame) return GriefStep.Break;
+        return n < CloseFrame ? GriefStep.Fall : GriefStep.Fade;
     }
 
-    // Avancement de 0 à 1 entre deux bornes.
-    private static float Part(float t, float from, float to) => Math.Clamp((t - from) / (to - from), 0f, 1f);
+    // Bande : fermée pendant l'éclair, ouverte en trois crans, refermée de même à la fin.
+    private static (float Scale, float Angle) Band(int n)
+    {
+        if (n <= 0 || n > LastFrame - 1) return (0f, 0f);
+        if (n == 1 || n == CloseFrame + 1) return (BandFirstScale, BandFirstAngle);
+        if (n == 2 || n == CloseFrame) return (BandSecondScale, BandSecondAngle);
+        return (1f, 0f);
+    }
+
+    // Écrasements et étirements : à l'apparition, à chaque sanglot, au choc sur le sol.
+    private static (float X, float Y) Stretch(int n, bool crying)
+    {
+        if (n == BandOpenFrame) return (AppearSquashX, AppearSquashY);
+        if (n == BandOpenFrame + 1) return (AppearStretchX, AppearStretchY);
+        if (n == LandFrame) return (ImpactX, ImpactY);
+        // Un sanglot toutes les quatre images, tenu deux images.
+        return crying && (n / 2) % 2 == 1 ? (SobX, SobY) : (1f, 1f);
+    }
+
+    // Chute : deux images de recul, puis une pose par image jusqu'à plat ventre.
+    private static float Fall(int n)
+    {
+        if (n < FallFrame) return 0f;
+        if (n < FallFrame + 2) return LeanBackAngle;
+
+        var pose = n - (FallFrame + 2);
+        return pose < FallPoses.Length ? FallPoses[pose] : 90f;
+    }
+
+    // Bulle : petite, trop grande, à sa taille ; elle saute au début de la chute.
+    private static float Bubble(int n)
+    {
+        if (n < BubbleFrame || n > FallFrame) return 0f;
+        if (n == BubbleFrame || n == FallFrame) return BubbleSmall;
+        return n == BubbleFrame + 1 ? BubbleOvershoot : 1f;
+    }
 }

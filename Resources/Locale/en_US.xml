@@ -497,7 +497,8 @@
     <string name="ProjetMogus.Lovers.ImpostorChance">Chance that one Lover is an Impostor</string>
     <string name="ProjetMogus.Lovers.BothDie">Both Lovers die together</string>
     <string name="ProjetMogus.Lovers.Chat">Private chat between Lovers</string>
-    <string name="ProjetMogus.Lovers.Hud">♥ In love with %name%</string>
+    <string name="ProjetMogus.Lovers.Farewell">%name% couldn't bear to lose %partner%.</string>
+    <string name="ProjetMogus.Lovers.Intro">♥ You are in love with %name% ♥</string>
     <string name="ProjetMogus.Lovers.Win">The Lovers win</string>
 
     <!-- End-of-game summary, top left of the end screen: one line per player. -->
