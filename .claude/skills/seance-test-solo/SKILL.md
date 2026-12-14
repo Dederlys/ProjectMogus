@@ -92,7 +92,7 @@ Rappels à donner avec la série :
 ## 6. Clore la séance
 
 - `outils\livrable\procedure-de-test.html` : étiquettes des repères vus (`class="fait"`, « Validé j/m »), nouveaux repères pour ce qui a été ajouté.
-- `docs\essais-en-jeu.md` : cases cochées.
+- `docs\essais-en-jeu.md` : chaque repère validé dans la procédure y est reporté le jour même, case cochée avec le repère et la date (« (C9.4, validé le 14 décembre) ») ; un repère sans ligne en reçoit une. La procédure fait foi : aucun repère validé ne doit manquer dans cette liste (72 cases cochées pour 165 repères validés le 14 décembre 2026, avant rattrapage).
 - `PLAN.md` : une puce en tête de « Installé mais pas encore vérifié en jeu » (version, heure de lancement, repères validés, retours et décisions dans les mots de l'utilisateur, ce qui est écrit mais pas installé, ce qui reste à compter au classement).
 - Pseudos, jamais de prénoms, dans tout fichier du projet.
 - Commit, numéro de version et livrable seulement si l'utilisateur le demande. Une version publiée est aussi installée dans le profil, jeu fermé, et le classement des testeurs est mis à jour avant le livrable.

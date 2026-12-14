@@ -1,6 +1,6 @@
 # Essais en jeu à faire — ProjetMogus
 
-Presque tout ce qui a été écrit depuis le premier lot de rôles n'a jamais tourné en jeu. Cette liste dit, pour chaque essai, quoi régler, quoi faire et quoi regarder.
+État au 14 décembre 2026, version 0.1.11. Cette liste dit, pour chaque essai, quoi régler, quoi faire et quoi regarder. Elle suit la procédure de test (`outils/livrable/procedure-de-test.html`), qui fait foi : une case cochée cite le repère validé (B1.3, C9.4, D12…) et sa date ; une ligne sans repère n'a pas d'essai dans la procédure. Un repère validé dans la procédure se reporte ici le jour même.
 Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueurs. Cocher au fur et à mesure.
 
 ## Avant de commencer
@@ -20,125 +20,133 @@ Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueur
 
 ### À faire en premier
 
-- [ ] **Image du portail.** N'importe quelle carte, « Rôle de l'hôte » sur Faiseur de portails, poser un portail avec le bouton « Portail ».
+- [x] (B2.1 et B2.13, validés le 7 décembre) **Image du portail.** N'importe quelle carte, « Rôle de l'hôte » sur Faiseur de portails, poser un portail avec le bouton « Portail ».
   Regarder : le scanner de Polus en violet, à sa taille, à moitié transparent tant que les portails ne sont pas actifs, sous les pieds ; le même sur toutes les cartes.
-- [ ] Même partie : poser le second portail. Regarder : le bouton « Portail » disparaît aussitôt. Appeler une réunion, puis cliquer l'un des deux boutons au nom d'une salle.
+- [x] (B2.2 à B2.4, validés le 7 décembre) Même partie : poser le second portail. Regarder : le bouton « Portail » disparaît aussitôt. Appeler une réunion, puis cliquer l'un des deux boutons au nom d'une salle.
   Regarder : **anneaux de l'animation violets, pas verts**, rapides, arrêtés à l'arrivée. Si ça rate : « Portails : image … non recolorée, elle reste verte ».
-- [ ] **Bouton « Rôle »**, même partie, hors réunion : il est en haut à droite à côté de « Fin », dans la rangée des boutons paramètres et carte, à leur taille, sans chevaucher un voisin (regarder aussi une fois mort, quand le bouton de chat apparaît) ; la fenêtre s'ouvre ; la liste défile (rôles, puis modificateurs « Appât : non porté »…).
-- [ ] Choisir Imposteur, puis Shérif. Regarder : « Nouveau rôle : … » ; bouton de meurtre puis « Tirer » à sa place ; les boutons de l'ancien rôle (« Portail ») ont disparu ; délais repartis en entier.
-- [ ] Choisir Appât : « Modificateur ajouté : Appât », la case passe à « porté » ; le rechoisir : « Modificateur retiré : Appât ».
-- [ ] En réunion : « Pas de changement pendant une réunion. » Une fois mort : « Tu es mort : ton rôle de fantôme ne change pas. », mais les modificateurs changent encore.
-- [ ] **Relevé de The Fungle** (étape de cette phase d'essais) : cocher « Relevé de la carte dans un fichier », lancer une partie sur **The Fungle**. **Aucun réglage de tâches particulier** : le relevé liste toutes les tâches possibles de la carte (courtes, longues, communes), avec leurs consoles, étapes et positions, pas seulement celles de la partie. Pendant cette partie, **ouvrir une fois les jumelles** du poste de guet (le journal note alors leur position de départ réelle).
+- [x] (A3.6, validé le 9 décembre ; B2.8, le 8 ; la place du bouton une fois mort n'a pas de repère) **Bouton « Rôle »**, même partie, hors réunion : il est en haut à droite à côté de « Fin », dans la rangée des boutons paramètres et carte, à leur taille, sans chevaucher un voisin (regarder aussi une fois mort, quand le bouton de chat apparaît) ; la fenêtre s'ouvre ; la liste défile (rôles, puis modificateurs « Appât : non porté »…).
+- [x] (B2.9, validé par Asthmatix le 5 décembre) Choisir Imposteur, puis Shérif. Regarder : « Nouveau rôle : … » ; bouton de meurtre puis « Tirer » à sa place ; les boutons de l'ancien rôle (« Portail ») ont disparu ; délais repartis en entier.
+- [x] (B2.10, validé par Asthmatix le 5 décembre) Choisir Appât : « Modificateur ajouté : Appât », la case passe à « porté » ; le rechoisir : « Modificateur retiré : Appât ».
+- [x] (B2.11, validé par Asthmatix le 5 décembre) En réunion : le bouton « Rôle » n'est pas affiché ; il revient après.
+- [ ] Une fois mort : « Tu es mort : ton rôle de fantôme ne change pas. », mais les modificateurs changent encore.
+- [ ] (C15.3, à renvoyer : le 10 décembre le relevé était bien écrit, mais l'envoi des journaux ne le prenait pas ; corrigé depuis) **Relevé de The Fungle** (étape de cette phase d'essais) : cocher « Relevé de la carte dans un fichier », lancer une partie sur **The Fungle**. **Aucun réglage de tâches particulier** : le relevé liste toutes les tâches possibles de la carte (courtes, longues, communes), avec leurs consoles, étapes et positions, pas seulement celles de la partie. Pendant cette partie, **ouvrir une fois les jumelles** du poste de guet (le journal note alors leur position de départ réelle).
   Regarder : un fichier `ProjetMogus-carte-Fungle.txt` dans `BepInEx\config`, avec les parties « 3 bis » (chaque tâche et ses consoles), « 8 » (carte du joueur, compteurs par salle de la table d'administration) et « 9 » (jumelles : console, caméra, limites). Puis prévenir Claude (il prépare le rééquilibrage de la plage et la table d'administration).
-- [x] **Résumé de fin de partie** : finir n'importe quelle partie (bouton « Fin » ou victoire).
+- [x] (B1.10, validé le 8 décembre) **Résumé de fin de partie** : finir n'importe quelle partie (bouton « Fin » ou victoire).
   Regarder : bloc « Résumé de la partie » collé en haut à gauche, lignes alignées à gauche, sans mordre sur le titre « Victoire » ni sur les personnages ; taille lisible.
-- [ ] Même écran : pseudo blanc pour un vivant, gris pour un mort ; rôle à la couleur du rôle ; modificateurs entre parenthèses ; tâches « faites/total » en jaune (seul, sur la ligne de l'hôte uniquement, Voleur compris : les joueurs de test n'ont pas de tâches) ; vivants d'abord, morts ensuite.
-- [ ] Puis, dans cet ordre, les sections Devin maléfique, Voleur, Farceur et Poseur de bombe ci-dessous : ce sont les rôles les plus risqués.
+- [x] (B1.10 et B4.8, validés le 8 décembre) Même écran : pseudo blanc pour un vivant, gris pour un mort ; rôle à la couleur du rôle ; modificateurs entre parenthèses ; tâches « faites/total » en jaune (seul, sur la ligne de l'hôte uniquement, Voleur compris : les joueurs de test n'ont pas de tâches) ; vivants d'abord, morts ensuite.
+- [x] (sections faites du 5 au 14 décembre ; restent C1.5 et C1.7 pour le Farceur) Puis, dans cet ordre, les sections Devin maléfique, Voleur, Farceur et Poseur de bombe ci-dessous : ce sont les rôles les plus risqués.
 
 ### Tirage des rôles par camp (il sert à chaque partie)
 
 Le mod tire désormais lui-même les rôles à la place de MiraAPI. Garder « Rôle de l'hôte » sur Aléatoire et la case « Forcer le rôle d'un joueur de test » décochée, sauf au dernier essai ; 9 joueurs de test, 2 imposteurs.
 
-- [ ] Réglages de partie, onglet du mod : groupe « Répartition des rôles » avec « Rôles d'équipier » (4), « Rôles neutres » (1) et « Imposteurs avec un rôle spécial » (1) ; textes en français et en anglais.
-- [ ] Régler « Rôles neutres » sur 2, et dans l'onglet Rôles le Bouffon, le Pyromane et le Vautour à nombre 1, chance 50, et le Voleur (quatrième neutre) à nombre 0. Lancer trois ou quatre parties (bouton « Fin » aussitôt). Regarder dans le résumé de fin : **exactement 2 neutres à chaque partie**, jamais plus, jamais moins.
-- [x] (validé par Asthmatix le 5 décembre, refait par l'utilisateur le 7) « Rôles neutres » toujours sur 2 ; mettre le Pyromane, le Vautour **et le Voleur** à 0 : une seule partie suffit. Regarder : ligne orange dans le salon (normale ici), **un seul neutre**, et dans le journal « Seulement 1 joueur(s) neutre(s) pour 2 demandé(s) ».
-- [ ] Mettre un rôle d'équipier à 100 % (par exemple le Maire, nombre 1) : il est **présent à chaque partie**. Mettre un autre rôle à chance 0 (nombre 1) : il **ne sort jamais**.
-- [ ] « Imposteurs avec un rôle spécial » sur 1 avec le Ninja et le Poseur de bombe à 100 % : un seul des deux par partie, l'autre imposteur est un simple Imposteur.
-- [ ] Journal (`LogOutput.log` ou `ProjetMogus-decisions.log`) : un bloc « Tirage des rôles par camp » à chaque partie, avec les réglages, le nombre de joueurs, chaque camp et ses rôles (nombre, chance), les étapes (« … garanti à 100 % », « … tiré au poids 50 parmi … ») et « Attribution : » ; puis le bloc « Rôles attribués » habituel qui dit la même chose.
-- [x] Groupe Développement : « Rôle de l'hôte » et « Rôle forcé de ce joueur de test » défilent par ordre alphabétique, « Aléatoire » en premier (É rangé avec E) ; le rôle réglé avant la mise à jour est gardé. Passer le jeu en anglais, rouvrir les réglages : ordre alphabétique anglais, même rôle choisi.
-- [ ] Dernier essai : « Rôle de l'hôte » sur Maire avec le Maire réglé à 0. Regarder : l'hôte est Maire, le journal dit « rôle forcé Maire … placé avant le tirage », et le Maire occupe une des places de « Rôles d'équipier ».
-- [ ] **Avertissement dans le salon.** Réglages valables (par exemple 9 joueurs de test, 2 imposteurs, « Rôles neutres » 2 avec trois rôles neutres réglés) : aucune ligne orange en haut de l'écran. Baisser les joueurs de test à 2 : en moins d'une seconde, ligne orange « Répartition des rôles : tout ne pourra pas être donné » avec par exemple « 2 rôle(s) neutre(s) demandé(s), 1 possible(s) à 3 joueurs ». Regarder : place (haut de l'écran, ne cache ni le bouton « Commencer » ni le compte des joueurs), taille, lisibilité.
-- [x] **Pas plus de rôles d'imposteur que d'imposteurs.** « Imposteurs » du jeu sur 1 : « Imposteurs avec un rôle spécial » ne dépasse pas 1 (bouton + sans effet). « Imposteurs » sur 3 : il monte à 3. Remettre « Imposteurs » sur 1 et fermer le menu : réglage revenu à 1, ligne orange « … réduit de 3 à 1 (pas plus que d'imposteurs) » pendant une dizaine de secondes, et dans le journal « rôles d'imposteur ramenés de 3 à 1 ».
-- [ ] Même salon : remettre les joueurs de test, « Imposteurs » du jeu sur 3, puis mettre « Imposteurs avec un rôle spécial » à 3 avec un seul rôle d'imposteur réglé : ligne « 3 rôle(s) d'imposteur demandé(s), 1 réglé(s) : simples Imposteurs à la place ». Corriger le réglage : **la ligne disparaît**. Le journal porte une ligne « Répartition des rôles : avertissement dans le salon : … » à chaque changement, puis « plus d'avertissement ».
-- [ ] **Message au lancement** : lancer une partie avec un avertissement affiché. Regarder : après l'introduction, chez l'hôte, la même ligne orange (« Répartition des rôles : tout n'a pas pu être donné ») pendant une dizaine de secondes ; dans le journal, « Répartition non tenue à ce lancement : … » dans le bloc du tirage. Sans avertissement dans le salon, aucun message au lancement.
+- [x] (B1.1, validé par Asthmatix le 5 décembre ; textes anglais : C17.1, le 7) Réglages de partie, onglet du mod : groupe « Répartition des rôles » avec « Rôles d'équipier » (4), « Rôles neutres » (1) et « Imposteurs avec un rôle spécial » (1) ; textes en français et en anglais.
+- [x] (B1.2, validé par Asthmatix le 5 décembre) Régler « Rôles neutres » sur 2, et dans l'onglet Rôles le Bouffon, le Pyromane et le Vautour à nombre 1, chance 50, et le Voleur (quatrième neutre) à nombre 0. Lancer trois ou quatre parties (bouton « Fin » aussitôt). Regarder dans le résumé de fin : **exactement 2 neutres à chaque partie**, jamais plus, jamais moins.
+- [x] (B1.3, validé par Asthmatix le 5 décembre, refait par l'utilisateur le 7) « Rôles neutres » toujours sur 2 ; mettre le Pyromane, le Vautour **et le Voleur** à 0 : une seule partie suffit. Regarder : ligne orange dans le salon (normale ici), **un seul neutre**, et dans le journal « Seulement 1 joueur(s) neutre(s) pour 2 demandé(s) ».
+- [x] (B1.4, validé par Asthmatix le 5 décembre) Mettre un rôle d'équipier à 100 % (par exemple le Maire, nombre 1) : il est **présent à chaque partie**. Mettre un autre rôle à chance 0 (nombre 1) : il **ne sort jamais**.
+- [x] (B1.5, validé par Asthmatix le 5 décembre) « Imposteurs avec un rôle spécial » sur 1 avec le Ninja et le Poseur de bombe à 100 % : un seul des deux par partie, l'autre imposteur est un simple Imposteur.
+- [x] (lu au journal par Claude le 14 décembre, sur neuf tirages) Journal (`LogOutput.log` ou `ProjetMogus-decisions.log`) : un bloc « Tirage des rôles par camp » à chaque partie, avec les réglages, le nombre de joueurs, chaque camp et ses rôles (nombre, chance), les étapes (« … garanti à 100 % », « … tiré au poids 50 parmi … ») et « Attribution : » ; puis le bloc « Rôles attribués » habituel qui dit la même chose.
+- [x] (B1.12, validé le 8 décembre ; ordre anglais : C17.2, le 8) Groupe Développement : « Rôle de l'hôte » et « Rôle forcé de ce joueur de test » défilent par ordre alphabétique, « Aléatoire » en premier (É rangé avec E) ; le rôle réglé avant la mise à jour est gardé. Passer le jeu en anglais, rouvrir les réglages : ordre alphabétique anglais, même rôle choisi.
+- [x] (B1.9, validé par Asthmatix le 5 décembre) Dernier essai : « Rôle de l'hôte » sur Maire avec le Maire réglé à 0. Regarder : l'hôte est Maire, le journal dit « rôle forcé Maire … placé avant le tirage », et le Maire occupe une des places de « Rôles d'équipier ».
+- [x] (B1.6, validé par Asthmatix le 5 décembre) **Avertissement dans le salon.** Réglages valables (par exemple 9 joueurs de test, 2 imposteurs, « Rôles neutres » 2 avec trois rôles neutres réglés) : aucune ligne orange en haut de l'écran. Baisser les joueurs de test à 2 : en moins d'une seconde, ligne orange « Répartition des rôles : tout ne pourra pas être donné » avec par exemple « 2 rôle(s) neutre(s) demandé(s), 1 possible(s) à 3 joueurs ». Regarder : place (haut de l'écran, ne cache ni le bouton « Commencer » ni le compte des joueurs), taille, lisibilité.
+- [x] (B1.7, validé le 8 décembre) **Pas plus de rôles d'imposteur que d'imposteurs.** « Imposteurs » du jeu sur 1 : « Imposteurs avec un rôle spécial » ne dépasse pas 1 (bouton + sans effet). « Imposteurs » sur 3 : il monte à 3. Remettre « Imposteurs » sur 1 et fermer le menu : réglage revenu à 1, ligne orange « … réduit de 3 à 1 (pas plus que d'imposteurs) » pendant une dizaine de secondes, et dans le journal « rôles d'imposteur ramenés de 3 à 1 ».
+- [x] (B1.7, validé le 8 décembre) Même salon : remettre les joueurs de test, « Imposteurs » du jeu sur 3, puis mettre « Imposteurs avec un rôle spécial » à 3 avec un seul rôle d'imposteur réglé : ligne « 3 rôle(s) d'imposteur demandé(s), 1 réglé(s) : simples Imposteurs à la place ». Corriger le réglage : **la ligne disparaît**. Le journal porte une ligne « Répartition des rôles : avertissement dans le salon : … » à chaque changement, puis « plus d'avertissement ».
+- [x] (B1.8, validé par Asthmatix le 5 décembre) **Message au lancement** : lancer une partie avec un avertissement affiché. Regarder : après l'introduction, chez l'hôte, la même ligne orange (« Répartition des rôles : tout n'a pas pu être donné ») pendant une dizaine de secondes ; dans le journal, « Répartition non tenue à ce lancement : … » dans le bloc du tirage. Sans avertissement dans le salon, aucun message au lancement.
 - [x] (D2, validé en groupe le 7 décembre) Partie 2 (avec un autre joueur, si l'occasion se présente) : l'autre joueur voit aussi la ligne orange dans le salon.
 
 ### Résumé de fin de partie : chaque cause de mort
 
 À cocher au fil des parties des autres sections ; regarder la ligne du mort dans le résumé. Forme attendue : « Bleu - Shérif (Appât) - tué par Rouge - (3/8) », sans tiret en trop quand une partie manque.
 
-- [ ] « tué par X » (meurtre ordinaire de l'hôte imposteur).
+- [x] (B1.10, validé le 8 décembre ; D22, à trois le 10) « tué par X » (meurtre ordinaire de l'hôte imposteur).
 - [ ] « éliminé par vote ».
 - [ ] « a tiré sur un innocent » (hôte Shérif qui tire sur un équipier).
-- [ ] « a voulu voler un innocent » et « rôle volé par X » (section Voleur) ; un ancien Voleur écrit « Voleur → Imposteur ».
-- [x] « deviné par X » et « s'est trompé de devinette » (section Devin maléfique ; validé le 7 décembre).
-- [ ] « n'a pas survécu à X » (section Amoureux).
-- [ ] « brûlé par X » : tous les vivants, en gris, quand le Pyromane gagne (section Pyromane).
-- [ ] « a explosé avec la bombe de X » (section Poseur de bombe).
-- [ ] « ♥ Amoureux » parmi les modificateurs d'un amoureux (section Amoureux).
+- [x] (B4.5 et B4.7, validés par Asthmatix le 5 décembre ; C4.3, le 9) « a voulu voler un innocent » et « rôle volé par X » (section Voleur) ; un ancien Voleur écrit « Voleur → Imposteur ».
+- [x] (B3.7, validé le 7 décembre) « deviné par X » et « s'est trompé de devinette » (section Devin maléfique ; validé le 7 décembre).
+- [x] (C6.3, validé le 13 décembre) « n'a pas survécu à X » (section Amoureux).
+- [x] (C7.2, validé le 10 décembre) « brûlé par X » : tous les vivants, en gris, quand le Pyromane gagne (section Pyromane).
+- [x] (C2.5, validé à quatre le 7 décembre) « a explosé avec la bombe de X » (section Poseur de bombe).
+- [x] (B1.17, validé le 8 décembre) « ♥ Amoureux » parmi les modificateurs d'un amoureux (section Amoureux).
 
 ### Devin maléfique (le plus risqué : toute l'interface est neuve)
 
 Réglages : « Rôle de l'hôte » sur Devin maléfique ; joueur de test n° 1 forcé en Shérif ; « Vote des joueurs de test » sur Blanc.
 
-- [ ] Appeler une réunion, attendre la phase de vote. Regarder : un bouton cible à gauche du pseudo de chaque joueur vivant non imposteur, bien placé, à la bonne taille ; rien pendant la discussion.
+- [x] (B3.1, validé par Asthmatix le 5 décembre) Appeler une réunion, attendre la phase de vote. Regarder : un bouton cible à gauche du pseudo de chaque joueur vivant non imposteur, bien placé, à la bonne taille ; rien pendant la discussion.
 - [x] (fonds et défilement validés le 8 décembre, B3.2) Cliquer un bouton cible. Regarder : la fenêtre s'ouvre ; une case par rôle, **fond blanc quelle que soit la plaque du joueur**, sans pastille de niveau, nom lisible (les couleurs très claires sont assombries) ; ni « Devin maléfique » ni rôle de fantôme ; Shérif présent même réglé à 0.
 - [x] (B3.3, validé le 8 décembre) Choisir « Shérif » sur Test 1 : **le tir part au clic, sans confirmation**. Regarder : Test 1 meurt aussitôt, sa case est barrée ; le vote se termine quand tous les vivants restants ont voté.
-- [x] Votes blancs, devinette juste : le vote du joueur deviné ne compte plus (validé le 7 décembre).
+- [x] (B3.9, validé le 7 décembre) Votes blancs, devinette juste : le vote du joueur deviné ne compte plus (validé le 7 décembre).
 - [x] (B3.10, validé le 8 décembre) « Contre l'hôte », attendre tous les votes sans voter, puis devinette **fausse** : les votes contre l'hôte mort sont rendus, personne n'est éliminé. Journal : « N vote(s) contre … rendu(s) à leur auteur ». Les joueurs de test ne revotent pas : le vote va au bout du temps.
-- [x] Après la réunion : la partie continue, pas de corps pour le joueur deviné (validé le 7 décembre).
-- [ ] Partie suivante : une devinette fausse. Regarder : le Devin meurt (animation de mort), case barrée ; « Nombre de devinettes » (2) et une seule par réunion sauf « Plusieurs devinettes par réunion ».
-- [x] (validé le 7 décembre) Profiter de la mort en réunion : la ligne sous les pseudos passe à la vue des morts (rôle de chacun ; pas de compteur de tâches pour les joueurs de test, qui n'en ont pas).
-- [x] Test 1 forcé en Bouffon, le deviner. Regarder : il meurt sans gagner (validé le 7 décembre).
-- [ ] Régler plus de 15 rôles au-dessus de zéro dans l'onglet Rôles. Regarder : **liste qui défile** à la molette (une rangée par cran), en la faisant glisser (souris, doigt sur Android) et par la barre à droite ; les rangées s'effacent proprement en haut et en bas ; le dernier rôle est atteignable.
-- [ ] **Faire glisser la liste en partant d'une case : aucun tir.** Si ça rate, le dire tout de suite. Journal : « clic ignoré sur la case…, c'était un défilement ».
-- [ ] (B3.3 et B3.5 validés seul le 8 décembre ; reste chez les autres joueurs) Devinette juste puis devinette fausse : **bruit de meurtre** dans les deux cas, chez tous les joueurs.
-- [x] Bouclier : hôte Médecin, « Bouclier » sur Test 1 ; bouton « Rôle » → Devin maléfique ; en réunion, deviner juste sur Test 1. Avec « Les devinettes ignorent le bouclier du Médecin » : il meurt ; décoché : éclair, rien ne se passe, devinette non comptée. (Validé le 13 décembre, version 0.1.9.)
+- [x] (B3.4, validé le 7 décembre) Après la réunion : la partie continue, pas de corps pour le joueur deviné (validé le 7 décembre).
+- [x] (B3.5, validé le 8 décembre ; C11.6, le 14) Partie suivante : une devinette fausse. Regarder : le Devin meurt (animation de mort), case barrée ; « Nombre de devinettes » (2) et une seule par réunion.
+- [ ] « Plusieurs devinettes par réunion » coché : plusieurs devinettes dans la même réunion.
+- [x] (B3.6, validé le 7 décembre) Profiter de la mort en réunion : la ligne sous les pseudos passe à la vue des morts (rôle de chacun ; pas de compteur de tâches pour les joueurs de test, qui n'en ont pas).
+- [x] (B3.8, validé le 7 décembre) Test 1 forcé en Bouffon, le deviner. Regarder : il meurt sans gagner (validé le 7 décembre).
+- [x] (B3.2, validé le 8 décembre sur PC ; reste Android, au doigt) Régler plus de 15 rôles au-dessus de zéro dans l'onglet Rôles. Regarder : **liste qui défile** à la molette (une rangée par cran), en la faisant glisser (souris, doigt sur Android) et par la barre à droite ; les rangées s'effacent proprement en haut et en bas ; le dernier rôle est atteignable.
+- [x] (B3.3, validé le 8 décembre) **Faire glisser la liste en partant d'une case : aucun tir.** Si ça rate, le dire tout de suite. Journal : « clic ignoré sur la case…, c'était un défilement ».
+- [x] (B3.3 et B3.5, validés seul le 8 décembre ; D18, chez tous les joueurs, à trois le 10) Devinette juste puis devinette fausse : **bruit de meurtre** dans les deux cas, chez tous les joueurs.
+- [x] (C9.7, validé le 13 décembre) Bouclier : hôte Médecin, « Bouclier » sur Test 1 ; bouton « Rôle » → Devin maléfique ; en réunion, deviner juste sur Test 1. Avec « Les devinettes ignorent le bouclier du Médecin » : il meurt ; décoché : éclair, rien ne se passe, devinette non comptée. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C11.6, validé le 14 décembre, 0.1.10) « Nombre de devinettes » et « Tirs du Devin gentil » descendent jusqu'à « ∞ », sous 1 : une devinette à chaque réunion, sans fin ; à 2, plus de bouton à la troisième réunion.
+- [x] (C11.7, validé le 14 décembre, 0.1.10) « Peut viser les imposteurs » (coché par défaut), Test 1 forcé en Ninja : coché, bouton cible à côté de lui et la devinette juste le tue ; décoché, aucun bouton à côté des imposteurs.
 
 ### Voleur (changement de rôle en pleine partie : une première)
 
 Réglages : « Rôle de l'hôte » sur Voleur ; joueur de test n° 1 forcé en Imposteur (puis en Shérif).
 
-- [ ] Avant tout vol : les consoles de vos tâches sont en surbrillance et s'ouvrent ; faire une ou deux tâches. Regarder : la barre de tâches de l'équipage ne bouge pas (journal : « Voleur : … reçoit le rôle de Voleur », barre faites/total).
-- [ ] Voler Test 1 (bouton « Voler », touche Tuer, à la place du bouton de meurtre). Regarder : Test 1 meurt ; « Voler » disparaît, bouton de meurtre et sabotage apparaissent ; pseudos imposteurs en rouge. *(B4.2 : le 7 décembre, tout est bon sauf les pseudos ; corrigé depuis, à revoir avec un second imposteur vivant. Journal : « Pseudos : couleurs recalculées ».)*
+- [x] (B4.1, validé par Asthmatix le 5 décembre) Avant tout vol : les consoles de vos tâches sont en surbrillance et s'ouvrent ; faire une ou deux tâches. Regarder : la barre de tâches de l'équipage ne bouge pas (journal : « Voleur : … reçoit le rôle de Voleur », barre faites/total).
+- [x] (B4.2, validé à quatre le 7 décembre, pseudos en rouge compris) Voler Test 1 (bouton « Voler », touche Tuer, à la place du bouton de meurtre). Regarder : Test 1 meurt ; « Voler » disparaît, bouton de meurtre et sabotage apparaissent ; pseudos imposteurs en rouge. *(Pseudos restés blancs en 0.1.1 ; corrigé en 0.1.2.)*
   Si ça rate : noter quels boutons manquent (le rafraîchissement des boutons après un changement de rôle n'a jamais été vu).
-- [ ] Juste après le vol : le bouton de meurtre est en délai entier, comme après une réunion.
+- [x] (B4.3, validé par Asthmatix le 5 décembre) Juste après le vol : le bouton de meurtre est en délai entier, comme après une réunion.
 - [x] *(B4.4, validé le 7 décembre ; réparation de sabotage validée le 8.)* Devenu imposteur : vos consoles de tâche ne sont plus en surbrillance et ne s'ouvrent plus ; la liste de tâches garde celles déjà faites. Ouvrir la carte, puis la carte des sabotages. Regarder : les repères jaunes des tâches restantes y sont toujours (journal : « vole le rôle … devenu imposteur »).
-- [ ] Tuer ensuite tous les autres. Regarder : victoire des imposteurs avec le Voleur ; la victime (« rôle volé par X ») n'est pas parmi les gagnants.
-- [ ] Test 1 forcé en Shérif, le voler. Regarder : bouton « Tirer » en délai, plus de « Voler » ; la barre de tâches perd les tâches de l'ancien Shérif et gagne les vôtres, celles déjà faites comprises (journal : « devenu équipier », barre avant -> après) ; vos consoles restent ouvertes, finir vos tâches fait avancer la barre ; le résumé de fin montre vos tâches faites/total.
+- [x] (B4.5, validé par Asthmatix le 5 décembre) Tuer ensuite tous les autres. Regarder : victoire des imposteurs avec le Voleur ; la victime (« rôle volé par X ») n'est pas parmi les gagnants.
+- [x] (B4.6, validé par Asthmatix le 5 décembre ; tâches dans le résumé : B4.8, le 8) Test 1 forcé en Shérif, le voler. Regarder : bouton « Tirer » en délai, plus de « Voler » ; la barre de tâches perd les tâches de l'ancien Shérif et gagne les vôtres, celles déjà faites comprises (journal : « devenu équipier », barre avant -> après) ; vos consoles restent ouvertes, finir vos tâches fait avancer la barre ; le résumé de fin montre vos tâches faites/total.
 - [ ] Barre de tâches réglée « en réunion » (réglage par défaut) : faire une tâche en Voleur, puis voler Test 1 forcé en Shérif. Regarder : la barre affichée ne bouge pas au vol, seulement à l'ouverture de la réunion suivante (journal : « barre affichée : réglage « en réunion » »). En « jamais » : la barre reste cachée.
-- [ ] Viser un équipier ordinaire. Regarder : la cible survit, le Voleur meurt (« a voulu voler un innocent »).
+- [x] (B4.7, validé par Asthmatix le 5 décembre) Viser un équipier ordinaire. Regarder : la cible survit, le Voleur meurt (« a voulu voler un innocent »).
 - [ ] « Peut voler le Shérif » décoché : voler le Shérif tue le Voleur. « Voit aussi loin que les imposteurs » et « Peut emprunter les évents » : vision et évent.
-- [ ] Bouclier : hôte Médecin, « Bouclier » sur Test 1 (forcé Imposteur) ; « Rôle » → Voleur ; voler Test 1. Regarder : rien volé, personne ne meurt, éclair du bouclier.
+- [x] (C9.4, validé le 14 décembre, 0.1.10) Bouclier : hôte Médecin, « Bouclier » sur Test 1 (forcé Imposteur) ; « Rôle » → Voleur ; voler Test 1. Regarder : rien volé, personne ne meurt, éclair du bouclier.
 
 ### Farceur (évents créés en pleine partie : une première)
 
 Réglages : « Rôle de l'hôte » sur Farceur, The Skeld d'abord.
 
-- [ ] Poser trois boîtes (« Boîte »). Regarder : boîtes visibles chez lui à 60 %, taille et profondeur (sous les joueurs, au-dessus du sol).
-- [ ] Appeler une réunion. Après : les boîtes sont des évents ; y entrer, suivre les flèches vers les deux autres, en ressortir.
-- [ ] Même partie (C1.3, corrigé en 0.1.3 : les deux boutons restaient) : à la reprise après la réunion, « Lumières » remplace « Boîte » ; délai et décompte des 10 s sur le bouton. (D30, à revoir en 0.1.3) Compteur à 1, puis 0 : le bouton ne sert plus de la partie ; de nouveau 1 à la partie suivante.
+- [x] (C1.1, validé le 9 décembre) Poser trois boîtes (« Boîte »). Regarder : boîtes visibles chez lui à 60 %, taille et profondeur (sous les joueurs, au-dessus du sol).
+- [x] (C1.2, validé par La Menace le 6 décembre) Appeler une réunion. Après : les boîtes sont des évents ; y entrer, suivre les flèches vers les deux autres, en ressortir.
+- [x] (C1.3, validé le 9 décembre) Même partie : à la reprise après la réunion, « Lumières » remplace « Boîte » ; délai et décompte des 10 s sur le bouton ; il ne sert qu'une fois par partie. Avec un Voleur qui prend le rôle ensuite : D30, partie 2.
 - [ ] « Lumières », puis tout de suite « Rôle » → Équipier : la vue tombe au minimum, revient seule, progressivement dans les deux sens (D29, à revoir en 0.1.3) ; refaire **dans une autre partie** (une seule coupure par partie) avec « Rôle » → Éclaireur : il voit comme lumières éteintes, pas au minimum.
-- [ ] « Rôle » → Imposteur : il ne peut pas entrer dans les boîtes-évents (seul le Farceur le peut).
+- [x] (C1.4, validé le 9 décembre) « Rôle » → Imposteur : il ne peut pas entrer dans les boîtes-évents (seul le Farceur le peut).
 - [ ] Avec « Réseau d'évents étendu » de The Skeld activé : les flèches des évents de la carte ne mènent pas aux boîtes, et inversement. Si ça rate : bloc « Évents sur la carte » du journal.
-- [ ] Recommencer sur MIRA HQ, Polus, The Airship et The Fungle : l'évent copié a une autre forme sur chaque carte.
+- [ ] (C1.5 : The Skeld et MIRA HQ validés le 13 décembre ; Polus, voir C1.7 ; restent The Airship et The Fungle) Recommencer sur MIRA HQ, Polus, The Airship et The Fungle : l'évent copié a une autre forme sur chaque carte.
+- [ ] (C1.7, corrigé le 13 décembre) Polus : une boîte tout contre la table du bouton d'urgence (Bureau), vers (18,7 ; -18,0) : après une réunion, on y entre et on en sort. Le 14 décembre, une boîte posée un peu plus loin fonctionnait : à refaire collée à la table.
+- [x] (C1.6, validé le 9 décembre) Carte ouverte en Farceur : une petite boîte à chaque endroit de pose ; plus rien avec un autre rôle.
+- [x] (C1.8, validé le 14 décembre, 0.1.10) À la troisième boîte, le bouton « Boîte » disparaît tout de suite ; aucun bouton du Farceur jusqu'à la réunion, puis « Lumières ».
+- [x] (C1.9, validé le 14 décembre, 0.1.10) Premier délai des boutons : au début de chaque partie, « Boîte » part sur son délai entier (30 s), le même sur toutes les cartes. Vaut pour tous les boutons du mod.
 
 ### Poseur de bombe
 
 Réglages : « Rôle de l'hôte » sur Poseur de bombe ; 2 imposteurs, 9 joueurs de test.
 
-- [ ] Poser une bombe (« Bombe ») au milieu de plusieurs joueurs de test, s'éloigner. Regarder : bombe à moitié transparente chez lui, clignotement qui accélère, explosion à 20 s ; « Délai du bouton Bombe » (30 s) part de la pose.
-- [ ] Regarder : tous les joueurs de test dans le rayon (2) meurent dans la même image et laissent un corps, même derrière un mur ; taille de l'explosion. Résumé : « tué par la bombe de X ».
+- [x] (C2.1, validé à quatre le 7 décembre) Poser une bombe (« Bombe ») au milieu de plusieurs joueurs de test, s'éloigner. Regarder : bombe à moitié transparente chez lui, clignotement qui accélère, explosion à 20 s ; « Délai du bouton Bombe » (30 s) part de la pose.
+- [x] (C2.1 et C2.5, validés à quatre le 7 décembre) Regarder : tous les joueurs de test dans le rayon (2) meurent dans la même image et laissent un corps, même derrière un mur ; taille de l'explosion. Résumé : « a explosé avec la bombe de X ».
 - [x] (C2.2, validé par l'utilisateur le 7 décembre, 0.1.2) Reposer une bombe, rester dedans. Regarder : l'hôte meurt aussi.
-- [ ] Reposer une bombe, se cacher dans un évent tout près. Regarder : l'hôte survit.
+- [x] (C2.2, validé le 9 décembre) Reposer une bombe, se cacher dans un évent tout près. Regarder : l'hôte survit.
 - [x] (C2.3, validé par l'utilisateur le 7 décembre, 0.1.2) Une réunion d'urgence pendant le compte à rebours. Regarder : la bombe disparaît dès l'annonce de la réunion, sans exploser.
 - [ ] Signaler un corps juste au moment de l'explosion. Regarder : les joueurs touchés meurent quand même, sans corps si la réunion était déjà annoncée.
 - [x] (C2.4, validé par l'utilisateur le 7 décembre, 0.1.2) S'approcher à moins d'une unité de sa propre bombe. Regarder : « Désamorcer » apparaît ; rester 3 s : la bombe disparaît sans exploser ; s'éloigner avant la fin annule.
 - [ ] Commencer à désamorcer 3 s avant l'explosion : une seule issue (désamorcée ou explosion), noter laquelle.
 - [ ] Près de la bombe, ouvrir la carte, puis une tâche (si on en a une à portée). Regarder : « Désamorcer » ne se montre pas par-dessus ; il revient une fois la carte ou la tâche fermée.
 - [ ] Appât et Sanglant à 100 % : un Appât tué par la bombe n'est signalé par personne ; un Sanglant tué par la bombe ne laisse pas de traînée.
-- [x] Bouclier : hôte Médecin, « Bouclier » sur un joueur de test ; « Rôle » → Poseur de bombe ; bombe sur lui et un voisin. Regarder : le protégé survit, le voisin meurt. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C9.6, validé le 13 décembre) Bouclier : hôte Médecin, « Bouclier » sur un joueur de test ; « Rôle » → Poseur de bombe ; bombe sur lui et un voisin. Regarder : le protégé survit, le voisin meurt. (Validé le 13 décembre, version 0.1.9.)
 - [ ] « L'hôte est l'un des Amoureux » et « Les deux amoureux meurent ensemble » : bombe sur le partenaire seul. Regarder : l'hôte meurt aussi ; partenaire et hôte dans le rayon : pas de boucle.
 
 ### Échangeur
 
 Réglages : « Rôle de l'hôte » sur Échangeur ; « Vote des joueurs de test » sur Contre l'hôte.
 
-- [ ] En réunion : une case à gauche de chaque pseudo vivant, l'hôte compris ; un clic coche (jaune), un second décoche ; deux au plus.
-- [ ] Une case cochée se décoche ; la seconde case cochée lance l'échange sans confirmation (bouton « confirmer » retiré le 9 décembre 2026) : les deux cases passent au vert, plus rien ne se décoche, et ce clic ne vote pour personne.
-- [ ] Échanger l'hôte et Test 1. Regarder : aux résultats, les votes contre l'hôte passent sous Test 1, qui est éliminé. (D33, à voir en 0.1.3) Les deux cartes glissent l'une à la place de l'autre en 1,5 s, devant les autres, avec leurs icônes de vote ; essayer deux joueurs de la même colonne, puis de la même ligne.
+- [x] (C3.1, validé le 9 décembre) En réunion : une case à gauche de chaque pseudo vivant, l'hôte compris ; un clic coche (jaune), un second décoche ; deux au plus.
+- [x] (C3.1, validé le 9 décembre) Une case cochée se décoche ; la seconde case cochée lance l'échange sans confirmation (bouton « confirmer » retiré le 9 décembre 2026) : les deux cases passent au vert, plus rien ne se décoche, et ce clic ne vote pour personne.
+- [x] (C3.2, validé seul le 9 décembre ; chez les autres joueurs : D33, partie 2) Échanger l'hôte et Test 1. Regarder : aux résultats, les votes contre l'hôte passent sous Test 1, qui est éliminé. Les deux cartes glissent l'une à la place de l'autre en 1,5 s, devant les autres, avec leurs icônes de vote ; essayer deux joueurs de la même colonne, puis de la même ligne.
 - [ ] Ligne « Échanges : N » ; faire 2 tâches : N augmente de 1.
-- [ ] Bouton d'urgence : fermé, message « L'Échangeur ne peut pas appeler de réunion d'urgence. » ; avec « Peut appeler une réunion d'urgence » coché, il marche.
+- [x] (C3.3, validé le 9 décembre) Bouton d'urgence : fermé, message « L'Échangeur ne peut pas appeler de réunion d'urgence. » ; avec « Peut appeler une réunion d'urgence » coché, il marche.
 - [ ] « Ne peut échanger que les autres » : pas de case sur l'hôte.
 - [ ] « Rôle » → Imposteur, saboter les lumières puis les communications ; « Rôle » → Échangeur : leurs consoles lui sont refusées.
 
@@ -146,40 +154,45 @@ Réglages : « Rôle de l'hôte » sur Échangeur ; « Vote des joueurs de test 
 
 Réglages : « Rôle de l'hôte » sur Faiseur de portails.
 
-- [ ] Après la réunion qui suit la seconde pose : le Faiseur a **deux boutons, au nom de la salle de chaque portail**, lisibles même si le nom est long. « Utiliser » ne change pas pour lui.
-- [ ] Un clic : l'hôte ne bouge plus pendant 2 s, le bouton affiche le décompte, puis il arrive au portail choisi ; **les deux boutons** repartent avec le délai.
-- [ ] Sur un portail : le bouton de ce portail est grisé, l'autre marche. Loin des deux : les deux marchent ; « Le Faiseur rejoint un portail de n'importe où » décoché : aucun des deux.
+- [x] (B2.3, validé le 7 décembre) Après la réunion qui suit la seconde pose : le Faiseur a **deux boutons, au nom de la salle de chaque portail**, lisibles même si le nom est long. « Utiliser » ne change pas pour lui.
+- [x] (B2.4, validé le 7 décembre) Un clic : l'hôte ne bouge plus pendant 2 s, le bouton affiche le décompte, puis il arrive au portail choisi ; **les deux boutons** repartent avec le délai.
+- [x] (B2.4 et B2.5, validés le 7 décembre) Sur un portail : le bouton de ce portail est grisé, l'autre marche. Loin des deux : les deux marchent.
+- [ ] « Le Faiseur rejoint un portail de n'importe où » décoché : aucun des deux boutons ne marche loin des portails.
 - [x] (B2.16, validé le 8 décembre sur The Skeld, couloir et même salle) Portail en extérieur ou dans un couloir : « Près : » et la salle la plus proche. Deux portails dans la même salle : noms suivis de 1 et 2.
 - [x] (B2.12, validé le 8 décembre en Devin maléfique, puis passage par « Entrer » en Ingénieur) « Rôle » → Équipier : aucun bouton en plus ; près d'un portail, « Utiliser » devient « Entrer » (icône du portail), au clic comme à la touche ; décompte de 2 s puis délai affichés dessus ; en s'éloignant, « Utiliser » redevient normal.
 - [x] (B2.14, validé le 8 décembre) Portail posé juste à côté d'une console de tâche, du bouton d'urgence ou d'une échelle : « Utiliser » sert d'abord à la console ; « Entrer » revient quand elle n'est plus à portée.
 - [x] (B2.17, validé le 8 décembre en Adjoint) Aspect d'« Entrer » : en couleurs et sans voile gris quand le passage est possible ; voile et décompte pendant le délai, puis icône nette à la fin.
 - [x] (B2.15, validé le 8 décembre) Avec un familier équipé : près du portail, « Entrer » remplace « Caresser », qui revient en s'éloignant.
-- [ ] « Rôle » → Imposteur près d'un portail : « Entrer » marche aussi. Fantôme : pareil.
+- [x] (B2.12, validé le 8 décembre en Devin maléfique ; fantômes : D4, à quatre le 7) « Rôle » → Imposteur près d'un portail : « Entrer » marche aussi. Fantôme : pareil.
 - [ ] Si « Utiliser » se comporte mal : journal « « Entrer » abandonné sur le bouton « Utiliser » ».
-- [ ] Réunion suivante : « Portails : un joueur de couleur claire/sombre est passé il y a N s. » dans sa discussion ; avec les deux réglages du journal décochés, pseudo sans durée.
-- [ ] Le scanner de l'infirmerie reste vert et marche toujours (faire la tâche Scan si on l'a).
-- [ ] The Airship ou The Fungle (pas de scanner) : le même portail violet s'affiche (plus de bol de rubis).
+- [x] (B2.6, validé par Asthmatix le 5 décembre) Réunion suivante : « Portails : un joueur de couleur claire/sombre est passé il y a N s. » dans sa discussion.
+- [ ] Avec les deux réglages du journal des portails décochés : pseudo, sans durée.
+- [x] (B2.7, validé par Asthmatix le 5 décembre) Le scanner de l'infirmerie reste vert et marche toujours (faire la tâche Scan si on l'a).
+- [x] (B2.13, validé le 7 décembre) The Airship ou The Fungle (pas de scanner) : le même portail violet s'affiche (plus de bol de rubis).
 - [ ] « Attente avant le passage » à 0 puis à 5 s : passage immédiat, puis 5 s.
 
 ### Adjoint
 
 Réglages : « Rôle de l'hôte » sur Adjoint ; joueur de test n° 1 forcé en Shérif ; « Vote des joueurs de test » sur Comme l'hôte.
 
-- [ ] Bouton « Menotter » en bas à droite : 3 usages, délai 30 s, rien ne se voit sur la cible.
+- [x] (C4.1, validé le 9 décembre) Bouton « Menotter » en bas à droite : 3 usages, délai 30 s, rien ne se voit sur la cible.
 - [ ] « Promotion en Shérif » sur Tout de suite : éliminer Test 1 (Shérif) par vote. Regarder : l'hôte devient Shérif à la sortie de la réunion ; il garde « Menotter » seulement si « Garde ses menottes une fois promu » est coché.
-- [ ] Même chose avec « Après la réunion suivante », puis avec « Garde ses menottes une fois promu » décoché (valeur par défaut en 0.1.3) : plus de bouton « Menotter ».
+- [x] (C4.2, validé le 9 décembre avec les réglages par défaut) Même chose avec « Après la réunion suivante », puis avec « Garde ses menottes une fois promu » décoché (valeur par défaut en 0.1.3) : plus de bouton « Menotter ».
+- [x] (C4.3, validé le 9 décembre) Résumé de fin : « Adjoint → Shérif », chaque rôle à sa couleur, flèche blanche ; pareil pour « Voleur → … » et « … → Déchu ».
 
 ### Croque-mort
 
 Réglages : « Rôle de l'hôte » sur Croque-mort ; « Peut emprunter les évents en traînant » coché (valeur par défaut).
 
-- [ ] Tuer un joueur de test, « Traîner » près du corps. Regarder : le corps suit juste derrière, sur lui contre un mur ; le bouton devient « Lâcher » ; pas de saisie à travers un mur.
-- [ ] En traînant : impossible de tuer ; « Vitesse en traînant » à 50 puis 150 % change bien la vitesse.
+- [x] (C5.1, validé à quatre le 7 décembre) Tuer un joueur de test, « Traîner » près du corps. Regarder : le corps suit juste derrière, sur lui contre un mur ; le bouton devient « Lâcher » ; pas de saisie à travers un mur.
+- [x] (C5.2, validé à quatre le 7 décembre) En traînant : impossible de tuer.
+- [ ] « Vitesse en traînant » à 50 puis 150 % change bien la vitesse.
 - [ ] « Lâcher » : le corps reste là ; l'hôte peut signaler le corps traîné.
-- [ ] Entrer dans un évent avec le corps. Regarder : le corps disparaît, aucun bouton Signaler ; « Traîner » et « Lâcher » inutilisables dans l'évent.
-- [ ] Passer d'un évent à l'autre, puis sortir. Regarder : le corps réapparaît avec lui, puis repasse derrière lui dès son premier pas.
+- [x] (C5.3, validé à quatre le 7 décembre) Entrer dans un évent avec le corps. Regarder : le corps disparaît, aucun bouton Signaler ; « Traîner » et « Lâcher » inutilisables dans l'évent.
+- [x] (C5.3, validé à quatre le 7 décembre) Passer d'un évent à l'autre, puis sortir. Regarder : le corps réapparaît avec lui, puis repasse derrière lui dès son premier pas.
 - [ ] Réunion pendant qu'il est dans l'évent avec le corps : « Chance d'un Appât » 100 %, délais du signalement à 10 s ; tuer un joueur de test, le traîner aussitôt dans un évent et y attendre le signalement automatique. Regarder : le transport s'arrête, le corps réapparaît à cet évent. Si aucune réunion ne part depuis l'évent, le noter.
-- [ ] Réglage décoché : pas d'évent en traînant. Si l'hôte reste bloqué sur « Lâcher » à un moment : le noter (le journal doit dire que le transport s'est arrêté sur une erreur).
+- [x] (C5.4, validé le 13 décembre) L'hôte n'est jamais resté bloqué sur « Lâcher » (ni le 7 ni le 13 décembre).
+- [ ] « Peut emprunter les évents en traînant » décoché : pas d'évent en traînant.
 
 ### Amoureux
 
@@ -189,7 +202,7 @@ Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » s
 - [x] (C6.6, validé le 14 décembre, 0.1.11) Révélation du rôle : ligne rose « ♥ Amoureux de X ♥ » sous la description du rôle ; plus de ligne en bas de l'écran.
 - [ ] Tuer deux joueurs qui ne sont ni le partenaire ni l'autre imposteur (4 vivants, 2 imposteurs). Regarder : pas de victoire des imposteurs tant que le couple vit.
 - [x] (C6.2, validé par l'utilisateur le 7 décembre, 0.1.2) Tuer un joueur de plus (3 vivants). Regarder : écran de fin rose, « Les Amoureux gagnent ».
-- [x] « Les deux amoureux meurent ensemble » coché : tuer son partenaire. Regarder : l'hôte meurt aussi, deux corps, pas de boucle ; « n'a pas survécu à X ». (Validé le 13 décembre, version 0.1.9.)
+- [x] (C6.3, validé le 13 décembre) « Les deux amoureux meurent ensemble » coché : tuer son partenaire. Regarder : l'hôte meurt aussi, deux corps, pas de boucle ; « n'a pas survécu à X ». (Validé le 13 décembre, version 0.1.9.)
 - [x] Même réglage, « Comme l'hôte », voter contre le partenaire. Regarder : l'hôte meurt aussi, sans corps. (Validé le 14 décembre, version 0.1.10.)
 - [x] (C6.4, C6.5, validés le 14 décembre, 0.1.10) Animation de chagrin et sa mélodie, première version : en manche, après un vote, après une devinette. En réunion, les cases de vote cachaient une partie du personnage.
 - [x] (C6.9, validé le 14 décembre sur Polus, 0.1.11) Après l'éjection du partenaire, seconde éjection à la tenue de l'hôte : « Y n'a pas supporté de perdre X. »
@@ -202,7 +215,7 @@ Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » s
 Réglages : « Rôle de l'hôte » sur Pyromane, 3 joueurs de test.
 
 - [x] (C7.1, validé le 10 décembre en 0.1.6) « Arroser » près d'un joueur de test : décompte de 1 s sur le bouton ; s'éloigner avant la fin annule et rend le bouton.
-- [ ] (C7.3, modifié le 10 décembre) Bandeau en bas de l'écran : un personnage par autre joueur, dans sa couleur, sans accessoires ; clair = arrosé, atténué = pas arrosé, tout noir = mort, arrosé ou non (C7.5, modifié et validé le 12 décembre : il était sombre et se confondait avec un non-arrosé). Un joueur tué en pleine manche reste atténué jusqu'à la réunion ; le bandeau reste visible en réunion ; un joueur éliminé passe sombre à la fin de l'écran d'élimination. Plus de pseudo orange ni de ligne « Arrosés ». Une réunion pendant un arrosage l'annule.
+- [x] (C7.3, validé à trois le 10 décembre ; C7.4 et C7.5, le 12) Bandeau en bas de l'écran : un personnage par autre joueur, dans sa couleur, sans accessoires ; clair = arrosé, atténué = pas arrosé, tout noir = mort, arrosé ou non (C7.5, modifié et validé le 12 décembre : il était sombre et se confondait avec un non-arrosé). Un joueur tué en pleine manche reste atténué jusqu'à la réunion ; le bandeau reste visible en réunion ; un joueur éliminé passe sombre à la fin de l'écran d'élimination. Plus de pseudo orange ni de ligne « Arrosés ». Une réunion pendant un arrosage l'annule. En jeu, le bandeau est dans le coin en bas à gauche ; en réunion, il reste centré sous les cases de vote (C7.4).
 - [x] (C7.2, validé le 10 décembre en 0.1.6, y compris avec un joueur mort) Tous arrosés : le bouton devient « Allumer » (libellé, icône, sans délai). Clic : écran de fin orange « Le Pyromane gagne », personne d'autre parmi les gagnants, les autres « brûlé par X ».
 - [ ] Les consoles de tâche lui sont fermées, pas d'évent.
 
@@ -210,18 +223,19 @@ Réglages : « Rôle de l'hôte » sur Pyromane, 3 joueurs de test.
 
 Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de test.
 
-- [x] Tuer un joueur de test ; « Rôle » → Médium ; appeler une réunion. Après : l'âme apparaît là où il est tombé, haute comme la moitié d'un personnage (modifié le 12 décembre ; journal : « âme dessinée à l'échelle 0,43… »), derrière les joueurs. (Validé le 13 décembre, version 0.1.9.)
-- [ ] (C8.1, modifié le 12 décembre) « Interroger » à côté de l'âme : rester 1 s ; s'éloigner annule. En bas de l'écran, seulement « L'âme de … a répondu », 5 s, sans la réponse ; la réponse n'est écrite que dans sa discussion, à la réunion suivante, chez lui seul (« mort il y a N s » compté jusqu'à la réunion). Journal : « Réponse gardée pour sa discussion… », puis « réponse écrite dans sa discussion… ». Par défaut, l'âme reste et répond de nouveau, comme dans Better Other Roles ; journal : « l'âme de … reste ».
+- [x] (C8.1, validé le 13 décembre) Tuer un joueur de test ; « Rôle » → Médium ; appeler une réunion. Après : l'âme apparaît là où il est tombé, haute comme la moitié d'un personnage (modifié le 12 décembre ; journal : « âme dessinée à l'échelle 0,43… »), derrière les joueurs. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C8.1, validé le 13 décembre) « Interroger » à côté de l'âme : rester 1 s ; s'éloigner annule. En bas de l'écran, seulement « L'âme de … a répondu », 5 s, sans la réponse ; la réponse n'est écrite que dans sa discussion, à la réunion suivante, chez lui seul (« mort il y a N s » compté jusqu'à la réunion). Journal : « Réponse gardée pour sa discussion… », puis « réponse écrite dans sa discussion… ». Par défaut, l'âme reste et répond de nouveau, comme dans Better Other Roles ; journal : « l'âme de … reste ».
 - [ ] « Chance que l'âme réponde par une blague » à 50 %, « Chance d'une information en plus » à 100 % : plusieurs âmes, plusieurs sortes de réponses ; « Une seule question par âme » : l'âme s'en va après sa réponse.
+- [ ] (C8.8, modifié le 13 décembre) Nouvelle âme : petit personnage pâle à auréole, sans pieds, au bas de drap ondulé, tourné vers la gauche, lisible sur sol clair comme sombre ; avec « Une seule question par âme », l'âme qui a répondu s'envole en zigzag et s'efface en 1,5 s.
 - [x] (C13.5, nouveau le 12 décembre) Onglet « Projet Mogus » des options du jeu, « Couleur claire ou sombre » (actif par défaut) : en réunion, sous chaque pseudo, « C » ou « O » (« L » ou « D » en anglais), au bout de la ligne du rôle s'il y en a une ; même classement que l'indice de couleur du Médium. Journal : « Réunion : ligne sous les pseudos (… lettre clair/sombre (C/O) = oui) ». (Validé le 13 décembre, version 0.1.9.)
 
 ### Vautour
 
 Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de test, « Corps à manger pour gagner » sur 2.
 
-- [ ] Tuer deux joueurs de test (dont un derrière un mur) ; « Rôle » → Vautour. Regarder : flèches brunes vers les corps ; (C8.7, modifié le 10 décembre) plus de ligne « Corps mangés », mais un compteur « 2 » sur le bouton « Manger », qui baisse à chaque corps ; à 0, victoire.
-- [ ] « Manger » : vise un corps proche, pas à travers un mur ; le corps disparaît et ne peut plus être signalé.
-- [ ] Second corps : écran de fin brun « Le Vautour gagne ».
+- [x] (C8.2 et C8.7, validés le 12 décembre) Tuer deux joueurs de test (dont un derrière un mur) ; « Rôle » → Vautour. Regarder : flèches brunes vers les corps ; plus de ligne « Corps mangés », mais un compteur « 2 » sur le bouton « Manger », qui baisse à chaque corps ; à 0, victoire.
+- [x] (C8.2, validé le 12 décembre) « Manger » : vise un corps proche, pas à travers un mur ; le corps disparaît et ne peut plus être signalé.
+- [x] (C8.7, validé le 12 décembre) Second corps : écran de fin brun « Le Vautour gagne ».
 - [x] (C8.5, corrigé en 0.1.4, validé le 8 décembre 2026) « Corps à manger pour gagner » sur 4 : la partie continue à « 3/4 », victoire au quatrième corps. Le 8 décembre, victoire à 3 malgré un réglage à 4.
 - [x] (C8.6, validé le 8 décembre) Signes vitaux : l'affichage change quand le corps est mangé.
 - [x] (C11.5, corrigé en 0.1.4, validé le 8 décembre 2026) Même défaut ailleurs : « Durée du morph » sur 20 s, l'apparence tient 20 s. Journal : « prend l'apparence de … pour 20 s ».
@@ -231,34 +245,38 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de tes
 
 Réglages : « Rôle de l'hôte » sur Traqueur, 2 imposteurs, 9 joueurs de test.
 
-- [ ] « Traquer » un joueur de test : bouton grisé ensuite ; flèche violette vers lui.
+- [x] (C8.3, validé le 13 décembre) « Traquer » un joueur de test : bouton grisé ensuite ; flèche violette vers lui.
 - [ ] « Oublier le joueur suivi après une réunion » coché : bouton rendu après la réunion.
-- [x] « Rôle » → Imposteur, tuer le joueur suivi et un autre ; « Rôle » → Traqueur. Regarder : flèche vers le corps du suivi (si le suivi est oublié au changement de rôle, le noter) ; « Corps » : délai 30 s, une flèche blanche par corps pendant 5 s, décompte sur le bouton. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C8.3, validé le 13 décembre) « Rôle » → Imposteur, tuer le joueur suivi et un autre ; « Rôle » → Traqueur. Regarder : flèche vers le corps du suivi (si le suivi est oublié au changement de rôle, le noter) ; « Corps » : délai 30 s, une flèche blanche par corps pendant 5 s, décompte sur le bouton. (Validé le 13 décembre, version 0.1.9.)
 
 ### Détective
 
 Réglages : « Rôle de l'hôte » sur Détective, 2 imposteurs, 9 joueurs de test.
 
-- [ ] Empreintes sous chaque joueur, même immobile, à sa couleur ; sous les joueurs, au-dessus du sol ; taille ; effacement en 5 s.
+- [ ] (C8.4 : couleur des empreintes validée le 13 décembre ; un joueur de test immobile cache les siennes, la traînée se regarde à plusieurs, D48) Empreintes sous chaque joueur, même immobile, à sa couleur ; sous les joueurs, au-dessus du sol ; taille ; effacement en 5 s.
 - [ ] « Empreintes anonymes » : empreintes grises. Pas d'empreinte en réunion.
-- [x] « Rôle » → Imposteur, tuer ; « Rôle » → Détective ; signaler tout de suite : « Rapport du corps : … couleur claire/sombre. » Avec « Le rapport donne le nom du tueur jusqu'à » au-dessus de 0 : le nom. Un corps de plus de 20 s : « trop ancien ». (Validé le 13 décembre, version 0.1.9.)
+- [x] (C8.4, validé le 13 décembre) « Rôle » → Imposteur, tuer ; « Rôle » → Détective ; signaler tout de suite : « Rapport du corps : … couleur claire/sombre. » Avec « Le rapport donne le nom du tueur jusqu'à » au-dessus de 0 : le nom. Un corps de plus de 20 s : « trop ancien ». (Validé le 13 décembre, version 0.1.9.)
 
 ### Médecin
 
 Réglages : « Rôle de l'hôte » sur Médecin, 2 imposteurs, 9 joueurs de test.
 
 - [x] (C9.1, validé par l'utilisateur le 7 décembre, 0.1.2) « Bouclier » sur un joueur de test : compteur à 1, puis bouton grisé ; contour bleu clair autour du protégé.
-- [ ] « Rôle » → Imposteur, tuer le protégé. Regarder : meurtre annulé, éclair bleu, nouvel essai possible aussitôt. (D31, à revoir en 0.1.3) Cliquer très vite une trentaine de fois : l'écran redevient normal moins d'une seconde après le dernier clic ; refaire pendant un sabotage du réacteur : le voile rouge du jeu continue, puis s'arrête avec lui.
+- [x] (C9.2, validé le 9 décembre ; D31, à trois le 10) « Rôle » → Imposteur, tuer le protégé. Regarder : meurtre annulé, éclair bleu, nouvel essai possible aussitôt. Cliquer très vite une trentaine de fois : l'écran redevient normal moins d'une seconde après le dernier clic.
+- [ ] Refaire pendant un sabotage du réacteur : le voile rouge du jeu continue, puis s'arrête avec lui.
 - [x] (C9.4, C9.5, validés le 14 décembre, 0.1.10) Même chose en Shérif (« Tirer », sur un protégé **imposteur** : sur un innocent, c'est le Shérif qui meurt) et en Ninja (« Assassiner ») : annulé ; le Ninja ne se téléporte pas (regarder ses traces).
-- [ ] « Rôle » → Chasseur de primes : le protégé n'est jamais la prime.
-- [x] Tuer un autre joueur (en Imposteur), « Rôle » → Médecin, signaler : « Rapport du Médecin : X a été tué il y a N s. » dans sa discussion. (Validé le 13 décembre, version 0.1.9.)
-- [x] « Le bouclier agit » sur Après une réunion : meurtre possible avant la réunion, plus après ; sur Tout de suite, vu après une réunion : contour seulement après la réunion. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C9.8, validé le 13 décembre) « Rôle » → Chasseur de primes : le protégé n'est jamais la prime.
+- [x] (C9.3, validé le 13 décembre) Tuer un autre joueur (en Imposteur), « Rôle » → Médecin, signaler : « Rapport du Médecin : X a été tué il y a N s. » dans sa discussion. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C9.9, validé le 13 décembre) « Le bouclier agit » sur Après une réunion : meurtre possible avant la réunion, plus après ; sur Tout de suite, vu après une réunion : contour seulement après la réunion. (Validé le 13 décembre, version 0.1.9.)
+- [x] (C9.10, validé le 13 décembre) Mort du Médecin : en Shérif, tirer sur un équipier non protégé ; l'hôte meurt et le contour du protégé disparaît.
+- [x] (C9.11, validé le 9 décembre) « Comme l'hôte », voter contre le protégé : il est éliminé, le bouclier ne protège pas du vote.
+- [x] (C9.12, entendu à trois le 10 décembre, validé le 12) Son d'erreur du jeu avec l'éclair bleu, chez le tueur seulement ; en rafale, il se répète sans bégayer ; il s'entend sur toutes les cartes.
 
 ### Ingénieur
 
 Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs.
 
-- [ ] Saboter, puis « Rôle » → Ingénieur. Regarder : bouton d'évent ; « Réparer » avec son compteur, grisé hors sabotage ; un clic répare, le compteur baisse d'un seul.
+- [x] (C10.1, validé par Asthmatix le 10 décembre) Saboter, puis « Rôle » → Ingénieur. Regarder : bouton d'évent ; « Réparer » avec son compteur, grisé hors sabotage ; un clic répare, le compteur baisse d'un seul.
 - [ ] Un sabotage par sorte et par carte : lumières, oxygène, réacteur, communications, sismique (Polus), hélicoptère (The Airship) ; MIRA HQ et The Airship surtout.
 - [ ] Le champignon de The Fungle et les portes ne sont pas réparés.
 
@@ -271,14 +289,15 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs.
 
 Réglages : « Rôle de l'hôte » sur Morphling.
 
-- [ ] « Échantillon » sur un joueur de test : ligne « Échantillon : X » ; le bouton devient « Morph » (libellé et icône).
-- [ ] « Morph » : l'hôte prend pseudo, couleur, chapeau, visière, tenue et animal de X pendant 10 s (« Apparence de X : n s »), puis reprend les siens.
+- [x] (C11.1, validé à quatre le 7 décembre) « Échantillon » sur un joueur de test : ligne « Échantillon : X » ; le bouton devient « Morph » (libellé et icône).
+- [x] (C11.1, validé à quatre le 7 décembre) « Morph » : l'hôte prend pseudo, couleur, chapeau, visière, tenue et animal de X pendant 10 s (« Apparence de X : n s »), puis reprend les siens.
 - [ ] Appeler une réunion pendant un morph : vraie apparence dès l'ouverture ; après, échantillon perdu et délai entier.
 
 ### Trappeur
 
 Réglages : « Rôle de l'hôte » sur Trappeur ; « Joueurs notés avant que le piège soit révélé » sur 2.
 
+- [ ] (C11.2, commencé) « Rôle » → un autre rôle, marcher sur son piège : retenu, bruit de fer, piège visible du joueur pris (validé le 9 décembre). Reste, à plusieurs : un joueur qui n'est ni le Trappeur, ni pris, ni mort ne voit jamais le piège, même plein.
 - [ ] « Piège » : le piège à loup se voit chez lui (taille, profondeur) ; ligne « Pièges : 0/5 ».
 - [ ] Poser le piège sur deux joueurs de test serrés (rayon 0,35 depuis la 0.1.3 : il faut être dessus). Regarder : après 5 s, ils sont notés (journal), le piège est révélé.
 - [ ] Réunion suivante : « Piège n° 1 : … » dans sa discussion (rôles), puis le piège disparaît. Refaire avec « Bon ou mauvais » et « Les pseudos ».
@@ -288,24 +307,25 @@ Réglages : « Rôle de l'hôte » sur Trappeur ; « Joueurs notés avant que le
 
 Réglages : « Rôle de l'hôte » sur Chasseur de primes.
 
-- [ ] Ligne rouge « Prime : X (60 s) » en bas, lisible, cachée en réunion ; la prime change à la fin du temps et après chaque réunion.
-- [ ] Flèche rouge vers la prime, mise à jour toutes les 15 s.
-- [ ] Tuer la prime : délai de 2,5 s, nouvelle prime. Tuer quelqu'un d'autre : délai du lobby + 15 s qui tient jusqu'au bout ; cercle partiel du bouton au délai suivant.
+- [x] (C11.3, validé le 9 décembre) Ligne rouge « Prime : X (60 s) » en bas, lisible, cachée en réunion ; la prime change à la fin du temps et après chaque réunion.
+- [x] (C11.3, validé le 9 décembre) Flèche rouge vers la prime, mise à jour toutes les 15 s.
+- [x] (C11.3, validé le 9 décembre) Tuer la prime : délai de 2,5 s, nouvelle prime. Tuer quelqu'un d'autre : délai du lobby + 15 s qui tient jusqu'au bout ; cercle partiel du bouton au délai suivant.
 - [ ] Avec « L'hôte est l'un des Amoureux » : le partenaire n'est jamais la prime.
 
 ### Devin gentil
 
 Réglages : « Rôle de l'hôte » sur Devin gentil ; joueur de test n° 1 forcé en Imposteur ; « Tirs du Devin gentil » à 2.
 
-- [ ] En réunion : bouton cible sur tous les autres vivants, imposteurs compris ; « Devin gentil » absent de la liste.
-- [ ] Deviner « Imposteur » sur Test 1 : il meurt. Deviner faux : le Devin meurt. Comme le Devin maléfique : liste blanche qui défile, pas de confirmation, bruit de meurtre (C11.4).
+- [ ] (bouton cible sur un imposteur vu avec C11.4 le 9 décembre ; reste : « Devin gentil » absent de la liste) En réunion : bouton cible sur tous les autres vivants, imposteurs compris ; « Devin gentil » absent de la liste.
+- [x] (C11.4, validé le 9 décembre) Test 1 forcé sur un rôle d'imposteur précis (« Imposteur » ne force que le camp) : deviner ce rôle le tue aussitôt. Comme le Devin maléfique : liste blanche qui défile, pas de confirmation, bruit de meurtre.
+- [ ] Deviner faux : le Devin gentil meurt.
 
 ### Caméléon
 
 Réglages : « Chance du Caméléon » 100 %, « Nombre de Caméléons » 15.
 
-- [ ] (C12.6, corrigé en 0.1.4) Tous visibles à la fin de l'introduction et à la sortie d'une réunion ; les 3 s partent de là.
-- [ ] Les joueurs de test (immobiles) s'effacent après 3 s, en 1 s, jusqu'à 0 % ; pseudo compris.
+- [x] (C12.6, validé le 9 décembre) Tous visibles à la fin de l'introduction et à la sortie d'une réunion ; les 3 s partent de là.
+- [x] (C12.1, validé le 9 décembre, aide aux daltoniens activée) Les joueurs de test (immobiles) s'effacent après 3 s, en 1 s, jusqu'à 0 % ; pseudo compris.
 - [ ] L'hôte immobile se voit à 50 % au moins ; il redevient opaque dès qu'il bouge ; chronomètre relancé après une réunion et une sortie d'évent.
 - [ ] Avec « Rôle » sur Ninja puis sur Morphling : pas de conflit d'opacité visible (l'invisibilité du Ninja passe avant).
 
@@ -313,26 +333,27 @@ Réglages : « Chance du Caméléon » 100 %, « Nombre de Caméléons » 15.
 
 Réglages : « Chance du Sanglant » 100 %, « Nombre de Sanglants » 15 ; « Rôle de l'hôte » sur Imposteur.
 
-- [ ] Tuer un joueur de test et marcher : gouttes à la couleur de la victime, à ses pieds, pendant 10 s ; chacune s'efface en 10 s ; rien à l'arrêt.
+- [x] (C12.2, validé à quatre le 7 décembre) Tuer un joueur de test et marcher : gouttes à la couleur de la victime, à ses pieds, pendant 10 s ; chacune s'efface en 10 s ; rien à l'arrêt.
 - [ ] Pas de goutte dans un évent ; une réunion efface tout.
 
 ### Départage
 
-- [ ] « Chance du Départage » 100 %, « Vote des joueurs de test » sur Aléatoire, réunions répétées jusqu'à une égalité en tête. Regarder : l'éliminé est celui choisi par le Départage, sans icône de vote en plus, sans mention d'égalité.
+- [x] (C12.4, validé à quatre le 7 décembre) « Chance du Départage » 100 %, « Vote des joueurs de test » sur Aléatoire, réunions répétées jusqu'à une égalité en tête. Regarder : l'éliminé est celui choisi par le Départage, sans icône de vote en plus, sans mention d'égalité.
 - [ ] Bouton « Rôle » → Départage pour le porter soi-même : texte du modificateur.
 
 ### Appât
 
 Réglages : « Chance d'un Appât » 100 %, « Nombre d'Appâts » 15 ; « Rôle de l'hôte » sur Imposteur.
 
-- [ ] Délai minimum 2, maximum 8 : plusieurs meurtres, délais différents (journal). Si c'est encore toujours 8 s, le dire.
+- [x] (C12.3, validé le 13 décembre) Délai minimum 2, maximum 8 : plusieurs meurtres, délais différents (journal). Si c'est encore toujours 8 s, le dire.
 - [ ] Délai 0 : signalement immédiat ; éclair orange puis écran normal ; « Prévenir le tueur par un éclair » décoché : pas d'éclair.
 - [ ] Hôte Shérif, joueur de test n° 1 forcé en Imposteur : tirer sur lui, l'hôte signale aussi.
 - [ ] Où est rangé le groupe « Appât » ; texte du modificateur chez l'hôte Appât ; page de l'encyclopédie.
 
 ### Maire
 
-- [ ] « Rôle de l'hôte » sur Maire, « Blanc » : deux icônes au nom du Maire ; vote blanc doublé ; avec « Votes anonymes », deux icônes grises.
+- [x] (cas simple validé début décembre, sans repère : voir « Ce qui est déjà validé » dans la procédure) « Rôle de l'hôte » sur Maire, « Blanc » : deux icônes au nom du Maire ; vote blanc doublé.
+- [ ] Maire avec « Votes anonymes » : deux icônes grises.
 
 ### Bouffon et neutres morts
 
@@ -341,24 +362,25 @@ Réglages : « Chance d'un Appât » 100 %, « Nombre d'Appâts » 15 ; « Rôle
 
 ### Ligne sous les pseudos en réunion et réglages du joueur
 
-- [ ] Roue dentée, onglet « Projet Mogus » : quatre boutons sous « Sous les pseudos en réunion », texte qui tient dans chaque bouton ; bulle au survol dans la langue du jeu (essayer en anglais et en français).
-- [ ] En réunion vivant : rappel du rôle à sa couleur, tâches en jaune ; pas de chevauchement avec le pseudo, le nom de couleur du mode daltonien, les icônes de vote.
-- [ ] Changer un réglage en pleine réunion : la ligne suit.
-- [ ] Mort (devinette fausse, voir Devin) : rôle de vivant de chacun, pas « fantôme » ; le compteur « (3/8) » se vérifie à plusieurs.
+- [x] (C13.1, validé par Asthmatix le 10 décembre) Roue dentée, onglet « Projet Mogus » : quatre boutons sous « Sous les pseudos en réunion », texte qui tient dans chaque bouton ; bulle au survol dans la langue du jeu (essayer en anglais et en français).
+- [x] (C13.2, validé par Asthmatix le 10 décembre ; nom de couleur : C13.4, le 12) En réunion vivant : rappel du rôle à sa couleur, tâches en jaune ; pas de chevauchement avec le pseudo, le nom de couleur du mode daltonien, les icônes de vote.
+- [x] (C13.3, validé par Asthmatix le 10 décembre) Changer un réglage en pleine réunion : la ligne suit.
+- [x] (B3.6, validé le 7 décembre) Mort (devinette fausse, voir Devin) : rôle de vivant de chacun, pas « fantôme » ; le compteur « (3/8) » se vérifie à plusieurs.
+- [x] (C13.6, validé le 14 décembre, 0.1.10) Lettre clair/sombre entre parenthèses : « Shérif (3/8) · (C) », « (O) · Rouge » ; une ligne trop longue pour la case est réduite pour tenir, sans déborder ni passer sur deux lignes.
 
 ### Familiers des morts
 
-- [ ] « Familiers des morts cachés aux vivants » coché, hôte Imposteur : tuer un joueur de test qui a un familier. Regarder : le familier reste jusqu'à la réunion suivante, puis disparaît ; tout de suite pour un éliminé. Si les joueurs de test n'ont pas de familier : partie 2.
+- [ ] (C14.1) « Familiers des morts cachés aux vivants » coché, hôte Imposteur : tuer un joueur de test qui a un familier. Regarder : le familier reste jusqu'à la réunion suivante, puis disparaît ; tout de suite pour un éliminé. Si les joueurs de test n'ont pas de familier : partie 2.
 
 ### Scanner de l'infirmerie
 
-- [ ] « Scan : position aléatoire sur le scanner » : scanner plusieurs fois ; jamais coincé contre un mur, écart ni trop petit ni hors du scanner ; animation visible avec « Tâches visuelles ».
+- [x] (C14.2, validé à quatre le 7 décembre) « Scan : position aléatoire sur le scanner » : scanner plusieurs fois ; jamais coincé contre un mur, écart ni trop petit ni hors du scanner ; animation visible avec « Tâches visuelles ».
 
 ### Cartes
 
-- [ ] The Airship avec « Table d'administration désactivée » de The Skeld coché : la table de The Airship marche ; sur The Skeld, elle reste bloquée.
-- [ ] « Évents sur la carte » sur Tout le monde, The Skeld : symbole = image de l'évent fermé du jeu, teintée, couleurs lisibles.
-- [ ] « Signes vitaux en Communications » marche toujours.
+- [x] (C15.1, validé par Asthmatix le 10 décembre) The Airship avec « Table d'administration désactivée » de The Skeld coché : la table de The Airship marche ; sur The Skeld, elle reste bloquée.
+- [x] (C15.2, validé par Asthmatix le 10 décembre) « Évents sur la carte » sur Tout le monde, The Skeld : symbole = image de l'évent fermé du jeu, teintée, couleurs lisibles.
+- [x] (validé début décembre, sans repère : voir « Ce qui est déjà validé » dans la procédure) « Signes vitaux en Communications » marche toujours.
 - [ ] Si le jeu propose The Skeld inversée : signes vitaux en Communications et table d'administration.
 
 ### Jumelles de The Fungle (seul, avec l'outil de développement)
@@ -366,12 +388,12 @@ Réglages : « Chance d'un Appât » 100 %, « Nombre d'Appâts » 15 ; « Rôle
 Réglages de carte de The Fungle : les six réglages « Jumelles : … » et « Reflet des jumelles : … » sont actifs par défaut (un à la fois, éjection après 5 s, délai de 20 s pour l'éjecté, vue commune, reflet pour tout le monde après 2 s). Carte The Fungle à 100 %, 3 joueurs de test ou plus. Groupe « Développement » : « Jumelles de The Fungle (essai seul) ».
 
 - [ ] Réglages : le groupe de The Fungle montre les six réglages (les deux réglages d'éjection seulement si « un seul joueur à la fois » est coché) ; textes en français et en anglais.
-- [ ] Outil coupé : ouvrir les jumelles, déplacer la vue, fermer, rouvrir. Regarder : **la vue reprend où elle a été laissée** ; journal « Jumelles : première ouverture de la partie… », « … vue reprise en (x ; y), là où le précédent l'a laissée ».
-- [ ] (D26, à revoir en 0.1.3) Ouvrir et fermer les jumelles dix fois sans déplacer la vue : elle ne bouge pas. Puis pousser la vue contre chaque bord : elle s'arrête à la limite. Journal : « fenêtre ouverte, vue en … comme prévu », jamais « au lieu de », et « limite de la vue lue sur la carte (29 points) » (à regarder aussi sur Android).
+- [x] (C16.1, validé le 9 décembre) Outil coupé : ouvrir les jumelles, déplacer la vue, fermer, rouvrir. Regarder : **la vue reprend où elle a été laissée** ; journal « Jumelles : première ouverture de la partie… », « … vue reprise en (x ; y), là où le précédent l'a laissée ».
+- [x] (C16.1, validé le 9 décembre ; D26, à trois le 10 ; reste Android) Ouvrir et fermer les jumelles dix fois sans déplacer la vue : elle ne bouge pas. Puis pousser la vue contre chaque bord : elle s'arrête à la limite. Journal : « fenêtre ouverte, vue en … comme prévu », jamais « au lieu de », et « limite de la vue lue sur la carte (29 points) » (à regarder aussi sur Android).
 - [ ] Partie suivante : la vue repart de la position de départ du jeu (pas de celle de la partie d'avant).
-- [ ] Outil sur « Un joueur de test les réclame » : ouvrir les jumelles et attendre. Après 2 s, Test 1 est amené au poste de guet ; regarder **sur la fenêtre des jumelles** « Quelqu'un attend les jumelles : 5 s » qui décompte (place et lisibilité du texte : réglées sans voir l'écran), puis la fenêtre se ferme seule et « Éjecté des jumelles » s'affiche ; près des jumelles, **le bouton « Utiliser » (icône de la sécurité) montre le délai de 20 s qui décompte**, comme un bouton de rôle.
+- [x] (C16.2, validé à quatre le 7 décembre ; délai sur le bouton : C16.4, le 12) Outil sur « Un joueur de test les réclame » : ouvrir les jumelles et attendre. Après 2 s, Test 1 est amené au poste de guet ; regarder **sur la fenêtre des jumelles** « Quelqu'un attend les jumelles : 5 s » qui décompte (place et lisibilité du texte : réglées sans voir l'écran), puis la fenêtre se ferme seule et « Éjecté des jumelles » s'affiche ; près des jumelles, **le bouton « Utiliser » (icône de la sécurité) montre le délai de 20 s qui décompte**, comme un bouton de rôle.
 - [ ] Tout de suite après : recliquer sur les jumelles → « Jumelles : vous pourrez les reprendre dans N s ». Rester à côté : pendant ce temps, Test 1 les regarde à l'endroit que vous avez laissé ; **si vous êtes dans le cadran depuis 2 s, flèche jaune vers le poste de guet et « Reflet des jumelles »**. Test 1 les rend au bout de 30 s (journal « Outil des jumelles : … il les rend »).
-- [ ] Outil sur « Un joueur de test les reprend après vous » : ouvrir les jumelles, placer la vue sur un endroit facile à rejoindre, fermer. 3 s plus tard Test 1 les prend (journal). Marcher jusqu'à l'endroit vu : **flèche et libellé « Reflet des jumelles »** après 2 s dans le cadran, plus rien en sortant (journal « reflet affiché pour … depuis 2,0 s dans le cadran de Test 1 », « reflet retiré … hors du cadran » ; sorti avant 2 s : « pas de reflet »).
+- [x] (C16.3, validé le 9 décembre) Outil sur « Un joueur de test les reprend après vous » : ouvrir les jumelles, placer la vue sur un endroit facile à rejoindre, fermer. 3 s plus tard Test 1 les prend (journal). Marcher jusqu'à l'endroit vu : **flèche et libellé « Reflet des jumelles »** après 2 s dans le cadran, plus rien en sortant (journal « reflet affiché pour … depuis 2,0 s dans le cadran de Test 1 », « reflet retiré … hors du cadran » ; sorti avant 2 s : « pas de reflet »).
 - [ ] Même outil, pendant que Test 1 regarde : revenir aux jumelles et cliquer. Regarder : « Jumelles occupées : à vous dans 5 s » qui décompte, puis la fenêtre s'ouvre seule à la fin (Test 1 éjecté, journal « délai de 20 s pour lui seul »). Variante : s'éloigner avant la fin du décompte → « Jumelles : attente annulée », Test 1 les garde.
 - [ ] « Reflet des jumelles : qui le voit » sur Imposteurs : hôte équipier dans la zone → rien ; hôte imposteur (bouton « Rôle ») → reflet. Sur « Imposteurs et neutres » : hôte Bouffon ou Vautour → reflet. Sur Personne : jamais.
 - [ ] « Jumelles : éjection après » sur 0 : cliquer pendant que Test 1 regarde → « Jumelles occupées », pas de décompte.
@@ -381,7 +403,7 @@ Réglages de carte de The Fungle : les six réglages « Jumelles : … » et « 
 ### Outils, profils, tirage des cartes
 
 - [ ] Plusieurs rôles réglés et un rôle forcé : chaque joueur reçoit un rôle, aucun rôle réglé ne disparaît (ligne « Rôles attribués » du journal).
-- [x] « Meurtre propre à la carte » (B1.11) : plus de nombre d'imposteurs dessous ; délai réglé à 60 s sur The Skeld, il repart de 60 s après un meurtre ; le nombre d'imposteurs reste celui du jeu.
+- [x] (B1.11, validé le 8 décembre) « Meurtre propre à la carte » (B1.11) : plus de nombre d'imposteurs dessous ; délai réglé à 60 s sur The Skeld, il repart de 60 s après un meurtre ; le nombre d'imposteurs reste celui du jeu.
 - [x] (B1.14, validé le 8 décembre) Cocher une famille d'une carte reprend à chaque fois les réglages de base ; un preset rechargé garde ses propres valeurs.
 - [x] (B1.15, validé le 8 décembre sur PC, sans erreur au journal en fermant le menu depuis une page ; reste Android, au doigt) Onglet Modificateurs en lignes, Amoureux compris : alignement, titres des colonnes, − et +, roue et retour, défilement, preset rechargé ; sur Android aussi, au doigt. Journal : « Onglet Modificateurs : liste construite, 5 lignes ». Si l'ancienne liste s'affiche : « affichage en lignes impossible » ou « ModifiersUpdate introuvable ».
 - [x] (B1.16, validé le 8 décembre sur PC ; à revoir sur un petit écran et sur Android) Icône à gauche du nom, onglets Rôles et Modificateurs : présente sur les 24 rôles et les 5 modificateurs, même taille, ne touche pas le nom, coupée au bord en faisant défiler. Voir aussi le résumé des réglages du salon et le guide des rôles, où MiraAPI la reprend. Journal, s'il en manque une : « pas d'icône pour ».
@@ -389,8 +411,11 @@ Réglages de carte de The Fungle : les six réglages « Jumelles : … » et « 
 - [x] (B1.18, validé le 8 décembre sur PC, jeu en anglais ; reste Android) Panneau du rôle, sous les tâches : description sur plusieurs lignes, dans les deux langues, onglet accessible pour refermer. Textes les plus longs : Ninja, Poseur de bombe, Médecin. À voir aussi sur Android.
 - [x] (B1.19, validé le 8 décembre 2026) Tâches en double (The Skeld, 3 communes) : carte ouverte et fermée plusieurs fois, les deux exemplaires faits, le repère jaune disparaît. Journal : « Carte : N repère(s) de tâches en double enlevé(s) ».
 - [x] (C12.5, validé le 8 décembre) Partie de test : le bouton « Modificateurs » montre le modificateur porté ; il est aussi dans le résumé de fin.
-- [ ] (D45, à plusieurs) Partie normale : pas de bouton « Modificateurs », chez l'hôte comme chez les autres ; la ligne des Amoureux reste ; le résumé de fin montre les modificateurs de tous. Journal : « Bouton « Modificateurs » : … caché : … ».
+- [x] (D45, validé à trois le 10 décembre) Partie normale : pas de bouton « Modificateurs », chez l'hôte comme chez les autres ; les Amoureux gardent le cœur après leurs pseudos ; le résumé de fin montre les modificateurs de tous. Journal : « Bouton « Modificateurs » : … caché : … ».
 - [x] (validé le 8 décembre) Couleur des pseudos avec le bouton « Rôle » (B4.9) : hôte Équipier, Test 1 forcé en Imposteur ; « Rôle » → Imposteur : pseudo de Test 1 en rouge ; → Équipier : de nouveau blanc.
+- [x] (B1.13, validé le 8 décembre) Réglages du mod ouverts et groupes dépliés sans plantage ; les chances de carte ont leur curseur et la ligne « Total des chances ».
+- [x] (B1.20, validé le 9 décembre) Page du mod des réglages : « Rôles » et « Modificateurs » côte à côte, rien ne dépasse du cadre ; de retour à la page du jeu, les trois grands boutons reviennent.
+- [x] (C17.1, validé à quatre le 7 décembre) Jeu en anglais : tous les textes du mod passent en anglais.
 - [ ] Onglet Profils : texte, profil surligné, place du bouton « Enregistrer dans ».
 - [ ] « Tirer la carte au sort » avec « Jamais deux fois la même carte de suite » : jouer plusieurs soirées, Claude compte les sorties de Polus dans `ProjetMogus-decisions.log`.
 
@@ -416,17 +441,17 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 ### À faire en premier
 
-- [ ] **Tâches sous les pseudos en réunion, vues par un mort** : « (3/8) » pour les équipiers seulement, nombres justes.
+- [x] (D17, validé à quatre le 7 décembre) **Tâches sous les pseudos en réunion, vues par un mort** : « (3/8) » pour les équipiers seulement, nombres justes.
 - [x] (D17, validé par l'utilisateur le 7 décembre, 0.1.2) Les morts voient en réunion la progression des tâches de tous.
-- [ ] **Tâches de tous les joueurs dans le résumé** : chacun fait quelques tâches, puis fin de partie. Regarder : compteur juste « faites/total » pour chaque équipier, vivant ou mort, et pour le Voleur ; aucun pour les imposteurs et les autres neutres (tâches fausses) ; les mêmes nombres chez l'hôte et chez les autres.
+- [x] (D17, validé à quatre le 7 décembre) **Tâches de tous les joueurs dans le résumé** : chacun fait quelques tâches, puis fin de partie. Regarder : compteur juste « faites/total » pour chaque équipier, vivant ou mort, et pour le Voleur ; aucun pour les imposteurs et les autres neutres (tâches fausses) ; les mêmes nombres chez l'hôte et chez les autres.
 - [x] (D1, validé par l'utilisateur le 7 décembre, 0.1.2 : même résumé chez tous) À chaque partie : **chez un joueur qui n'est pas l'hôte**, le résumé de fin de partie et la ligne sous les pseudos s'affichent comme chez l'hôte.
 - [x] (D3, validé par l'utilisateur le 7 décembre, 0.1.2) Voleur non-hôte qui vole un imposteur : chez tous, il devient imposteur ; les imposteurs se voient en rouge des deux côtés ; la fin de partie le compte dans son nouveau camp.
-- [ ] (D20, à revoir en 0.1.3) Un seul modificateur par joueur, Amoureux compris. Journal de l'hôte : « Modificateurs tirés (un seul par joueur… ».
+- [x] (D20, validé à trois le 10 décembre) Un seul modificateur par joueur, Amoureux compris. Journal de l'hôte : « Modificateurs tirés (un seul par joueur… ».
 - [ ] (D21, à revoir en 0.1.3) Joueur volé : « Déchu » sous son pseudo pour les morts en réunion ; « rôle → Déchu » dans le résumé.
 - [ ] (D24, à revoir en 0.1.3) Boîtes du Farceur à 60 % : taille, et bas de la boîte au même endroit qu'avant.
-- [ ] (D22, à revoir en 0.1.3) Dernier imposteur tué par le Shérif : « tué par X » dans le résumé, pas « mort ». Essai possible seul : hôte Shérif, un seul imposteur, joueur de test.
-- [ ] Faiseur de portails (D19, corrigé le 7 décembre, à revoir en 0.1.3) : avant l'activation, les autres vivants ne voient pas les portails ; le Faiseur et les fantômes les voient à moitié transparents ; tout le monde les voit ensuite.
-- [ ] Faiseur de portails : après la réunion, **près d'un portail, « Utiliser » devient « Entrer » chez tous**, fantômes compris ; personne d'autre que le Faiseur n'a de bouton en plus.
+- [x] (D22, validé à trois le 10 décembre) Dernier imposteur tué par le Shérif : « tué par X » dans le résumé, pas « mort ». Essai possible seul : hôte Shérif, un seul imposteur, joueur de test.
+- [x] (D19, validé à trois le 10 décembre) Faiseur de portails : avant l'activation, les autres vivants ne voient pas les portails ; le Faiseur et les fantômes les voient à moitié transparents ; tout le monde les voit ensuite.
+- [x] (D4, validé à quatre le 7 décembre) Faiseur de portails : après la réunion, **près d'un portail, « Utiliser » devient « Entrer » chez tous**, fantômes compris ; personne d'autre que le Faiseur n'a de bouton en plus.
 - [x] Farceur (validé par l'utilisateur le 7 décembre, 0.1.2) : boîtes visibles des autres seulement après une réunion ; passage d'une boîte à l'autre ; « Lumières » coupe la vue des gentils.
 - [x] (7 décembre, 0.1.2) Un Voleur ne peut pas entrer dans les boîtes-évents du Farceur.
 - [ ] (D5, deux imposteurs nécessaires) Un autre imposteur non plus ; il voit le Farceur en sortir.
@@ -435,12 +460,14 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 ### Médecin (le protégé ou le Médecin est un autre joueur)
 
-- [ ] (D32, à revoir en 0.1.3) Réglages par défaut : le protégé voit son contour 15 s après la pose, pas avant ; les autres vivants ne le voient jamais ; le Médecin et les fantômes le voient tout de suite.
-- [ ] « Bouclier vu par » (trois valeurs) et « Le protégé voit les tentatives de meurtre » : ce que voit le protégé sur son écran.
-- [ ] Shérif protégé (un autre joueur) qui tire sur un innocent : il meurt quand même.
+- [x] (D32, validé à trois le 10 décembre) Réglages par défaut : le protégé voit son contour 15 s après la pose, pas avant ; les autres vivants ne le voient jamais ; le Médecin et les fantômes le voient tout de suite.
+- [ ] (D40 et D41, commencés le 10 décembre : « Tout le monde » et « Protégé et Médecin » validés, reste « Médecin seul » ; tentatives vues chez les vivants, restent les fantômes) « Bouclier vu par » (trois valeurs) et « Le protégé voit les tentatives de meurtre » : ce que voit le protégé sur son écran.
+- [x] (D44, première moitié, validée à trois le 10 décembre) Shérif protégé (un autre joueur) qui tire sur un innocent : il meurt quand même.
+- [ ] (D44, seconde moitié) Amoureux protégé dont le partenaire meurt, avec « Les deux amoureux meurent ensemble » : il meurt quand même.
 - [ ] (D39) « Bouclier perdu à la mort du Médecin » (activé par défaut en 0.1.3) : Médecin tué, éliminé au vote, puis parti ; le contour disparaît et le protégé peut être tué. Décoché : il reste protégé.
 - [x] (D7, validé par l'utilisateur le 7 décembre, 0.1.2 ; l'imposteur était l'hôte) Un imposteur échoue sur le protégé posé par un Médecin non-hôte.
-- [ ] État du bouclier partagé : un imposteur non-hôte échoue sur le protégé posé par un Médecin non-hôte.
+- [ ] (D43) État du bouclier partagé : un imposteur non-hôte échoue sur le protégé posé par un Médecin non-hôte.
+- [x] (D42, validé à trois le 10 décembre) « Le bouclier agit » sur Tout de suite, vu après une réunion : le meurtre échoue dès la pose, mais le protégé ne voit son contour qu'après une réunion.
 
 ### Ingénieur
 
@@ -450,6 +477,7 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 - [x] (D8, validé par l'utilisateur le 7 décembre, 0.1.2) Le corps suit chez les autres.
 - [ ] Un autre joueur signale le corps traîné ; Croque-mort tué (Shérif) : le transport s'arrête, le corps reste là (arrêt à la mort vu au journal le 7 décembre).
+- [ ] (B1.21, reste à plusieurs) Le Croque-mort ne peut pas tuer tant qu'il traîne un corps : son bouton de meurtre est grisé.
 - [x] (D8, validé par l'utilisateur le 7 décembre, 0.1.2) Croque-mort qui entre dans un évent avec le corps, change d'évent et ressort : chez un autre, le corps disparaît (impossible à signaler), puis réapparaît avec lui à la sortie.
 - [ ] Vautour face au Croque-mort : il mange le corps traîné (le transport s'arrête) ; il ne voit ni ne mange le corps tant qu'il est dans l'évent.
 - [ ] Voleur qui vole le Croque-mort en train de traîner, et Adjoint qui le menotte : noter ce que devient le corps et le bouton « Lâcher ».
@@ -466,15 +494,17 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 - [ ] **Shérif** : tir et mort (de la cible ou du Shérif) vus par les autres.
 - [x] (D9, validé le 7 décembre par l'utilisateur) **Ninja** : un équipier ne voit rien pendant l'invisibilité ; les deux traces arrivent chez lui.
 - [ ] **Appât** : la réunion montre le tueur comme celui qui a signalé.
-- [ ] **Pyromane** non-hôte : la liste des arrosés est juste chez l'hôte (« Allumer » au bon moment, victoire acceptée).
-- [ ] **Devin maléfique** non-hôte : tout le déroulé vu chez un autre (bouton, mort, case barrée, votes rendus).
-- [ ] **Amoureux** non-hôte : l'annonce du couple arrive, cœurs chez les deux.
+- [x] (D12, validé à trois le 10 décembre : déroulé vu par les autres joueurs) **Pyromane** non-hôte : la liste des arrosés est juste chez l'hôte (« Allumer » au bon moment, victoire acceptée).
+- [x] (D12 et D18, validés à trois le 10 décembre : déroulé vu par les autres joueurs) **Devin maléfique** non-hôte : tout le déroulé vu chez un autre (bouton, mort, case barrée, votes rendus).
+- [ ] (D50, nouveau en 0.1.11) **Amoureux** non-hôte : l'annonce du couple arrive, cœurs chez les deux. À la révélation du rôle, il lit « ♥ Amoureux de X ♥ » sous la description ; la discussion du couple ne s'ouvre qu'une fois l'introduction finie.
 - [ ] (D25, nouveau en 0.1.3) Amoureux : discussion du couple en manche, dans les deux sens, texte libre et discussion rapide ; rien chez les autres vivants ; lue par les fantômes ; bouton bien placé dans la rangée en haut à droite (Android compris), retiré à la mort d'un des deux, revenu après une réunion et après les caméras de Polus. Seul : « L'hôte est l'un des Amoureux » montre déjà le bouton et son propre message.
+- [ ] (D49, nouveau en 0.1.11) Amoureux éjecté par le vote, avec « Les deux amoureux meurent ensemble » : tous les joueurs voient ensuite une seconde éjection à la tenue du partenaire, « Y n'a pas supporté de perdre X. » ; la manche ne reprend qu'une fois, après elle.
 - [ ] **Échangeur** non-hôte : votes déplacés, pseudos colorés et cartes qui changent de place (D33, 0.1.3) chez tous. Votes déplacés vus en 0.1.2 le 7 décembre avec l'hôte Échangeur.
 - [x] (C12.4, validé par l'utilisateur le 7 décembre, 0.1.2) **Départage** : égalité à plusieurs, le vote du Départage l'emporte ; résultat envoyé sans « égalité » (journal).
-- [ ] **Morphling** : le morph vu par un autre (pseudo, couleur, tenue) ; Morphling tué pendant un morph : son corps a sa vraie couleur.
+- [x] (D10, validé à quatre le 7 décembre) **Morphling** : le morph vu par un autre (pseudo, couleur, tenue) ; Morphling tué pendant un morph : son corps a sa vraie couleur.
+- [ ] (D46, corrigé en 0.1.6) Morphling tué pendant un morph : son corps et son nom redeviennent les siens chez tout le monde, tout de suite.
 - [x] (D12, vu par le groupe le 7 décembre, 0.1.2) **Caméléon** : un joueur distant immobile s'efface, puis réapparaît dès qu'il bouge.
-- [ ] (D35, à voir en 0.1.3) **Caméléon et Ninja**, aide aux daltoniens activée dans les réglages du jeu de celui qui regarde : le nom de couleur disparaît avec le joueur et revient avec lui ; Caméléon tué pendant qu'il est invisible : les fantômes voient son nom de couleur.
+- [x] (D35, validé à trois le 10 décembre ; trouvé par Z-Storm) **Caméléon et Ninja**, aide aux daltoniens activée dans les réglages du jeu de celui qui regarde : le nom de couleur disparaît avec le joueur et revient avec lui ; Caméléon tué pendant qu'il est invisible : les fantômes voient son nom de couleur.
 - [ ] **Caméléon** : avec un Morphling ou un Ninja Caméléon.
 - [x] (D12, vu par le groupe le 7 décembre, 0.1.2) **Sanglant** : les gouttes du tueur se voient chez les autres.
 - [ ] (D34, à revoir en 0.1.3) **Trappeur** : longer un piège armé sans marcher dessus : rien ; marcher sur le dessin : pris.
@@ -485,29 +515,31 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 - [ ] (D37, à voir en 0.1.3) Résumé de fin, chez tous : « Adjoint → Shérif » pour l'Adjoint promu ; volé ensuite, « Adjoint → Shérif → Déchu ».
 - [x] (D36, vu par l'utilisateur le 7 décembre, 0.1.2) « Garde ses menottes une fois promu » décoché : le nouveau Shérif n'a plus « Menotter ».
 - [ ] (D36, 0.1.3) Le nouveau Shérif a son bouton de tir et s'en sert ; pas de promotion si un Voleur a pris le rôle de Shérif et vit encore.
-- [ ] **Adjoint** (clic sur Tuer annulé et blocage de 15 s vus au journal le 7 décembre ; évent testé aussi ; reste Signaler, D11) : la cible menottée clique Tuer, évent, Signaler, bouton de rôle, corps : clic annulé, « Menotté : n s », boutons bloqués 15 s ; tâches, urgence, sabotage libres ; sortie d'évent possible ; menottes en attente gardées après une réunion.
+- [ ] **Adjoint** (clic sur Tuer annulé et blocage de 15 s vus au journal le 7 décembre ; évent testé aussi ; restent Signaler, D11, et le bouton de rôle, B1.21) : la cible menottée clique Tuer, évent, Signaler, bouton de rôle, corps : clic annulé, « Menotté : n s », boutons bloqués 15 s ; tâches, urgence, sabotage libres ; sortie d'évent possible ; menottes en attente gardées après une réunion.
 - [ ] **Médium** : mort sans tueur (Shérif qui se trompe) : seulement rôle et ancienneté.
 - [ ] **Traqueur** : flèche qui suit un joueur qui se déplace (toutes les 5 s).
-- [ ] **Détective** : empreintes d'un joueur qui marche ; aucune sous un joueur dans un évent.
+- [ ] (D48) **Détective** : empreintes d'un joueur qui marche ; aucune sous un joueur dans un évent.
 
 ### Jumelles de The Fungle (avec un vrai second joueur)
 
-- [ ] A regarde aux jumelles, B (non-hôte) clique dessus : chez B « Jumelles occupées : à vous dans 5 s », chez A « Quelqu'un attend les jumelles : 5 s » sur la fenêtre ; à la fin, A est éjecté (20 s de délai pour lui seul), la fenêtre de B s'ouvre **à l'endroit où A regardait**.
+- [x] (D13, validé à trois le 10 décembre) A regarde aux jumelles, B (non-hôte) clique dessus : chez B « Jumelles occupées : à vous dans 5 s », chez A « Quelqu'un attend les jumelles : 5 s » sur la fenêtre ; à la fin, A est éjecté (20 s de délai pour lui seul), la fenêtre de B s'ouvre **à l'endroit où A regardait**.
 - [ ] A quitte de lui-même pendant le décompte de B : B les obtient tout de suite, sans délai pour A.
 - [ ] A et B cliquent presque en même temps sur des jumelles libres : un seul les obtient, l'autre lance le décompte (même résultat sur les deux écrans).
-- [ ] (D27, à revoir en 0.1.3) Pendant que A regarde, B entre dans le **cadran** : flèche et « Reflet des jumelles » chez B après 2 s. A dit à voix haute quand il voit B : pas de reflet tant que B est caché par le cache noir.
-- [ ] (D26, à revoir en 0.1.3) Cinq passages de main entre A et B : la vue reste sur la carte, au même endroit chez les deux.
+- [x] (D27, validé à trois le 10 décembre) Pendant que A regarde, B entre dans le **cadran** : flèche et « Reflet des jumelles » chez B après 2 s. A dit à voix haute quand il voit B : pas de reflet tant que B est caché par le cache noir.
+- [x] (D26, validé à trois le 10 décembre) Cinq passages de main entre A et B : la vue reste sur la carte, au même endroit chez les deux.
 - [ ] (D28, à revoir en 0.1.3) Un mort ouvre les jumelles pendant que A regarde : sa fenêtre s'ouvre tout de suite, A garde les siennes sans message, la vue de A ne bouge pas, aucun reflet causé par le mort.
 - [ ] Mort de A pendant qu'il regarde, ou A qui quitte la partie : jumelles libérées, décompte de B annulé (« Jumelles : attente annulée »).
 - [ ] Mort de B pendant son décompte : A garde les jumelles, plus de message chez A.
 
 ### Divers
 
-- [ ] Résumé : un joueur qui quitte la partie (« a quitté la partie »).
+- [ ] (D16) Résumé : un joueur qui quitte la partie (« a quitté la partie »).
 - [ ] Ligne sous les pseudos : un mort en réunion ordinaire (après un vrai meurtre).
-- [ ] Familiers : un fantôme voit toujours les familiers des morts ; les vivants non.
+- [ ] (D15) Familiers : un fantôme voit toujours les familiers des morts ; les vivants non.
 - [x] (D14, validé le 7 décembre par l'utilisateur) Scanner : « Scan : plusieurs joueurs à la fois » : deux joueurs scannent ensemble, pas de file d'attente.
 - [ ] (D23, à revoir en 0.1.3) Tâche Scan : Polus, 30 courtes, tâches visuelles désactivées : chaque joueur a au moins un scan. Journal : « Tâche Scan : limite du jeu … levée » et « Scans reçus : … » ; aucun avertissement « n'a pas pu être levée » (à regarder aussi sur Android, autre compilation du jeu).
+- [x] (D38, validé à trois le 10 décembre) Connexion : la région « Modded EU (MEU) » est déjà choisie au premier lancement ; les amis entrent avec le code et restent dans le salon.
+- [x] (D47, validé à trois le 10 décembre, 0.1.7 ; corrigé depuis : la partie se lançait sans imposteur) Lancer à 3 joueurs avec 1 imposteur : le bouton « Commencer » est actif, la partie se lance chez les trois, avec un imposteur.
 
 ### Parcours conseillé (partie 2)
 
