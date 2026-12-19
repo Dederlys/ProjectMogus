@@ -25,6 +25,8 @@
     <Compile Include="..\..\Features\Tasks\ScanSpot.cs" Link="Mod\ScanSpot.cs" />
     <Compile Include="..\..\Features\Tasks\ScanLimitRule.cs" Link="Mod\ScanLimitRule.cs" />
     <Compile Include="..\..\Features\Misc\DeadPetRule.cs" Link="Mod\DeadPetRule.cs" />
+    <Compile Include="..\..\Features\Misc\GhostZoomRules.cs" Link="Mod\GhostZoomRules.cs" />
+    <Compile Include="..\..\Features\Misc\FirstShieldRules.cs" Link="Mod\FirstShieldRules.cs" />
     <Compile Include="..\..\Features\Roles\Sheriff\SheriffShot.cs" Link="Mod\SheriffShot.cs" />
     <Compile Include="..\..\Features\TestPlayers\TestVoteRule.cs" Link="Mod\TestVoteRule.cs" />
     <Compile Include="..\..\Features\Roles\Jester\JesterRules.cs" Link="Mod\JesterRules.cs" />

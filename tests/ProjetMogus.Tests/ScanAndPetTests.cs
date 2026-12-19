@@ -14,6 +14,7 @@ public static class ScanAndPetTests
         tests.Add(("Scan : la position tirée reste sur le scanner", SpotStaysInsideTheEllipse));
         tests.Add(("Scan : la position tirée n'est pas toujours au centre et couvre tout le scanner", SpotCoversThePad));
         tests.Add(("Familiers : cachés aux vivants, pour un mort, après une réunion, option active", DeadPetRuleTable));
+        tests.Add(("Familiers : sans joueur relié ou avec un joueur mort, c'est celui d'un mort", DeadPetOwnerTable));
     }
 
     private static void SpotStaysInsideTheEllipse()
@@ -52,5 +53,13 @@ public static class ScanAndPetTests
         Check.True(!DeadPetRule.IsHidden(optionEnabled: true, viewerIsDead: false, ownerIsDead: false, meetingSinceDeath: true), "Le familier d'un vivant reste visible.");
         Check.True(!DeadPetRule.IsHidden(optionEnabled: true, viewerIsDead: true, ownerIsDead: false, meetingSinceDeath: false), "Un fantôme voit le familier d'un vivant.");
         Check.True(!DeadPetRule.IsHidden(optionEnabled: false, viewerIsDead: false, ownerIsDead: true, meetingSinceDeath: true), "Option coupée : rien n'est caché.");
+    }
+
+    // Séance du 19 décembre 2026 : le familier resté sur place n'est plus relié à son joueur.
+    private static void DeadPetOwnerTable()
+    {
+        Check.True(DeadPetRule.BelongsToDead(hasOwner: false, ownerIsDead: false), "Familier sans joueur relié : celui d'un mort, resté sur place.");
+        Check.True(DeadPetRule.BelongsToDead(hasOwner: true, ownerIsDead: true), "Familier qui suit un fantôme : celui d'un mort.");
+        Check.True(!DeadPetRule.BelongsToDead(hasOwner: true, ownerIsDead: false), "Familier d'un joueur vivant.");
     }
 }

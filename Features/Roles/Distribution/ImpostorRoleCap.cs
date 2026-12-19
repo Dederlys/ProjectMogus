@@ -95,6 +95,12 @@ public static class ImpostorRoleCap
         if (CapOf(options, option) is not { } cap) return;
 
         var requested = (int)MathF.Round(option.Value);
+
+        // À l'ouverture du salon, le personnage de l'hôte n'existe pas encore, et MiraAPI envoie
+        // la nouvelle valeur par lui (erreur du 18 décembre 2026, qui arrêtait le plafond pour
+        // tout le salon). On attend le contrôle suivant, une demi-seconde plus tard.
+        if (requested > cap && PlayerControl.LocalPlayer == null) return;
+
         _notice = ImpostorRoleCapRules.NextNotice(_notice, requested, cap);
         if (requested > cap)
         {

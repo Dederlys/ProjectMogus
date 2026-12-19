@@ -14,6 +14,7 @@ public static class TieBreakerRuleTests
     {
         tests.Add(("Départage : sans égalité en tête, rien ne change", NoTie));
         tests.Add(("Départage : une égalité tranchée n'est plus annoncée comme égalité", AnnouncesTie));
+        tests.Add(("Départage : mention au bout de la première ligne du texte d'éjection, une seule fois", Mention));
         tests.Add(("Départage : égalité tranchée pour le joueur qu'il a choisi", PlayerExiled));
         tests.Add(("Départage : rien ne change s'il n'a pas voté pour un ex æquo, ou s'il n'y a pas de Départage", NotAmongTied));
         tests.Add(("Départage : égalité avec le vote blanc qu'il a choisi, personne n'est éliminé", SkipWins));
@@ -25,6 +26,15 @@ public static class TieBreakerRuleTests
         Check.True(TieBreakerRule.AnnouncesTie(voteWasTied: true, brokenByTieBreaker: false), "Égalité que personne ne tranche");
         Check.True(!TieBreakerRule.AnnouncesTie(voteWasTied: true, brokenByTieBreaker: true), "Égalité tranchée par le Départage");
         Check.True(!TieBreakerRule.AnnouncesTie(voteWasTied: false, brokenByTieBreaker: false), "Pas d'égalité");
+    }
+
+    // Séance du 19 décembre 2026 : l'égalité tranchée n'était dite nulle part.
+    private static void Mention()
+    {
+        Check.Equal("ZStorm was ejected. (Tie Breaker)", TieBreakerRule.WithMention("ZStorm was ejected.", "(Tie Breaker)"), "Mention après le texte du jeu");
+        Check.Equal("ZStorm was ejected. (Tie Breaker)", TieBreakerRule.WithMention("ZStorm was ejected. (Tie Breaker)", "(Tie Breaker)"), "Pas deux fois");
+        Check.Equal("A a été éjecté. (Départage)\nB n'a pas supporté de perdre A.", TieBreakerRule.WithMention("A a été éjecté.\nB n'a pas supporté de perdre A.", "(Départage)"), "Au bout de la première ligne, avant l'adieu des Amoureux");
+        Check.Equal("(Départage)", TieBreakerRule.WithMention(null, "(Départage)"), "Texte du jeu pas encore écrit");
     }
 
     private static void NoTie()

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using MiraAPI.GameOptions;
 using MiraAPI.GameOptions.Attributes;
+using MiraAPI.Utilities;
 using ProjetMogus.Localization;
 
 namespace ProjetMogus.Features.Misc;
@@ -20,4 +21,21 @@ public class MiscOptions : AbstractOptionGroup
     /// </summary>
     [ModdedToggleOption(TextKeys.MiscHideDeadPets)]
     public bool HideDeadPets { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = false;
+
+    /// <summary>
+    /// Les équipiers et les neutres morts peuvent éloigner la vue jusqu'à la carte entière, par
+    /// deux boutons « − » et « + » ; pas les imposteurs, qui sabotent encore (voir GhostZoomRules).
+    /// </summary>
+    [ModdedToggleOption(TextKeys.MiscGhostZoom)]
+    public bool GhostZoom { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = true;
+
+    /// <summary>Qui est protégé de tout meurtre au début de la partie (voir FirstShieldRules).</summary>
+    [ModdedEnumOption<FirstShieldMode>(
+        TextKeys.MiscFirstShield,
+        new[] { TextKeys.MiscFirstShieldNobody, TextKeys.MiscFirstShieldFirstDead, TextKeys.MiscFirstShieldRandom })]
+    public FirstShieldMode FirstShield { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = FirstShieldMode.Nobody;
+
+    /// <summary>Durée du bouclier de début de partie, en secondes de manche.</summary>
+    [ModdedNumberOption(TextKeys.MiscFirstShieldDuration, 10, 180, 5, MiraNumberSuffixes.Seconds)]
+    public float FirstShieldDuration { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 80f;
 }

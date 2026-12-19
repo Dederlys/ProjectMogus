@@ -396,6 +396,19 @@ public static class BomberState
         if (!alive) return;
 
         var distance = Vector2.Distance(player.GetTruePosition(), bomb.Position);
+
+        // Bouclier de début de partie : la bombe ne le touche pas, sans éclair ni rien d'autre.
+        if (Misc.FirstShieldState.Protects(player.PlayerId))
+        {
+            if (BomberRules.IsHit(alive, distance, radius, player.inVent, false))
+            {
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Poseur de bombe : {NameOf(player.PlayerId)} était dans le rayon (distance {distance:0.00} sur {radius:0.0#}) mais le bouclier de début de partie le protège ; rien ne se passe.");
+            }
+
+            return;
+        }
+
         var shielded = MedicShield.Protected == player.PlayerId;
         if (BomberRules.IsHit(alive, distance, radius, player.inVent, shielded))
         {

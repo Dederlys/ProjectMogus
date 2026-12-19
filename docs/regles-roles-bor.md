@@ -189,6 +189,7 @@ Victoire :
 - Aussi : si ni l'un ni l'autre n'est tueur, les deux sont vivants et l'équipage gagne (`EndGamePatch.cs` 117) : alors ils gagnent en équipe avec l'équipage.
 - Fin « Lovers And Crewmates Win » (couple sans tueur, `EndGamePatch.cs` 168-179, 311-315) : vainqueurs = les deux amoureux, la Poursuivante vivante, et tous les non-imposteurs, hors Bouffon, Chacal, Acolyte, Pyromane, Vautour, anciens Chacals (d'autres neutres, comme l'Avocat, ne sont pas listés dans l'exclusion).
 - Fin « Lovers Win » (couple avec tueur, 181-187, 316-319) : seuls les deux amoureux gagnent, même si l'un d'eux est imposteur.
+- **Écart de ProjetMogus (19 décembre 2026, demande de l'utilisateur)** : un couple de deux équipiers n'arrête pas la partie à trois vivants ; il gagne avec l'équipage, par les fins ordinaires du jeu. Voir PLAN.md, « Décisions prises ».
 - Parité : les imposteurs ne peuvent gagner par nombre tant qu'un amoureux du camp imposteur est vivant avec son partenaire (`EndGamePatch.cs` 504) ; pareil pour le camp du Chacal (494).
 - Piège : la condition « 3 vivants ou moins » signifie qu'un couple de 2 plus 1 autre joueur gagne tout de suite, même si l'autre est un équipier innocent.
 - Non confirmé : ordre exact de ce contrôle par rapport aux autres fins (385 : après le Vautour/Mini ? lu seulement partiellement) ; comportement quand un amoureux est effacé (`RPC.cs` 744 : l'effacement d'un amoureux remet à zéro tout le couple, contexte exact non relu) ; effet si le rôle de l'un change (Voleur, Échangeur).

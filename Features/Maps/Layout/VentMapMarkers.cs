@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using MiraAPI.GameOptions;
+using ProjetMogus.Features.Roles.Trickster;
 using ProjetMogus.Ui;
 using UnityEngine;
 
@@ -69,7 +70,13 @@ public static class VentMapMarkers
             return;
         }
 
-        var vents = ship.GetComponentsInChildren<Vent>(true).OrderBy(vent => vent.Id).ToList();
+        // Les boîtes du Farceur devenues évents ne sont pas des évents de la carte : seul le
+        // Farceur les a sur la sienne, avec le dessin de la boîte (TricksterMapMarkers). Sans ce
+        // tri, chaque joueur voyait où elles sont et qu'elles sont reliées (séance du 19 décembre 2026).
+        var everyVent = ship.GetComponentsInChildren<Vent>(true);
+        var vents = everyVent.Where(vent => !TricksterState.IsBoxVent(vent)).OrderBy(vent => vent.Id).ToList();
+        var boxes = everyVent.Length - vents.Count;
+
         var groups = VentGroups.Components(vents.Count, Links(vents));
 
         var here = __instance.HerePoint;
@@ -112,6 +119,7 @@ public static class VentMapMarkers
         var symbol = gameSprite != null
             ? $"image du jeu « {gameSprite.name} » teintée"
             : "symbole dessiné par le mod (image de The Skeld pas encore disponible)";
+        if (boxes > 0) symbol += $" ; {boxes} boîte(s) du Farceur écartée(s), montrées au Farceur seul";
         Journal(Describe(vents, groups, setting, mode, symbol));
     }
 

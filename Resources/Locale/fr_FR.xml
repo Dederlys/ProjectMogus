@@ -24,6 +24,14 @@
     <!-- Règles diverses -->
     <string name="ProjetMogus.Misc">Divers</string>
     <string name="ProjetMogus.Misc.HideDeadPets">Familiers des morts cachés aux vivants</string>
+    <string name="ProjetMogus.Misc.GhostZoom">Dézoom des fantômes (équipiers et neutres)</string>
+    <string name="ProjetMogus.GhostZoom.Out">Dézoom</string>
+    <string name="ProjetMogus.GhostZoom.In">Zoom</string>
+    <string name="ProjetMogus.Misc.FirstShield">Bouclier de début de partie</string>
+    <string name="ProjetMogus.Misc.FirstShield.Nobody">Personne</string>
+    <string name="ProjetMogus.Misc.FirstShield.FirstDead">Premier mort de la partie précédente</string>
+    <string name="ProjetMogus.Misc.FirstShield.Random">Un joueur au hasard</string>
+    <string name="ProjetMogus.Misc.FirstShield.Duration">Durée du bouclier de début de partie</string>
 
     <!-- Répartition des rôles par camp -->
     <string name="ProjetMogus.RoleDistribution">Répartition des rôles</string>
@@ -470,6 +478,7 @@
     <string name="ProjetMogus.Modifier.TieBreaker.Wiki">Le Départage est un modificateur : il s'ajoute au rôle du joueur, quel que soit son camp. Quand un vote finit sur une égalité en tête, le vote du Départage tranche, s'il a voté pour l'un des ex æquo : ce joueur est éliminé, ou personne s'il a voté blanc. Personne ne sait qui l'a, pas même lui. Il y en a un au plus par partie.</string>
     <string name="ProjetMogus.Modifier.TieBreaker.Chance">Chance du Départage</string>
     <string name="ProjetMogus.Modifier.TieBreaker.Amount">Nombre de Départages</string>
+    <string name="ProjetMogus.Modifier.TieBreaker.Ejection">(Départage)</string>
 
     <!-- Modificateurs : Caméléon -->
     <string name="ProjetMogus.Modifier.Chameleon">Caméléon</string>

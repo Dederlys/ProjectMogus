@@ -268,7 +268,8 @@ public static class MedicShield
                     viewerIsMedic: _medic.HasValue && local.PlayerId == _medic.Value,
                     viewerIsShielded: local.PlayerId == _shielded.Value,
                     viewerIsDead: local.Data.IsDead);
-                if (sees) wanted = _shielded;
+                // Le contour arc-en-ciel du bouclier de début de partie passe devant, tant qu'il dure.
+                if (sees && !Misc.FirstShieldState.Protects(_shielded.Value)) wanted = _shielded;
                 if (sees && !_seenLogged)
                 {
                     _seenLogged = true;

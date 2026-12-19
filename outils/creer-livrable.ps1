@@ -180,7 +180,11 @@ foreach ($v in @(
         "$g.Roles.Lovers.LoversOptions|Chat|true"
         "$g.Maps.Settings.FungleSettings|BinocularsGlintDelay|2"
         # Ajouté en 0.1.10 : absent du preset Default tant que le jeu n'a pas été lancé avec cette version.
-        "$g.Roles.Guesser.GuesserOptions|CanGuessImpostors|true")) {
+        "$g.Roles.Guesser.GuesserOptions|CanGuessImpostors|true"
+        # Ajoutés en 0.1.12 : même raison.
+        "$g.Misc.MiscOptions|GhostZoom|true"
+        "$g.Misc.MiscOptions|FirstShield|Nobody"
+        "$g.Misc.MiscOptions|FirstShieldDuration|80")) {
     $section, $cle, $valeur = $v -split '\|'
     $base = Set-OuAjouteCfg $base $section $cle $valeur
 }

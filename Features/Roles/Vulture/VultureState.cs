@@ -73,6 +73,7 @@ public static class VultureState
     private static readonly List<GuideArrow> Arrows = new();
 
     private static int _eaten;
+    private static int _arrowsShown;
     private static bool _failed;
     private static bool _taskLockLogged;
 
@@ -171,6 +172,7 @@ public static class VultureState
     public static void AfterShipStart()
     {
         _eaten = 0;
+        _arrowsShown = 0;
         _failed = false;
         Corpses.Forget();
         _taskLockLogged = false;
@@ -213,6 +215,19 @@ public static class VultureState
             }
 
             for (var index = used; index < Arrows.Count; index++) Arrows[index].Hide();
+
+            // Une ligne à chaque changement, chez le Vautour seul : dit si une flèche a existé pour
+            // un corps (séance du 19 décembre 2026 : flèche dite absente, rien dans le journal).
+            if (isVulture && used != _arrowsShown)
+            {
+                var why = used > 0 ? "une par corps connu sur la carte"
+                    : !Options.ShowArrows ? "réglage « flèches vers les corps » coupé"
+                    : !alive ? "le Vautour est mort"
+                    : inMeeting ? "réunion en cours"
+                    : "plus aucun corps sur la carte";
+                ProjetMogusPlugin.Logger.LogInfo($"Vautour : {used} flèche(s) vers les corps affichée(s), contre {_arrowsShown} avant ({why}).");
+                _arrowsShown = used;
+            }
         }
         catch (Exception exception)
         {

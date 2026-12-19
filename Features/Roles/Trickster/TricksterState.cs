@@ -65,6 +65,9 @@ public static class TricksterState
     /// <summary>Endroit où la boîte de ce rang a été posée (rang de 0 à <see cref="Placed"/> - 1).</summary>
     public static Vector2 BoxPosition(int index) => Boxes[index].Position;
 
+    /// <summary>Vrai si cet évent est une boîte du Farceur devenue évent (jamais un évent de la carte).</summary>
+    public static bool IsBoxVent(Vent vent) => BoxVentIds.Count > 0 && vent != null && BoxVentIds.Contains(vent.Id);
+
     /// <summary>L'image de la boîte, la même en jeu et sur la carte du Farceur.</summary>
     public static Sprite BoxSprite => BoxImage.LoadAsset();
 

@@ -63,6 +63,7 @@ public static class Program
         RoleTabTests.Register(tests);
         ScanLimitRuleTests.Register(tests);
         MapSettingsCopyRuleTests.Register(tests);
+        GhostZoomAndFirstShieldTests.Register(tests);
 
         var failures = 0;
         foreach (var (name, run) in tests)

@@ -14,4 +14,11 @@ public static class DeadPetRule
     /// </summary>
     public static bool IsHidden(bool optionEnabled, bool viewerIsDead, bool ownerIsDead, bool meetingSinceDeath) =>
         optionEnabled && !viewerIsDead && ownerIsDead && meetingSinceDeath;
+
+    /// <summary>
+    /// Vrai si ce familier est celui d'un mort : le jeu ne relie plus à son joueur le familier
+    /// resté sur place après un meurtre, et celui qui suit un fantôme a un propriétaire mort.
+    /// Celui d'un joueur vivant a toujours un propriétaire vivant.
+    /// </summary>
+    public static bool BelongsToDead(bool hasOwner, bool ownerIsDead) => !hasOwner || ownerIsDead;
 }

@@ -5,6 +5,7 @@ using MiraAPI.Events;
 using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.Networking;
 using MiraAPI.Roles;
+using ProjetMogus.Features.Misc;
 using ProjetMogus.Features.Roles;
 using ProjetMogus.Features.Roles.Guesser;
 using ProjetMogus.Features.Roles.Sheriff;
@@ -41,6 +42,9 @@ public static class DeathLog
     public static void Note(byte playerId, DeathCause cause, byte? by)
     {
         if (Deaths.ContainsKey(playerId)) return;
+
+        // Première mort de la partie : retenue pour le bouclier de début de la partie suivante.
+        if (Deaths.Count == 0) FirstShieldState.NoteFirstDeath(playerId);
 
         Deaths[playerId] = (cause, by);
         ProjetMogusPlugin.Logger.LogInfo(

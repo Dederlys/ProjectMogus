@@ -58,6 +58,7 @@ public static class LoversState
     private static bool _drawn;
     private static bool _winTriggered;
     private static bool _blockLogged;
+    private static bool _crewCoupleLogged;
     private static bool _failed;
     private static float _nextCheck;
 
@@ -81,8 +82,28 @@ public static class LoversState
         _second = null;
         _winTriggered = false;
         _blockLogged = false;
+        _crewCoupleLogged = false;
         _failed = false;
         LoversGameOver.WinnerIds.Clear();
+    }
+
+    // Retour au salon, chez chaque joueur : le couple de la partie finie est oublié tout de suite.
+    // Les numéros des joueurs sont redistribués au salon ; gardé jusqu'au vaisseau suivant, l'ancien
+    // couple désignait deux autres joueurs le temps d'une image, assez pour leur coller un cœur
+    // (séance du 19 décembre 2026 : ZStorm s'est vu amoureux de l'hôte dans une partie sans couple).
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+    public static void AfterLobbyStart()
+    {
+        if (_first.HasValue || _second.HasValue)
+        {
+            ProjetMogusPlugin.Logger.LogInfo("Amoureux : retour au salon, le couple de la partie finie est oublié.");
+        }
+
+        _first = null;
+        _second = null;
+        _drawnCouple = null;
+        _drawn = false;
     }
 
     // --- Tirage du couple, chez l'hôte : avant les modificateurs, annoncé avant l'introduction ---
@@ -116,8 +137,14 @@ public static class LoversState
                 else if (!IsNeutral(player)) crew.Add(player.PlayerId);
             }
 
-            // Outil de test : l'hôte est l'un des deux amoureux, quels que soient le nombre et la chance réglés.
-            var forceHost = OptionGroupSingleton<TestPlayerOptions>.Instance.HostIsLover && host != null;
+            // Outil de test, en partie locale seulement : l'hôte est l'un des deux amoureux, quels
+            // que soient le nombre et la chance réglés.
+            var hostIsLover = OptionGroupSingleton<TestPlayerOptions>.Instance.HostIsLover;
+            var forceHost = host != null && LoversRules.ForcesHost(hostIsLover, TestPlayerSpawner.IsLocalHost);
+            if (hostIsLover && !forceHost)
+            {
+                ProjetMogusPlugin.Logger.LogInfo("Amoureux : « L'hôte est amoureux » (outil de test) est coché mais ignoré, la partie n'est pas locale.");
+            }
             var couples = (int)Options.Amount;
             var chance = (int)Options.Chance;
             var impostorChance = (int)Options.ImpostorChance;
@@ -363,7 +390,8 @@ public static class LoversState
         if (name != null && !name.text.Contains("♥")) name.text += Heart;
     }
 
-    // Hôte seul, hors réunion : le couple vivant gagne seul à trois joueurs vivants ou moins.
+    // Hôte seul, hors réunion : le couple vivant qui compte un imposteur gagne seul à trois
+    // joueurs vivants ou moins.
     private static void CheckWin()
     {
         if (_winTriggered || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
@@ -379,7 +407,21 @@ public static class LoversState
             if (player != null && player.Data != null && !player.Data.IsDead && !player.Data.Disconnected) alive++;
         }
 
-        if (!LoversRules.WinAlone(IsAlive(first) && IsAlive(second), alive)) return;
+        var bothAlive = IsAlive(first) && IsAlive(second);
+        var hasImpostor = IsImpostor(first) || IsImpostor(second);
+        if (!LoversRules.WinAlone(hasImpostor, bothAlive, alive))
+        {
+            // Une ligne, une fois : le cas qui arrêtait la partie avant le 19 décembre 2026.
+            if (!_crewCoupleLogged && LoversRules.WinAlone(true, bothAlive, alive))
+            {
+                _crewCoupleLogged = true;
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Amoureux : hôte, {NameOf(_first.Value)} et {NameOf(_second.Value)} sont vivants et il reste {alive} joueur(s) vivant(s), " +
+                    "mais aucun des deux n'est imposteur : pas de victoire à eux, la partie continue et ils gagnent avec l'équipage.");
+            }
+
+            return;
+        }
 
         _winTriggered = true;
         ProjetMogusPlugin.Logger.LogInfo(

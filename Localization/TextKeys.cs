@@ -31,6 +31,14 @@ public static class TextKeys
 
     public const string Misc = "ProjetMogus.Misc";
     public const string MiscHideDeadPets = "ProjetMogus.Misc.HideDeadPets";
+    public const string MiscGhostZoom = "ProjetMogus.Misc.GhostZoom";
+    public const string GhostZoomOut = "ProjetMogus.GhostZoom.Out";
+    public const string GhostZoomIn = "ProjetMogus.GhostZoom.In";
+    public const string MiscFirstShield = "ProjetMogus.Misc.FirstShield";
+    public const string MiscFirstShieldNobody = "ProjetMogus.Misc.FirstShield.Nobody";
+    public const string MiscFirstShieldFirstDead = "ProjetMogus.Misc.FirstShield.FirstDead";
+    public const string MiscFirstShieldRandom = "ProjetMogus.Misc.FirstShield.Random";
+    public const string MiscFirstShieldDuration = "ProjetMogus.Misc.FirstShield.Duration";
 
     public const string RoleDistribution = "ProjetMogus.RoleDistribution";
     public const string RoleDistributionCrewmate = "ProjetMogus.RoleDistribution.Crewmate";
@@ -412,6 +420,7 @@ public static class TextKeys
     public const string ModifierTieBreakerWiki = "ProjetMogus.Modifier.TieBreaker.Wiki";
     public const string TieBreakerChance = "ProjetMogus.Modifier.TieBreaker.Chance";
     public const string TieBreakerAmount = "ProjetMogus.Modifier.TieBreaker.Amount";
+    public const string TieBreakerEjection = "ProjetMogus.Modifier.TieBreaker.Ejection";
 
     public const string ModifierChameleon = "ProjetMogus.Modifier.Chameleon";
     public const string ModifierChameleonMed = "ProjetMogus.Modifier.Chameleon.Med";

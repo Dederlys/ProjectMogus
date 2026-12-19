@@ -123,7 +123,8 @@ public sealed class LoversRoundStarts
 /// <summary>
 /// Règles des Amoureux, d'après Better Other Roles (voir docs/regles-roles-bor.md) : un seul
 /// couple par partie, tiré par l'hôte. Les deux se connaissent, peuvent mourir ensemble
-/// (réglage), et gagnent seuls s'ils sont tous deux vivants quand il reste trois joueurs.
+/// (réglage). Un couple avec un imposteur gagne seul s'ils sont tous deux vivants quand il reste
+/// trois joueurs ; un couple de deux équipiers gagne avec l'équipage.
 /// Logique pure, sans dépendance au jeu : testée par tests/ProjetMogus.Tests.
 /// </summary>
 public static class LoversRules
@@ -215,10 +216,22 @@ public static class LoversRules
     }
 
     /// <summary>
-    /// Vrai si le couple gagne seul : les deux sont vivants et il reste au plus trois joueurs
-    /// vivants (donc même avec un troisième joueur innocent, comme dans le mod d'origine).
+    /// Vrai si le couple gagne seul : l'un des deux est imposteur, les deux sont vivants et il
+    /// reste au plus trois joueurs vivants. Un couple de deux équipiers n'a pas de fin à lui :
+    /// il gagne avec l'équipage, et la partie continue à trois vivants (demande de l'utilisateur,
+    /// 19 décembre 2026 : l'imposteur restant pouvait encore gagner). Écart voulu avec Better
+    /// Other Roles, qui arrête la partie à trois vivants pour tout couple et fait alors gagner
+    /// l'équipage avec le couple d'équipiers.
     /// </summary>
-    public static bool WinAlone(bool bothAlive, int totalAlive) => bothAlive && totalAlive <= WinAliveLimit;
+    public static bool WinAlone(bool coupleHasImpostor, bool bothAlive, int totalAlive) =>
+        coupleHasImpostor && bothAlive && totalAlive <= WinAliveLimit;
+
+    /// <summary>
+    /// Vrai si l'outil de test impose l'hôte comme amoureux : option cochée, et partie locale
+    /// seulement. En ligne l'option est ignorée, comme les rôles forcés du même outil (séance du
+    /// 19 décembre 2026 : restée cochée, elle aurait fait de l'hôte un amoureux à chaque partie).
+    /// </summary>
+    public static bool ForcesHost(bool hostIsLoverOption, bool localGame) => hostIsLoverOption && localGame;
 
     /// <summary>
     /// Vrai si la victoire des imposteurs par le nombre est retenue : un amoureux est

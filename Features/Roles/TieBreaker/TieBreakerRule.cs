@@ -71,6 +71,20 @@ public static class TieBreakerRule
     /// </summary>
     public static bool AnnouncesTie(bool voteWasTied, bool brokenByTieBreaker) => voteWasTied && !brokenByTieBreaker;
 
+    /// <summary>
+    /// Texte de l'éjection suivi de la mention du Départage, une seule fois même si on repasse.
+    /// Elle se met au bout de la première ligne : une ligne ajoutée dessous (adieu des Amoureux
+    /// sur The Airship) reste à sa place.
+    /// </summary>
+    public static string WithMention(string? text, string mention)
+    {
+        if (string.IsNullOrEmpty(text)) return mention;
+        if (text.Contains(mention, System.StringComparison.Ordinal)) return text;
+
+        var lineEnd = text.IndexOf('\n');
+        return lineEnd < 0 ? text + " " + mention : text.Substring(0, lineEnd) + " " + mention + text.Substring(lineEnd);
+    }
+
     public static string Explain(TieBreakDecision decision) => decision switch
     {
         TieBreakDecision.NoTie => "pas d'égalité en tête, le vote reste tel quel",

@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using MiraAPI.Events;
+using MiraAPI.Events.Vanilla.Gameplay;
+using MiraAPI.Events.Vanilla.Player;
 using MiraAPI.GameOptions;
+using UnityEngine;
 
 namespace ProjetMogus.Features.Misc;
 
@@ -12,73 +16,92 @@ namespace ProjetMogus.Features.Misc;
 /// tour le revoit (voir <see cref="DeadPetRule"/>). S'applique chez chaque joueur, pour son
 /// propre écran.
 /// </summary>
+/// <remarks>
+/// Le familier resté sur place n'est plus relié à son joueur : séance du 19 décembre 2026,
+/// 26 réunions chez six joueurs, aucun familier caché tant que le mod attendait de le retrouver
+/// par son propriétaire. Le mod relève donc, à chaque reprise de manche après une réunion, les
+/// familiers de la carte qui n'ont plus de joueur vivant, et cache ceux-là.
+/// </remarks>
+[RegisterEventContainer]
 [HarmonyPatch]
 public static class DeadPetPatches
 {
-    // Joueurs morts pour lesquels une réunion a eu lieu depuis leur mort.
-    private static readonly HashSet<byte> DeadSinceMeeting = new();
+    // Couche de l'interface : les familiers des aperçus (menus, écrans) n'y sont pas touchés.
+    private const int UiLayer = 5;
 
-    // Familiers cachés par le mod (identifiant de l'objet), pour ne réafficher que ceux-là.
-    private static readonly HashSet<int> Hidden = new();
+    // Familiers cachés par le mod, par identifiant d'objet, pour ne réafficher que ceux-là.
+    private static readonly Dictionary<int, PetBehaviour> Hidden = new();
 
     private static bool _failed;
 
-    /// <summary>Nouvelle partie : personne n'est mort.</summary>
+    /// <summary>Nouvelle partie : les familiers de la partie d'avant n'existent plus.</summary>
     [HarmonyPostfix]
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
-        DeadSinceMeeting.Clear();
+        Hidden.Clear();
         _failed = false;
     }
 
     /// <summary>Retour au salon : les familiers de la partie finie n'existent plus.</summary>
     [HarmonyPostfix]
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
-    public static void AfterLobbyStart()
-    {
-        DeadSinceMeeting.Clear();
-        Hidden.Clear();
-    }
+    public static void AfterLobbyStart() => Hidden.Clear();
 
-    /// <summary>Une réunion commence : les joueurs déjà morts perdent leur familier.</summary>
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
-    public static void AfterMeetingStart()
+    // Chez chaque joueur, à la reprise de la manche après une réunion ou une élimination : tous
+    // les morts de la carte le sont depuis une réunion, leurs familiers disparaissent.
+    [RegisterEvent]
+    public static void OnRoundStart(RoundStartEvent e)
     {
-        if (GameData.Instance == null) return;
+        if (e.TriggeredByIntro) return;
 
-        var added = new List<string>();
-        foreach (var info in GameData.Instance.AllPlayers)
+        try
         {
-            if (info != null && info.IsDead && DeadSinceMeeting.Add(info.PlayerId)) added.Add(info.PlayerName);
+            Sweep();
         }
-
-        if (added.Count > 0 && OptionGroupSingleton<MiscOptions>.Instance.HideDeadPets)
+        catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogInfo($"Familiers : une réunion commence, ceux des morts seront cachés aux vivants ({string.Join(", ", added)}).");
+            ProjetMogusPlugin.Logger.LogError($"Familiers des morts : relevé impossible à la reprise de la manche : {exception}");
         }
     }
 
-    /// <summary>Un joueur éliminé par vote meurt pendant la réunion : son familier disparaît aussi.</summary>
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Exiled))]
-    public static void AfterExiled(PlayerControl __instance)
+    // Le joueur local meurt : un fantôme voit tout, les familiers cachés reviennent.
+    [RegisterEvent]
+    public static void OnPlayerDeath(PlayerDeathEvent e)
     {
-        DeadSinceMeeting.Add(__instance.PlayerId);
+        try
+        {
+            if (Hidden.Count == 0 || e.Player == null || !e.Player.AmOwner) return;
+
+            var shown = 0;
+            foreach (var pet in Hidden.Values)
+            {
+                if (pet == null) continue;
+
+                pet.Visible = true;
+                shown++;
+            }
+
+            Hidden.Clear();
+            ProjetMogusPlugin.Logger.LogInfo($"Familiers des morts : vous êtes mort, {shown} familier(s) caché(s) de nouveau affiché(s).");
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Familiers des morts : familiers non réaffichés à la mort du joueur local : {exception}");
+        }
     }
 
+    // Le jeu peut réafficher un familier de lui-même : on le recache tant qu'il est dans la liste.
     [HarmonyPostfix]
     [HarmonyPatch(typeof(PetBehaviour), nameof(PetBehaviour.LateUpdate))]
     public static void AfterPetUpdate(PetBehaviour __instance)
     {
-        // Appelé pour chaque familier à chaque image : rien à lire dans le jeu tant que personne
-        // n'est mort avant une réunion et qu'aucun familier n'est caché.
-        if (_failed || (DeadSinceMeeting.Count == 0 && Hidden.Count == 0)) return;
+        // Appelé pour chaque familier à chaque image : rien à lire tant qu'aucun n'est caché.
+        if (_failed || Hidden.Count == 0) return;
 
         try
         {
-            Update(__instance);
+            if (Hidden.ContainsKey(__instance.GetInstanceID()) && __instance.Visible) __instance.Visible = false;
         }
         catch (Exception exception)
         {
@@ -87,39 +110,54 @@ public static class DeadPetPatches
         }
     }
 
-    private static void Update(PetBehaviour pet)
-    {
-        var id = pet.GetInstanceID();
-        if (ShouldHide(pet))
-        {
-            // Le jeu peut le réafficher de lui-même : on le recache tant que la règle tient.
-            if (pet.Visible) pet.Visible = false;
-            if (Hidden.Add(id)) Report(pet, "caché : son joueur est mort avant la dernière réunion et vous êtes vivant");
-        }
-        else if (Hidden.Remove(id))
-        {
-            pet.Visible = true;
-            Report(pet, "réaffiché : la règle ne s'applique plus (vous êtes mort, option coupée ou nouvelle partie)");
-        }
-    }
-
-    private static bool ShouldHide(PetBehaviour pet)
+    // Une fois par reprise de manche, jamais à chaque image : cherche les familiers dans la scène.
+    private static void Sweep()
     {
         var viewer = PlayerControl.LocalPlayer;
-        var owner = pet.TargetPlayer;
-        if (viewer == null || viewer.Data == null || owner == null || owner.Data == null) return false;
+        if (viewer == null || viewer.Data == null || ShipStatus.Instance == null) return;
 
-        return DeadPetRule.IsHidden(
-            OptionGroupSingleton<MiscOptions>.Instance.HideDeadPets,
-            viewer.Data.IsDead,
-            owner.Data.IsDead,
-            DeadSinceMeeting.Contains(owner.PlayerId));
+        var option = OptionGroupSingleton<MiscOptions>.Instance.HideDeadPets;
+        var viewerDead = viewer.Data.IsDead;
+        var hidden = new List<string>();
+        var shown = new List<string>();
+        var living = 0;
+        foreach (var pet in UnityEngine.Object.FindObjectsOfType<PetBehaviour>())
+        {
+            if (pet == null || pet.gameObject.layer == UiLayer) continue;
+
+            var owner = pet.TargetPlayer;
+            var hasOwner = owner != null && owner.Data != null;
+            var ofDead = DeadPetRule.BelongsToDead(hasOwner, hasOwner && owner!.Data!.IsDead);
+            var id = pet.GetInstanceID();
+
+            // Une réunion vient de finir : tout joueur mort l'est depuis une réunion.
+            if (DeadPetRule.IsHidden(option, viewerDead, ofDead, true))
+            {
+                if (pet.Visible) pet.Visible = false;
+                if (Hidden.TryAdd(id, pet)) hidden.Add(Describe(pet, owner, hasOwner));
+            }
+            else
+            {
+                if (!ofDead) living++;
+                if (!Hidden.Remove(id)) continue;
+
+                // Caché à un relevé précédent, mais son joueur est vivant ou la règle ne tient plus.
+                pet.Visible = true;
+                shown.Add(Describe(pet, owner, hasOwner));
+            }
+        }
+
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Familiers des morts : reprise de la manche, réglage {(option ? "actif" : "coupé")}, vous êtes {(viewerDead ? "mort (un fantôme voit tout)" : "vivant")} ; " +
+            $"{hidden.Count} familier(s) caché(s) à ce relevé" + (hidden.Count > 0 ? $" ({string.Join(" ; ", hidden)})" : string.Empty) +
+            $", {Hidden.Count} caché(s) en tout, {living} familier(s) de joueur vivant laissé(s)" +
+            (shown.Count > 0 ? $", {shown.Count} réaffiché(s) ({string.Join(" ; ", shown)})" : string.Empty) + ".");
     }
 
-    private static void Report(PetBehaviour pet, string what)
+    private static string Describe(PetBehaviour pet, PlayerControl? owner, bool hasOwner)
     {
-        var owner = pet.TargetPlayer;
-        var name = owner != null && owner.Data != null ? owner.Data.PlayerName : "joueur inconnu";
-        ProjetMogusPlugin.Logger.LogInfo($"Familier de {name} {what}.");
+        Vector3 position = pet.transform.position;
+        var who = hasOwner ? $"de {owner!.Data!.PlayerName} (mort)" : "sans joueur relié";
+        return $"« {pet.name} » {who}, en ({position.x:0.0} ; {position.y:0.0})";
     }
 }

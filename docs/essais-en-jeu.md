@@ -1,6 +1,6 @@
 # Essais en jeu à faire — ProjetMogus
 
-État au 17 décembre 2026, version 0.1.11. Cette liste dit, pour chaque essai, quoi régler, quoi faire et quoi regarder. Elle suit la procédure de test (`outils/livrable/procedure-de-test.html`), qui fait foi : une case cochée cite le repère validé (B1.3, C9.4, D12…) et sa date ; une ligne sans repère n'a pas d'essai dans la procédure. Un repère validé dans la procédure se reporte ici le jour même.
+État au 19 décembre 2026, version 0.1.12 (figée le 19 décembre au soir ; rien de ce qu'elle apporte n'a encore été essayé en jeu). Cette liste dit, pour chaque essai, quoi régler, quoi faire et quoi regarder. Elle suit la procédure de test (`outils/livrable/procedure-de-test.html`), qui fait foi : une case cochée cite le repère validé (B1.3, C9.4, D12…) et sa date ; une ligne sans repère n'a pas d'essai dans la procédure. Un repère validé dans la procédure se reporte ici le jour même.
 Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueurs. Cocher au fur et à mesure.
 
 ## Avant de commencer
@@ -118,6 +118,7 @@ Réglages : « Rôle de l'hôte » sur Farceur, The Skeld d'abord.
 - [x] (C1.5, validé le 17 décembre : The Fungle et The Airship ; The Skeld et MIRA HQ le 13 décembre ; Polus avec C1.7) Recommencer sur MIRA HQ, Polus, The Airship et The Fungle : l'évent copié a une autre forme sur chaque carte.
 - [x] (C1.7, validé le 17 décembre) Polus : une boîte tout contre la table du bouton d'urgence (Bureau), vers (18,7 ; -18,0) : après une réunion, on y entre et on en sort. Le 17 décembre, boîte en (18,9 ; -17,7), collée à la table : elle fonctionne.
 - [x] (C1.6, validé le 9 décembre) Carte ouverte en Farceur : une petite boîte à chaque endroit de pose ; plus rien avec un autre rôle.
+- [ ] (C1.10, corrigé en 0.1.12, pas encore vu en jeu) « Évents sur la carte » sur Tout le monde : poser les trois boîtes, passer une réunion, puis « Rôle » → Équipier et ouvrir la carte. Regarder : aucun symbole d'évent à l'endroit des boîtes (le 19 décembre, tous les joueurs voyaient un réseau vert de trois évents). Journal : « … boîte(s) du Farceur écartée(s), montrées au Farceur seul ».
 - [x] (C1.8, validé le 14 décembre, 0.1.10) À la troisième boîte, le bouton « Boîte » disparaît tout de suite ; aucun bouton du Farceur jusqu'à la réunion, puis « Lumières ».
 - [x] (C1.9, validé le 14 décembre, 0.1.10) Premier délai des boutons : au début de chaque partie, « Boîte » part sur son délai entier (30 s), le même sur toutes les cartes. Vaut pour tous les boutons du mod.
 
@@ -210,6 +211,7 @@ Réglages : « L'hôte est l'un des Amoureux » coché, « Rôle de l'hôte » s
 - [x] (C6.8, validé le 17 décembre) Plus d'animation de chagrin en réunion (devinette) ni après un vote.
 - [x] (C6.10, validé le 17 décembre) Seconde éjection sur The Skeld, MIRA HQ et The Fungle ; sur The Airship, phrase ajoutée à la première éjection.
 - [x] (sans repère, validé le 17 décembre) La discussion du couple ne s'ouvre pas pendant l'introduction, seulement une fois la manche commencée.
+- [ ] (C6.11, modifié en 0.1.12, pas encore vu en jeu) Couple de deux équipiers : « Rôle de l'hôte » sur Équipier, 1 imposteur, « Vote des joueurs de test » sur « Comme l'hôte ». Éliminer au vote jusqu'à 3 vivants, les deux amoureux encore en vie. Regarder : la partie continue, pas d'écran « Les Amoureux gagnent ». Journal : « aucun des deux n'est imposteur : pas de victoire à eux ». Le 19 décembre, à six, la partie s'arrêtait là.
 
 ### Pyromane
 
@@ -240,6 +242,8 @@ Réglages : « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de tes
 - [x] (C8.5, corrigé en 0.1.4, validé le 8 décembre 2026) « Corps à manger pour gagner » sur 4 : la partie continue à « 3/4 », victoire au quatrième corps. Le 8 décembre, victoire à 3 malgré un réglage à 4.
 - [x] (C8.6, validé le 8 décembre) Signes vitaux : l'affichage change quand le corps est mangé.
 - [x] (C11.5, corrigé en 0.1.4, validé le 8 décembre 2026) Même défaut ailleurs : « Durée du morph » sur 20 s, l'apparence tient 20 s. Journal : « prend l'apparence de … pour 20 s ».
+- [ ] (sans repère, ajouté le 19 décembre) Journal : une ligne « Vautour : N flèche(s) vers les corps affichée(s), contre M avant (…) » à chaque meurtre, corps mangé, réunion. Le 19 décembre, un Vautour a dit ne pas avoir eu de flèche vers un corps : à relire dans son journal si cela se reproduit.
+- [ ] (C7.6, à reproduire, signalé à six le 19 décembre) Sabotage des communications : « Rôle » → Imposteur, saboter les communications, « Rôle » → Vautour puis Pyromane. Regarder : « Manger », « Arroser » et « Embraser » restent-ils utilisables ? Ils ne l'étaient pas le 19 décembre ; Better Other Roles ne les coupe pas. Rien n'est corrigé tant que ce n'est pas revu.
 - [ ] Évent permis, puis refusé avec « Peut emprunter les évents » décoché (réglage peut-être lu une seule fois : relancer le jeu si besoin et le noter).
 
 ### Traqueur
@@ -341,6 +345,7 @@ Réglages : « Chance du Sanglant » 100 %, « Nombre de Sanglants » 15 ; « R�
 
 - [x] (C12.4, validé à quatre le 7 décembre) « Chance du Départage » 100 %, « Vote des joueurs de test » sur Aléatoire, réunions répétées jusqu'à une égalité en tête. Regarder : l'éliminé est celui choisi par le Départage, sans icône de vote en plus, sans mention d'égalité.
 - [ ] Bouton « Rôle » → Départage pour le porter soi-même : texte du modificateur.
+- [ ] (C12.7 seul, D51 à plusieurs, nouveau en 0.1.12, pas encore vu en jeu) Même essai que C12.4 : quand le Départage tranche, le texte de l'éjection finit par « (Départage) » ; rien de plus quand il n'y a pas d'égalité ou qu'il ne tranche pas. Journal : « l'hôte annonce que le vote a été tranché » puis « mention « (Départage) » ajoutée ». À revoir à plusieurs : la mention s'affiche chez tous.
 
 ### Appât
 
@@ -372,6 +377,30 @@ Réglages : « Chance d'un Appât » 100 %, « Nombre d'Appâts » 15 ; « Rôle
 ### Familiers des morts
 
 - [ ] (C14.1) « Familiers des morts cachés aux vivants » coché, hôte Imposteur : tuer un joueur de test qui a un familier. Regarder : le familier reste jusqu'à la réunion suivante, puis disparaît ; tout de suite pour un éliminé. Les joueurs de test n'ont pas de familier (vérifié dans le code le 17 décembre) : à faire en partie 2.
+- [ ] (C14.1, D15, corrigé en 0.1.12, pas encore vu en jeu) Le 19 décembre, à six, aucun familier de mort n'a jamais été caché (26 réunions). Le mod relève maintenant les familiers à chaque reprise de manche après une réunion. Journal, chez chaque joueur : « Familiers des morts : reprise de la manche, réglage actif, vous êtes vivant ; N familier(s) caché(s) à ce relevé (« nom » de X (mort) ou sans joueur relié, en (x ; y)) ». Si N reste à 0 alors qu'un familier de mort est à l'écran, envoyer le journal : la ligne dit ce que le jeu garde du familier.
+
+### Dézoom des fantômes (C18, nouveau en 0.1.12, jamais vu en jeu)
+
+Réglages : « Divers » → « Dézoom des fantômes (équipiers et neutres) » coché (par défaut), « Rôle de l'hôte » sur Équipier, 2 imposteurs.
+
+- [ ] (C18.1) Vivant : aucun bouton « − » ni « + ». Se faire éliminer au vote (« Comme l'hôte », voter contre soi), puis à la reprise : bouton « − » en haut à droite, au bout de la rangée (carte, paramètres). Journal : « Dézoom des fantômes : bouton « − » affiché ».
+- [ ] (C18.2) « − » : vue deux fois plus loin à chaque clic, toujours centrée sur le fantôme ; « + » apparaît dès le premier clic. Au dernier cran (la carte entière se voit d'où que l'on soit), « − » disparaît. « + » jusqu'au bout : retour à la vue du jeu, « + » disparaît. Journal : « N cran(s) de dézoom sur cette carte, demi-hauteurs de vue 3,0 → 6,0 → … ».
+- [ ] (C18.3) Vue éloignée : l'interface (boutons, liste des tâches, carte, paramètres) garde sa taille et sa place à l'écran, et tous les boutons répondent là où on les voit. Noter tout élément déplacé, trop petit ou qui ne répond pas. Journal : « interface agrandie X fois pour garder sa taille à l'écran ».
+- [ ] (C18.3) Vue éloignée, faire une tâche (bouton Utiliser, ou clic sur la console) : la tâche s'ouvre à sa taille habituelle **et la vue reste éloignée derrière elle** ; la tâche se fait jusqu'au bout. À refaire pour chaque sorte de tâche, à chaque cran : fils, carte à glisser, téléchargement, astéroïdes, tri, etc. ; noter celles qui se comportent mal (glisser trop sensible, objets mal placés). Même chose en ouvrant la carte. Journal : « la tâche s'ouvre hors de l'interface, sa fenêtre est agrandie X fois », ou « s'ouvre dans l'interface, déjà agrandie avec elle ».
+- [ ] (C18.4) Vue éloignée, une réunion commence : la réunion s'affiche normalement, et la vue est celle du jeu à la reprise. Journal : « vue du jeu et taille de l'interface remises (réunion ou éjection à l'écran) ».
+- [ ] (C18.1) Mort en imposteur (« Rôle de l'hôte » sur Imposteur) : aucun bouton. Mort en neutre (Bouffon, Pyromane) : boutons présents. Réglage décoché : aucun bouton.
+- [ ] (C18.2) Chaque carte : au dernier cran, toute la carte se voit depuis un coin de la carte (The Airship et The Fungle surtout : le plafond peut couper). Journal : « carte de L sur H, d'après les salles du vaisseau ».
+
+### Bouclier de début de partie (C19, nouveau en 0.1.12, jamais vu en jeu)
+
+Réglages : « Divers » → « Bouclier de début de partie » sur « Un joueur au hasard » puis « Premier mort de la partie précédente », durée 80 s ; « Rôle de l'hôte » sur Imposteur, 2 imposteurs, 9 joueurs de test.
+
+- [ ] (C19.1) « Un joueur au hasard » : au début de la première manche, un joueur a un contour arc-en-ciel qui change de teinte. Journal : « X est protégé pendant 80 s (réglage sur « Un joueur au hasard ») ».
+- [ ] (C19.1) À côté du protégé : le bouton Tuer reste gris, aucun délai ne part ; un autre joueur à portée peut être tué. Après 80 s : le contour disparaît, le protégé se tue normalement. Journal : « retiré des cibles du bouton de meurtre », puis « est fini (durée écoulée) ».
+- [ ] (C19.1) Une réunion pendant le bouclier : le décompte continue (une réunion ouverte à 60 s : le bouclier finit 20 s plus tard, en pleine réunion, et le Devin peut alors viser le protégé) ; le protégé peut être éliminé au vote.
+- [ ] (C19.3) « Premier mort de la partie précédente » : première partie, personne n'est protégé (journal : « pas de partie précédente dans ce salon »). Tuer un joueur de test en premier, finir (« Fin »), relancer : ce même joueur est protégé. Journal de la première partie : « X est le premier mort de cette partie ».
+- [ ] (C19.2) « Rôle » → Shérif, Voleur : « Tirer » et « Voler » gris sur le protégé. « Rôle » → Ninja : le marquer est permis, « Assassiner » reste gris tant que le bouclier dure, sans téléportation ni marque perdue. Devin : pas de bouton de devinette sur sa case en réunion. Poseur de bombe : le protégé dans le rayon survit (journal : « le bouclier de début de partie le protège »).
+- [ ] (D53, à plusieurs) Le contour arc-en-ciel se voit chez tous ; le premier mort est bien retrouvé à la partie suivante alors que les numéros de joueur ont changé.
 
 ### Scanner de l'infirmerie
 
@@ -536,7 +565,11 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 - [ ] (D16) Résumé : un joueur qui quitte la partie (« a quitté la partie »).
 - [ ] Ligne sous les pseudos : un mort en réunion ordinaire (après un vrai meurtre).
-- [ ] (D15) Familiers : un fantôme voit toujours les familiers des morts ; les vivants non.
+- [ ] (D15) Familiers : un fantôme voit toujours les familiers des morts ; les vivants non. Corrigé le 19 décembre (voir « Familiers des morts », partie 1) : c'est à plusieurs que l'essai se fait, les joueurs de test n'ayant pas de familier.
+- [ ] (D52, corrigé en 0.1.12) Amoureux : une partie avec un couple, puis une partie sans couple (chance à 0). Regarder : aucun cœur, chez personne, dans la seconde. Journal de chacun au retour au salon : « le couple de la partie finie est oublié ».
+- [ ] (sans repère, corrigé le 19 décembre) « L'hôte est l'un des Amoureux » laissé coché en ligne, chance du couple à 0 : pas de couple. Journal de l'hôte : « coché mais ignoré, la partie n'est pas locale ».
+- [ ] (D55, à reproduire, vu chez Kae le 19 décembre) En réunion, ouvrir puis fermer le guide des rôles pendant que d'autres votent. Regarder : les marques « a voté » des autres joueurs sont bien là au retour.
+- [ ] (D54, nouveau en 0.1.12) Dézoom des fantômes à plusieurs : un équipier mort dézoome, fait une tâche en vue éloignée (elle compte chez tous), puis une réunion commence et s'affiche normalement chez lui. Un imposteur mort n'a ni « − » ni « + ».
 - [x] (D14, validé le 7 décembre par l'utilisateur) Scanner : « Scan : plusieurs joueurs à la fois » : deux joueurs scannent ensemble, pas de file d'attente.
 - [ ] (D23, à revoir en 0.1.3) Tâche Scan : Polus, 30 courtes, tâches visuelles désactivées : chaque joueur a au moins un scan. Journal : « Tâche Scan : limite du jeu … levée » et « Scans reçus : … » ; aucun avertissement « n'a pas pu être levée » (à regarder aussi sur Android, autre compilation du jeu).
 - [x] (D38, validé à trois le 10 décembre) Connexion : la région « Modded EU (MEU) » est déjà choisie au premier lancement ; les amis entrent avec le code et restent dans le salon.
@@ -557,4 +590,5 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 - **Android** : bloqué, Starlight refuse de lancer avec le jeu 2026.12.1 et ne charge que les mods approuvés (voir PLAN.md, point ouvert 2). Tous les essais seront à refaire sur téléphone, plus les essais propres aux cartes (signes vitaux de The Skeld au toucher, Polus).
 - L'écran de réglage des touches du jeu de base (non corrigé, rien à essayer).
 - Le cas « mort » du résumé (cause inconnue) : ne se provoque pas exprès.
-- Les cas rares des Amoureux non listés dans PLAN.md (couple d'équipiers qui gagne avec l'équipage, sabotage gagnant avec un couple mixte).
+- Les cas rares des Amoureux non listés dans PLAN.md (sabotage gagnant avec un couple mixte).
+- L'animation de mort du jeu qui ne se joue pas chez la victime (erreur du jeu, une fois sur sept environ le 19 décembre) et les personnages rouges sans tenue dans la discussion du salon : défauts du jeu, à comparer un jour avec le jeu sans mod.

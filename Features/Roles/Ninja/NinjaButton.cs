@@ -81,8 +81,10 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>
 
         // Avec une marque, le bouton reste utilisable même si la cible est morte : la tentative
         // échoue alors et la marque est perdue, comme dans Better Other Roles.
+        // Tant que le marqué est sous le bouclier de début de partie, « Assassiner » est grisé :
+        // ni téléportation, ni marque perdue, ni délai consommé. Le marquer reste permis.
         var marked = Marked;
-        if (marked != null) return target.PlayerId == marked.PlayerId;
+        if (marked != null) return target.PlayerId == marked.PlayerId && !Misc.FirstShieldState.Protects(marked.PlayerId);
 
         var role = target.Data.Role;
         return NinjaRules.CanMark(!target.Data.IsDead, role != null && role.IsImpostor, target.inVent);
@@ -118,6 +120,16 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>
             _marked = target;
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Ninja : {NameOf(target)} est marqué ; assassinat possible dans {NinjaRules.StrikeDelay:0} s.");
+            return;
+        }
+
+        // Bouclier de début de partie : le bouton est déjà grisé ; si le clic passe quand même,
+        // rien ne se passe et la marque reste.
+        if (Misc.FirstShieldState.Protects(marked.PlayerId))
+        {
+            ProjetMogusPlugin.Logger.LogInfo(
+                $"Ninja : assassinat de {NameOf(marked)} refusé, il est sous le bouclier de début de partie ; pas de téléportation, la marque reste.");
+            Reactor.Utilities.Coroutines.Start(CoGiveBack());
             return;
         }
 
@@ -158,6 +170,13 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>
 
         Striking = false;
         ProjetMogusPlugin.Logger.LogInfo("Ninja : l'assassinat n'a pas abouti (meurtre arrêté) ; le bouton l'oublie.");
+    }
+
+    // Une image plus tard : MiraAPI relance le délai du bouton juste après le clic.
+    private static System.Collections.IEnumerator CoGiveBack()
+    {
+        yield return null;
+        CustomButtonSingleton<NinjaButton>.Instance.SetTimer(0f);
     }
 
     private static string NameOf(PlayerControl player) =>

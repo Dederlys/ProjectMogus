@@ -18,7 +18,8 @@ public static class LoversRulesTests
         tests.Add(("Amoureux : l'outil de test impose le premier amoureux, quelle que soit la chance", DrawForced));
         tests.Add(("Amoureux : chacun a l'autre pour partenaire, les autres joueurs personne", PartnerOf));
         tests.Add(("Amoureux : le partenaire meurt aussi seulement si le réglage le dit", PartnerDiesToo));
-        tests.Add(("Amoureux : le couple vivant gagne seul à trois joueurs vivants ou moins", WinAlone));
+        tests.Add(("Amoureux : seul le couple vivant qui compte un imposteur gagne seul à trois joueurs vivants ou moins", WinAlone));
+        tests.Add(("Amoureux : « L'hôte est amoureux » ne joue qu'en partie locale", ForcesHost));
         tests.Add(("Amoureux : après un vote, seconde éjection du partenaire, ou une ligne sur The Airship", Farewell));
         tests.Add(("Amoureux : ligne d'adieu sous le texte d'éjection, une seule fois", FarewellLine));
         tests.Add(("Amoureux : un seul début de manche par réunion, annonce de MiraAPI avant la mort de l'éjecté", RoundStartsBeforeDeath));
@@ -306,10 +307,21 @@ public static class LoversRulesTests
 
     private static void WinAlone()
     {
-        Check.True(LoversRules.WinAlone(bothAlive: true, totalAlive: 3), "Couple et un autre joueur");
-        Check.True(LoversRules.WinAlone(bothAlive: true, totalAlive: 2), "Couple seul");
-        Check.True(!LoversRules.WinAlone(bothAlive: true, totalAlive: 4), "Encore quatre vivants");
-        Check.True(!LoversRules.WinAlone(bothAlive: false, totalAlive: 3), "Un amoureux mort");
+        Check.True(LoversRules.WinAlone(coupleHasImpostor: true, bothAlive: true, totalAlive: 3), "Couple avec imposteur et un autre joueur");
+        Check.True(LoversRules.WinAlone(coupleHasImpostor: true, bothAlive: true, totalAlive: 2), "Couple avec imposteur, seul");
+        Check.True(!LoversRules.WinAlone(coupleHasImpostor: true, bothAlive: true, totalAlive: 4), "Encore quatre vivants");
+        Check.True(!LoversRules.WinAlone(coupleHasImpostor: true, bothAlive: false, totalAlive: 3), "Un amoureux mort");
+
+        // Séance du 19 décembre 2026 : deux équipiers amoureux et un imposteur, la partie s'arrêtait à tort.
+        Check.True(!LoversRules.WinAlone(coupleHasImpostor: false, bothAlive: true, totalAlive: 3), "Deux équipiers amoureux et un troisième joueur : la partie continue");
+        Check.True(!LoversRules.WinAlone(coupleHasImpostor: false, bothAlive: true, totalAlive: 2), "Deux équipiers amoureux seuls : c'est l'équipage qui gagne, par le jeu");
+    }
+
+    private static void ForcesHost()
+    {
+        Check.True(LoversRules.ForcesHost(hostIsLoverOption: true, localGame: true), "Outil de test, partie locale : l'hôte est amoureux");
+        Check.True(!LoversRules.ForcesHost(hostIsLoverOption: true, localGame: false), "Option restée cochée en ligne : ignorée");
+        Check.True(!LoversRules.ForcesHost(hostIsLoverOption: false, localGame: true), "Option décochée");
     }
 
     private static void BlocksImpostorWin()

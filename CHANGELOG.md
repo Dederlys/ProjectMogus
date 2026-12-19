@@ -4,6 +4,23 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.12] - 2026-12-19
+
+### Added
+- **Ghost zoom out**: a dead Crewmate or neutral gets two buttons at the top right, "−" to see further and "+" to come back. Each "−" shows twice as far, up to the whole map. The view stays centred on the ghost, the interface keeps its size and tasks can be done without leaving the zoomed-out view. Dead Impostors do not get these buttons: they can still sabotage. Setting "Ghost zoom out (crewmates and neutrals)" in "Miscellaneous", on by default. Not tried in game yet.
+- **Start-of-game shield**: at the start of the game, one player can be protected for a while from every kind of kill: Kill button, Sheriff shot, Thief steal, Ninja assassination, guess, bomb. They wear a rainbow outline that every player sees. Whoever tries loses neither their cooldown nor their mark. Votes are not stopped, and the countdown keeps running during meetings. Settings in "Miscellaneous": "Start-of-game shield" ("Nobody" by default, "First death of the previous game" or "A random player") and its duration (80 s by default, 10 to 180). Not tried in game yet.
+- **Tie Breaker**: when they break a tie, the ejection text ends with "(Tie Breaker)", for every player.
+
+### Changed
+- **Lovers**: a couple of two Crewmates no longer has a win of its own. They win with the crew, and the game no longer stops at three players alive. A couple with an Impostor in it keeps its own win.
+
+### Fixed
+- **Dead players' pets**: with "Hide dead players' pets from the living", they were never hidden. Fix still to be confirmed in game.
+- **Lovers**: a player could see themselves as a Lover in a game with no couple. The couple of the previous game was still remembered.
+- **Trickster**: with "Vents on the map", their boxes showed on every player's map. Only the Trickster sees them there.
+- **Test tools**: "Host is one of the Lovers", left ticked, also applied online. It now only works in a local game.
+- **Lobby**: an error when the lobby opened with more Impostor roles than the cap allows.
+
 ## [0.1.11] - 2026-12-14
 
 ### Added
@@ -180,6 +197,7 @@ Fixes after the first evening with four players.
 
 First version sent to testers: 24 roles, 4 modifiers and the Lovers, random map selection, per-map settings, test tools and test presets.
 
+[0.1.12]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.8...v0.1.9

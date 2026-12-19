@@ -4,6 +4,23 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.12] - 19 décembre 2026
+
+### Ajouté
+- **Dézoom des fantômes** : un équipier ou un neutre mort a deux boutons en haut à droite, « − » pour voir plus loin et « + » pour revenir. Chaque « − » montre deux fois plus loin, jusqu'à la carte entière. La vue reste centrée sur le fantôme, l'interface garde sa taille et les tâches se font sans quitter la vue éloignée. Les imposteurs morts n'ont pas ces boutons : ils sabotent encore. Réglage « Dézoom des fantômes (équipiers et neutres) » dans « Divers », activé par défaut. Pas encore essayé en jeu.
+- **Bouclier de début de partie** : au début de la partie, un joueur peut être protégé quelque temps de tout meurtre : bouton Tuer, tir du Shérif, vol du Voleur, assassinat du Ninja, devinette, bombe. Il porte un contour arc-en-ciel que tous les joueurs voient. Celui qui essaie ne perd ni son délai ni sa marque. Le vote n'est pas arrêté, et le décompte continue pendant les réunions. Réglages dans « Divers » : « Bouclier de début de partie » (« Personne » par défaut, « Premier mort de la partie précédente » ou « Un joueur au hasard ») et sa durée (80 s par défaut, de 10 à 180). Pas encore essayé en jeu.
+- **Départage** : quand il tranche une égalité, le texte de l'éjection finit par « (Départage) », chez tous les joueurs.
+
+### Modifié
+- **Amoureux** : un couple de deux équipiers n'a plus de victoire à lui. Il gagne avec l'équipage, et la partie ne s'arrête plus à trois vivants. Un couple dont l'un est imposteur garde sa victoire.
+
+### Corrigé
+- **Familiers des morts** : avec « Familiers des morts cachés aux vivants », ils n'étaient jamais cachés. Correction à confirmer en jeu.
+- **Amoureux** : un joueur pouvait se voir amoureux dans une partie sans couple. Le couple de la partie précédente restait en mémoire.
+- **Farceur** : avec « Évents sur la carte », ses boîtes apparaissaient sur la carte de tous les joueurs. Seul le Farceur les y voit.
+- **Outils d'essai** : « L'hôte est l'un des Amoureux », resté coché, jouait aussi en ligne. Il ne sert plus qu'en partie locale.
+- **Salon** : une erreur à l'ouverture du salon quand le nombre de rôles d'imposteur dépassait le plafond.
+
 ## [0.1.11] - 14 décembre 2026
 
 ### Ajouté
@@ -180,6 +197,7 @@ Corrections de la première soirée à quatre.
 
 Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai.
 
+[0.1.12]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.8...v0.1.9

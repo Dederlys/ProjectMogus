@@ -25,6 +25,14 @@
     <!-- Miscellaneous rules -->
     <string name="ProjetMogus.Misc">Miscellaneous</string>
     <string name="ProjetMogus.Misc.HideDeadPets">Hide dead players' pets from the living</string>
+    <string name="ProjetMogus.Misc.GhostZoom">Ghost zoom out (crewmates and neutrals)</string>
+    <string name="ProjetMogus.GhostZoom.Out">Zoom out</string>
+    <string name="ProjetMogus.GhostZoom.In">Zoom in</string>
+    <string name="ProjetMogus.Misc.FirstShield">Start-of-game shield</string>
+    <string name="ProjetMogus.Misc.FirstShield.Nobody">Nobody</string>
+    <string name="ProjetMogus.Misc.FirstShield.FirstDead">First death of the previous game</string>
+    <string name="ProjetMogus.Misc.FirstShield.Random">A random player</string>
+    <string name="ProjetMogus.Misc.FirstShield.Duration">Start-of-game shield duration</string>
 
     <!-- Role distribution by team -->
     <string name="ProjetMogus.RoleDistribution">Role distribution</string>
@@ -471,6 +479,7 @@
     <string name="ProjetMogus.Modifier.TieBreaker.Wiki">The Tie Breaker is a modifier: it comes on top of the player's role, whatever their team. When a vote ends in a tie at the top, the Tie Breaker's vote decides, if they voted for one of the tied choices: that player is voted out, or nobody if they skipped. Nobody knows who has it, not even the Tie Breaker. There is at most one per game.</string>
     <string name="ProjetMogus.Modifier.TieBreaker.Chance">Tie Breaker chance</string>
     <string name="ProjetMogus.Modifier.TieBreaker.Amount">Number of Tie Breakers</string>
+    <string name="ProjetMogus.Modifier.TieBreaker.Ejection">(Tie Breaker)</string>
 
     <!-- Modifiers: Chameleon -->
     <string name="ProjetMogus.Modifier.Chameleon">Chameleon</string>

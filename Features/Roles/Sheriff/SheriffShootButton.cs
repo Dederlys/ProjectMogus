@@ -44,11 +44,14 @@ public sealed class SheriffShootButton : CustomActionButton<PlayerControl>
         KillButtonSlot.Take(Button, "Tirer");
     }
 
+    // Le joueur sous le bouclier de début de partie n'est pas une cible : ni tir, ni délai consommé.
     public override PlayerControl? GetTarget() =>
-        PlayerControl.LocalPlayer.GetClosestPlayer(true, Distance, false, false, player => !player.inVent);
+        PlayerControl.LocalPlayer.GetClosestPlayer(true, Distance, false, false,
+            player => !player.inVent && !Misc.FirstShieldState.Protects(player.PlayerId));
 
     public override bool IsTargetValid(PlayerControl? target) =>
-        target != null && target.Data != null && !target.Data.IsDead && !target.inVent;
+        target != null && target.Data != null && !target.Data.IsDead && !target.inVent
+        && !Misc.FirstShieldState.Protects(target.PlayerId);
 
     public override void SetOutline(bool active)
     {

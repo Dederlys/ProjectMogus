@@ -37,6 +37,9 @@ public enum ModRpc : uint
     /// <summary>Le Vautour mange un corps, qui disparaît.</summary>
     VultureEat = 60,
 
+    /// <summary>L'hôte annonce que le vote a été tranché par le Départage : le texte de l'éjection le dit.</summary>
+    TieBreakerBroke = 70,
+
     /// <summary>L'Échangeur coche deux joueurs pour la réunion en cours (ou retire son choix).</summary>
     SwapperSwap = 80,
 
@@ -120,4 +123,7 @@ public enum ModRpc : uint
 
     /// <summary>L'hôte retire un joueur des jumelles (mort, départ, réunion, joueur de test).</summary>
     BinocularFreed = 219,
+
+    /// <summary>L'hôte annonce le joueur protégé par le bouclier de début de partie, et sa durée.</summary>
+    FirstShieldSet = 230,
 }

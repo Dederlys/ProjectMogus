@@ -109,6 +109,18 @@
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
     <tr>
+      <td><b>0.1.12</b></td>
+      <td>19 décembre 2026</td>
+      <td>Partie de jeu à six du 19 décembre (Dederlys, Asthmatix, La Menace, Z-Storm, Kae, Agent N), sur la 0.1.11 : 18 parties, aucun plantage. <b>Rien de cette version n'a encore été vu en jeu.</b>
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Nouveau</b> : dézoom des fantômes (<b>C18</b>, <b>D54</b>) ; bouclier de début de partie (<b>C19</b>, <b>D53</b>) ; « (Départage) » à la suite du texte de l'éjection (<b>C12.7</b>, <b>D51</b>).</li>
+          <li><b>Modifié</b> : un couple de deux équipiers gagne avec l'équipage, la partie ne s'arrête plus à trois vivants (<b>C6.11</b>).</li>
+          <li><b>Corrigé</b> : familiers des morts jamais cachés (<b>C14.1</b>, <b>D15</b>) ; joueur qui se voyait amoureux dans une partie sans couple (<b>D52</b>) ; boîtes du Farceur sur la carte de tous (<b>C1.10</b>) ; « L'hôte est l'un des Amoureux » qui jouait aussi en ligne ; erreur à l'ouverture du salon avec trop de rôles d'imposteur.</li>
+          <li><b>À reproduire</b> : boutons du Pyromane et du Vautour pendant un sabotage des communications (<b>C7.6</b>) ; votes non affichés après un passage par le guide des rôles (<b>D55</b>).</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
       <td><b>0.1.11</b></td>
       <td>14 décembre 2026</td>
       <td>Séance de Dederlys (14 décembre), sur la 0.1.10 puis sur cette version.
@@ -248,7 +260,10 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
-    <tr><td><b>Seul</b></td><td>Tout ce qui se faisait seul avec les joueurs de test est validé depuis le 17 décembre. Reste <b>C15.3</b> (relevé de The Fungle à renvoyer par Asthmatix).</td></tr>
+    <tr><td><b>Seul</b>, nouveau en 0.1.12</td><td><b>C18.1 à C18.4</b> (dézoom des fantômes : boutons, crans, interface, tâches en vue éloignée), <b>C19.1 à C19.3</b> (bouclier de début de partie), <b>C12.7</b> (« (Départage) » à l'éjection), <b>C6.11</b> (couple de deux équipiers)</td></tr>
+    <tr><td><b>Seul</b>, corrigé en 0.1.12</td><td><b>C1.10</b> (boîtes du Farceur absentes de la carte des autres). À reproduire : <b>C7.6</b> (boutons pendant un sabotage des communications)</td></tr>
+    <tr><td><b>À plusieurs</b>, 0.1.12</td><td><b>D15</b> et <b>C14.1</b> (familiers des morts, corrigé), <b>D51</b> (« (Départage) » chez tous), <b>D52</b> (aucun cœur dans une partie sans couple), <b>D53</b> (bouclier vu de tous), <b>D54</b> (dézoom d'un vrai fantôme), <b>D55</b> (votes après le guide des rôles, à reproduire)</td></tr>
+    <tr><td><b>Seul</b>, plus ancien</td><td>Reste <b>C15.3</b> (relevé de The Fungle à renvoyer par Asthmatix).</td></tr>
     <tr><td><b>À plusieurs</b>, nouveau en 0.1.11</td><td><b>D49</b> (seconde éjection vue par tous, une seule reprise de la manche), <b>D50</b> (nom du partenaire chez un amoureux qui n'est pas l'hôte)</td></tr>
     <tr><td><b>À plusieurs</b>, nouveau en 0.1.10</td><td><b>D48</b> (empreintes du Détective : joueurs qui marchent, Caméléon effacé)</td></tr>
     <tr><td><b>Android</b></td><td><b>C7.4</b> : le bandeau du Pyromane ne gêne pas le joystick (validé sur PC le 12 décembre)</td></tr>
@@ -535,6 +550,8 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C1.9</span><span class="etat ok">Validé 14/12</span> Premier délai des boutons : jouez deux parties de suite en Farceur, sur deux cartes.
     <span class="verif">au début de chaque partie, <span class="btn">Boîte</span> part sur son délai entier (30 s par défaut), le même sur toutes les cartes. (Le 13/12 : 22,5 s puis 2 s, le reste de la partie d'avant.) Vaut pour tous les boutons du mod.</span></li>
   <li class="fait"><span class="ref">C1.6</span><span class="etat ok">Validé 9/12</span> Ouvrez la carte en Farceur : une petite boîte à chaque endroit de pose, dès la première. <span class="btn">Rôle</span> → un autre rôle : plus rien sur la carte.</li>
+  <li><span class="ref">C1.10</span><span class="etat corrige">Corrigé en 0.1.12</span> <span class="opt">Évents sur la carte</span> = Tout le monde. Posez les trois boîtes, passez une réunion, puis <span class="btn">Rôle</span> → Équipier et ouvrez la carte.
+    <span class="verif">aucun symbole d'évent à l'endroit des boîtes. (Le 19/12, tous les joueurs y voyaient un réseau vert de trois évents.)</span></li>
 </ul>
 </div>
 <div>
@@ -593,6 +610,8 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C6.9</span><span class="etat ok">Validé 14/12</span> <span class="opt">Vote des joueurs de test</span> sur <span class="val">Comme l'hôte</span>, votez contre votre partenaire : après son éjection, une seconde éjection à votre tenue, avec « (vous) n'a pas supporté de perdre (lui). » Validé sur Polus.</li>
   <li class="fait"><span class="ref">C6.10</span><span class="etat ok">Validé 17/12</span> Le même essai sur The Skeld, MIRA HQ et The Fungle, puis sur The Airship.
     <span class="verif">The Skeld, MIRA HQ, The Fungle : la seconde éjection se joue dans le décor de la carte ; personne ne bouge pendant ce temps et les boutons restent cachés. The Airship : pas de seconde éjection, la phrase est écrite sous le texte de l'éjection du partenaire, puis le choix du point d'apparition vient comme d'habitude.</span></li>
+  <li><span class="ref">C6.11</span><span class="etat change">Modifié en 0.1.12</span> <b>Couple de deux équipiers.</b> <span class="opt">Rôle de l'hôte</span> sur Équipier, 1 imposteur, vote des joueurs de test « Comme l'hôte ». Éliminez au vote jusqu'à 3 vivants, les deux amoureux encore en vie.
+    <span class="verif">la partie continue, pas d'écran « Les Amoureux gagnent » ; si l'équipage gagne ensuite, les deux amoureux sont parmi les gagnants. (Le 19/12, la partie s'arrêtait à trois vivants.)</span></li>
 </ul>
 </div>
 <div>
@@ -604,6 +623,8 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C7.3</span><span class="etat ok">Validé 10/12</span> Bandeau en bas de l'écran : un personnage par joueur, dans sa couleur, sans accessoires. Clair : arrosé ; atténué : pas arrosé ; sombre : mort (tout noir depuis le 12/12, voir C7.5). Un joueur tué en pleine manche reste atténué jusqu'à la réunion. Le bandeau reste visible en réunion. Plus de pseudo orange ni de compte « Arrosés ».</li>
   <li class="fait"><span class="ref">C7.4</span><span class="etat ok">Validé 12/12</span> En jeu, le bandeau est dans le coin en bas à gauche, collé au bord ; en réunion, il reste centré sous les cases de vote. Reste à voir sur Android : il ne gêne pas le joystick.</li>
   <li class="fait"><span class="ref">C7.5</span><span class="etat ok">Validé 12/12</span> Dans le bandeau, un mort est <b>tout noir</b> (sa couleur ne se lit plus), qu'il ait été arrosé ou non : on ne le confond plus avec un non-arrosé, seulement atténué.</li>
+  <li><span class="ref">C7.6</span><span class="etat retest">À reproduire</span> <b>Sabotage des communications.</b> <span class="btn">Rôle</span> → Imposteur, sabotez les communications, puis <span class="btn">Rôle</span> → Pyromane, et de même Vautour près d'un corps.
+    <span class="verif">notez si <span class="btn">Arroser</span>, <span class="btn">Embraser</span> et <span class="btn">Manger</span> restent utilisables pendant le sabotage. Ils ne l'étaient pas le 19/12, à six ; rien n'est corrigé tant que ce n'est pas revu.</span></li>
 </ul>
 </div>
 <div>
@@ -677,6 +698,8 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C12.4</span><span class="etat ok">Validé 7/12</span> Départage (votes « Aléatoire ») : à égalité, son choix l'emporte.</li>
   <li class="fait"><span class="ref">C12.5</span><span class="etat ok">Validé 8/12</span> Partie de test, en portant un modificateur : le bouton <span class="btn">Modificateurs</span> en haut à droite le montre toujours, et le résumé de fin aussi. En partie normale il est caché : voir D45.</li>
   <li class="fait"><span class="ref">C12.6</span><span class="etat ok">Validé 9/12</span> Caméléon : tous visibles quand la partie commence, puis à la sortie d'une réunion ; les 3 s d'immobilité ne comptent qu'à partir de là. Les joueurs de test sont maintenant replacés autour du bouton à chaque réunion, comme de vrais joueurs. (En 0.1.4 et 0.1.5, ils étaient encore effacés dès le départ.)</li>
+  <li><span class="ref">C12.7</span><span class="etat change">Nouveau en 0.1.12</span> Départage, même essai que C12.4.
+    <span class="verif">quand le Départage tranche l'égalité, le texte de l'éjection finit par « (Départage) » ; rien de plus sans égalité, ou quand ce n'est pas lui qui tranche.</span></li>
 </ul>
 </div>
 <div>
@@ -695,7 +718,7 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
 <div>
 <h3><span class="id">C14</span>Familiers et scanner</h3>
 <ul class="cases">
-  <li><span class="ref">C14.1</span>Hôte Imposteur, tuez un joueur qui a un familier : il disparaît à la réunion suivante. <b>À faire à plusieurs</b> : les joueurs de test n'ont pas de familier.</li>
+  <li><span class="ref">C14.1</span><span class="etat corrige">Corrigé en 0.1.12</span> Hôte Imposteur, tuez un joueur qui a un familier : il disparaît à la reprise de la manche, après la réunion suivante. <b>À faire à plusieurs</b> : les joueurs de test n'ont pas de familier. (Le 19/12, à six, aucun familier de mort n'a été caché.)</li>
   <li class="fait"><span class="ref">C14.2</span><span class="etat ok">Validé 7/12</span> <span class="opt">Scan : position aléatoire sur le scanner</span> : plusieurs scans, jamais coincé ; aussi à plusieurs en même temps.</li>
 </ul>
 </div>
@@ -727,6 +750,31 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C17.2</span><span class="etat ok">Validé 8/12</span> Listes de rôles du groupe Développement dans l'ordre alphabétique <b>anglais</b>.</li>
 </ul>
 </div>
+<div>
+<h3><span class="id">C18</span>Dézoom des fantômes</h3>
+<p class="petit">Groupe Divers : <span class="opt">Dézoom des fantômes (équipiers et neutres)</span> coché (par défaut). Hôte Équipier, 2 imposteurs, vote « Comme l'hôte » : votez contre vous pour devenir fantôme. <b>Jamais vu en jeu</b> : notez tout ce qui paraît déplacé, trop petit ou qui ne répond pas.</p>
+<ul class="cases">
+  <li><span class="ref">C18.1</span><span class="etat change">Nouveau en 0.1.12</span> Vivant : aucun bouton « − » ni « + ». Fantôme équipier ou neutre (Bouffon, Pyromane) : bouton <span class="btn">−</span> en haut à droite, au bout de la rangée. Fantôme imposteur, ou réglage décoché : aucun bouton.</li>
+  <li><span class="ref">C18.2</span><span class="etat change">Nouveau en 0.1.12</span> Cliquez <span class="btn">−</span> jusqu'au bout, puis <span class="btn">+</span> jusqu'au bout.
+    <span class="verif">chaque « − » montre deux fois plus loin, la vue reste centrée sur vous ; au dernier cran toute la carte se voit, même depuis un coin (The Airship et The Fungle surtout), et « − » disparaît. « + » n'est là qu'en vue éloignée et ramène à la vue du jeu.</span></li>
+  <li><span class="ref">C18.3</span><span class="etat change">Nouveau en 0.1.12</span> En vue éloignée : regardez l'interface, puis faites vos tâches et ouvrez la carte, à chaque cran.
+    <span class="verif">boutons, liste des tâches, carte et paramètres gardent leur taille et leur place, et répondent là où on les voit. Chaque tâche s'ouvre à sa taille habituelle, la vue reste éloignée derrière elle, et la tâche se fait jusqu'au bout. Notez les tâches qui se comportent mal (glisser trop sensible, objets mal placés).</span></li>
+  <li><span class="ref">C18.4</span><span class="etat change">Nouveau en 0.1.12</span> En vue éloignée, une réunion commence.
+    <span class="verif">la réunion s'affiche normalement ; à la reprise, la vue est celle du jeu. De même à la partie suivante.</span></li>
+</ul>
+</div>
+<div>
+<h3><span class="id">C19</span>Bouclier de début de partie</h3>
+<p class="petit">Groupe Divers : <span class="opt">Bouclier de début de partie</span> (<span class="val">Personne</span> par défaut) et <span class="opt">Durée du bouclier de début de partie</span> (80 s). Hôte Imposteur, 2 imposteurs, 9 joueurs de test. <b>Jamais vu en jeu.</b></p>
+<ul class="cases">
+  <li><span class="ref">C19.1</span><span class="etat change">Nouveau en 0.1.12</span> <span class="val">Un joueur au hasard</span>.
+    <span class="verif">au début de la première manche, un joueur porte un contour arc-en-ciel qui change de teinte. À côté de lui, <span class="btn">Tuer</span> reste gris et aucun délai ne part ; un autre joueur à portée peut être tué. Après 80 s le contour disparaît et il se tue normalement. Ouvrez une réunion avant la fin : le décompte continue pendant la réunion.</span></li>
+  <li><span class="ref">C19.2</span><span class="etat change">Nouveau en 0.1.12</span> Pendant le bouclier, <span class="btn">Rôle</span> → Shérif, Voleur, Ninja, Poseur de bombe, Devin.
+    <span class="verif"><span class="btn">Tirer</span> et <span class="btn">Voler</span> gris sur le protégé ; le Ninja peut le marquer, mais <span class="btn">Assassiner</span> reste gris, sans téléportation ni marque perdue ; la bombe ne le tue pas ; en réunion, pas de bouton de devinette sur sa case. Le vote, lui, peut l'éliminer.</span></li>
+  <li><span class="ref">C19.3</span><span class="etat change">Nouveau en 0.1.12</span> <span class="val">Premier mort de la partie précédente</span>. Première partie : tuez un joueur de test en premier, puis <span class="btn">Fin</span> ; relancez.
+    <span class="verif">personne n'est protégé à la première partie ; à la seconde, le premier mort de la première porte le contour.</span></li>
+</ul>
+</div>
 </div>
 
 <!-- ============ D : À PLUSIEURS ============ -->
@@ -754,7 +802,7 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
   <li class="fait"><span class="ref">D12</span><span class="etat ok">Validé 10/12</span>Devin et Pyromane : le déroulé vu par un autre joueur. Caméléon et Sanglant vus le 7/12 ; Échangeur, Trappeur et Amoureux : voir D33, D34 et D25.</li>
   <li class="fait"><span class="ref">D13</span><span class="etat ok">Validé 10/12</span>Jumelles de The Fungle : A regarde, B clique : décompte chez les deux, puis B voit là où A regardait.</li>
   <li class="fait"><span class="ref">D14</span><span class="etat ok">Validé 7/12</span> Scanner : <span class="opt">Scan : plusieurs joueurs à la fois</span> : deux joueurs scannent ensemble.</li>
-  <li><span class="ref">D15</span>Familiers : un fantôme voit encore les familiers des morts, les vivants non.</li>
+  <li><span class="ref">D15</span><span class="etat corrige">Corrigé en 0.1.12</span> Familiers : après la réunion qui suit une mort, un fantôme voit encore les familiers des morts, les vivants non. (Le 19/12, à six, tous les voyaient encore.)</li>
   <li><span class="ref">D16</span>Résumé : un joueur qui quitte la partie (« a quitté la partie »).</li>
   <li class="fait"><span class="ref">D17</span><span class="etat ok">Validé 7/12</span> Compteur de tâches « (3/8) » : chacun fait quelques tâches. Un mort le voit en réunion sous le pseudo de chaque équipier ; il est aussi dans le résumé de fin, avec les mêmes nombres chez tous.</li>
   <li class="fait"><span class="ref">D18</span><span class="etat ok">Validé 10/12</span> Devin : à chaque devinette, juste ou fausse, <b>tous</b> les joueurs entendent le bruit d'un meurtre et voient la case barrée.</li>
@@ -798,6 +846,16 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
     <span class="verif">à la révélation du rôle, il lit « ♥ Amoureux de X ♥ » sous la description ; la discussion du couple ne s'ouvre qu'une fois l'introduction finie.</span></li>
   <li><span class="ref">D48</span><span class="etat change">Nouveau</span> <b>Détective, empreintes.</b> Un joueur Détective regarde un autre joueur marcher, puis entrer dans un évent.
     <span class="verif">une traînée d'empreintes à la couleur du joueur, sous lui, qui s'efface en 5 s ; aucune empreinte tant qu'il est dans l'évent ; avec <span class="opt">Empreintes anonymes</span>, elles sont grises.</span></li>
+  <li><span class="ref">D51</span><span class="etat change">Nouveau en 0.1.12</span> <b>Départage.</b> Une égalité au vote, tranchée par le joueur qui porte le Départage.
+    <span class="verif">chez tous les joueurs, le texte de l'éjection finit par « (Départage) ».</span></li>
+  <li><span class="ref">D52</span><span class="etat corrige">Corrigé en 0.1.12</span> <b>Amoureux.</b> Une partie avec un couple, puis une partie sans couple (chance à 0).
+    <span class="verif">dans la seconde, aucun cœur après les pseudos, chez personne. (Le 19/12, Z-Storm se voyait amoureux de l'hôte.)</span></li>
+  <li><span class="ref">D53</span><span class="etat change">Nouveau en 0.1.12</span> <b>Bouclier de début de partie</b> sur <span class="val">Premier mort de la partie précédente</span>, deux parties de suite.
+    <span class="verif">à la seconde partie, le premier mort de la première porte le contour arc-en-ciel, vu de tous les joueurs ; personne ne peut le tuer tant qu'il dure.</span></li>
+  <li><span class="ref">D54</span><span class="etat change">Nouveau en 0.1.12</span> <b>Dézoom des fantômes.</b> Un équipier mort dézoome, fait une tâche en vue éloignée, puis une réunion commence ; un imposteur mort regarde ses boutons.
+    <span class="verif">l'équipier a « − » et « + », sa tâche compte, la réunion s'affiche normalement chez lui ; l'imposteur mort n'a aucun des deux boutons.</span></li>
+  <li><span class="ref">D55</span><span class="etat retest">À reproduire</span> <b>Votes après le guide des rôles.</b> En réunion, un joueur ouvre puis ferme le guide des rôles pendant que les autres votent.
+    <span class="verif">à son retour, les marques « a voté » des autres sont bien là. (Le 19/12, elles manquaient chez Kae.)</span></li>
 </ul>
 
 <!-- ============ E : SIGNALER ============ -->
@@ -851,17 +909,19 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
   <tr><td>Bug à confirmer (pas encore visible dans le journal), complété à 5 une fois confirmé</td><td><b>2</b></td></tr>
 </table>
 
-<h3>Classement au 17 décembre 2026</h3>
+<h3>Classement au 19 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 17 décembre</span></td><td>193</td><td>44<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+18 consignes</td><td class="score">451</td></tr>
-  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7 et 10 décembre</span></td><td>91</td><td>20 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+6 consignes<br>+2 à confirmer</td><td class="score">214</td></tr>
-  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7 et 10 décembre</span></td><td>63</td><td>16<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 consigne</td><td class="score">155</td></tr>
-  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">nouveau, 7 décembre</span></td><td>33</td><td>14<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">108</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 19 décembre</span></td><td>193</td><td>47 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+18 consignes<br>+4 à confirmer</td><td class="score">470</td></tr>
+  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10 et 19 décembre</span></td><td>91</td><td>23 + 3 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+6 consignes<br>+6 à confirmer</td><td class="score">233</td></tr>
+  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10 et 19 décembre</span></td><td>63</td><td>19 + 2 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 consigne<br>+4 à confirmer</td><td class="score">174</td></tr>
+  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7 et 19 décembre</span></td><td>33</td><td>17 + 2 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+4 à confirmer</td><td class="score">127</td></tr>
+  <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">première partie le 19 décembre</span></td><td>0</td><td>3 + 2 à confirmer</td><td>+4 à confirmer</td><td class="score">19</td></tr>
+  <tr><td class="rang">5</td><td><b>Agent N</b><br><span class="petit">première partie le 19 décembre</span></td><td>0</td><td>3 + 2 à confirmer</td><td>+4 à confirmer</td><td class="score">19</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>237 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium.
-Il reste <b>28 vérifications</b> à faire dans la version {VERSION}, <b>presque toutes à plusieurs</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>237 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae et Agent N entrent au classement à <b>108 points</b> de Z-Storm.
+Il reste <b>44 vérifications</b> à faire dans la version {VERSION}, <b>dont 11 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -877,20 +937,32 @@ Il reste <b>28 vérifications</b> à faire dans la version {VERSION}, <b>presque
   <li><b>Bugs (2)</b> : aucun imposteur à 3 joueurs, la partie s'arrêtait aussitôt (D47) <i>(bloquant)</i> ; nom de couleur écrit par-dessus la ligne du rôle en réunion.</li>
   <li>Non comptés : bandeau du Pyromane en bas à gauche, délai sur le bouton des jumelles, reflet qui demande la moitié du corps (laissé ainsi).</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 = 155 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Partie à six du 19 décembre (version 0.1.11) — 3 × 5 + 2 × 2 = 19 points pour chacun</b>
+<ul>
+  <li>Dederlys, Asthmatix, La Menace, Z-Storm, Kae et Agent N : 18 parties de jeu, pas une séance d'essais. Aucune vérification à repère n'a été cochée.</li>
+  <li><b>Bugs (3)</b> : familiers des morts jamais cachés (C14.1, D15) ; joueur qui se voit amoureux dans une partie sans couple (D52) ; boîtes du Farceur sur la carte de tous (C1.10).</li>
+  <li><b>À confirmer (2)</b> : boutons du Pyromane et du Vautour inutilisables pendant un sabotage des communications (C7.6) ; votes non affichés après un passage par le guide des rôles (D55).</li>
+  <li>Non comptés : « (Départage) » à l'éjection et couple de deux équipiers (demandes) ; flèche du Vautour vers un corps signalé aussitôt (rien au journal, une ligne y est ajoutée) ; personnages rouges dans la discussion du salon et boutons de réglages par-dessus la discussion (défauts du jeu et de MiraAPI) ; trois défauts trouvés par Claude dans le code et les journaux.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae et Agent N — 19 points chacun</b>
+<ul>
+  <li>Partie à six du 19 décembre.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 19 = 174 points</b>
 <ul>
   <li>Séance seul du 6 décembre au soir, version 0.1.1.</li>
   <li><b>Tests (13)</b> : B1.10, B3.2 à B3.5, B3.7 à B3.9, B4.2, B4.4, C1.1 à C1.3.</li>
   <li><b>Bug (1)</b> : « Lumières » ne remplace pas « Boîte » (C1.3). Les pseudos pas en rouge (B4.2) étaient déjà connus, trouvés par Asthmatix.</li>
   <li><b>Consigne (1)</b> : B3.9 faisait voter tout le monde contre l'hôte ; être éjecté était donc normal. Consigne refaite en 0.1.2.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 = 108 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 19 = 127 points</b>
 <ul>
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 = 451 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 19 = 470 points</b>
 <ul>
+  <li><b>Partie à six du 19 décembre</b> : 19 points, voir plus haut.</li>
   <li><b>Séance seul du 17 décembre</b> (version 0.1.11, aucun correctif) : 6 + 3 = 9. <b>Tests (6)</b> : C1.5 (fini sur The Fungle et The Airship), C1.7, C6.7, C6.8, C6.10, C8.8. <b>Bug confirmé (+3)</b> : la boîte du Farceur près du bouton d'urgence de Polus, « à confirmer » depuis le 13 décembre, passe de 2 à 5 points : le journal montre que le jeu ne proposait pas l'évent de la boîte.</li>
   <li>Non comptées, faute de repère : une douzaine de vérifications de la liste complète des essais (résumé de fin, Appât, Devin gentil, Bouffon). C15.3 reste à renvoyer par Asthmatix.</li>
   <li><b>Séance seul du 14 décembre</b> (versions 0.1.10 puis 0.1.11) : 13 + 5 = 18. <b>Tests (13)</b> : C1.8, C1.9, C6.4 à C6.9, C9.4, C9.5, C11.6, C11.7, C13.6. C1.7, refait avec une boîte posée trop loin de la table, comptera une fois refait au bon endroit. <b>Bug (1)</b> : animation de chagrin en partie cachée par les cases de vote en réunion.</li>
@@ -922,8 +994,9 @@ Il reste <b>28 vérifications</b> à faire dans la version {VERSION}, <b>presque
   <li><b>Consignes (2)</b> : B1.3 (le Voleur oublié) et B3.6 (les joueurs de test n'ont pas de tâches).</li>
   <li>Demandes de nouvelles fonctions : non comptées.</li>
 </ul></div>
-<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 = 214 points</b>
+<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 19 = 233 points</b>
 <ul>
+  <li><b>Partie à six du 19 décembre</b> : 19 points, voir plus haut.</li>
   <li><b>Séance seul du 10 décembre au soir</b> (version 0.1.6) : 8 + 5 = 13. <b>Tests (8)</b> : C10.1, C10.2, C13.1 à C13.3, C15.1 à C15.3. <b>Bug (1)</b> : l'Éclaireur voyait moins loin que les équipiers quand leur vision était réglée haut (C10.2). Le relevé de carte absent de l'envoi des journaux (C15.3), trouvé par Claude, ne compte pas.</li>
   <li>Avant la soirée : 33 + 4 × 5 + 2 + 5 + 3 × 2 = 66.</li>
   <li><b>Tests (33)</b> : A3.3, A3.4, B1.1 à B1.10, B2.1 et B2.3 à B2.13, B3.1, B3.2, B4.1 à B4.7. B3.3 à B3.9 n'ont pas pu être faits, à cause de B3.2 (corrigé depuis, et validé).</li>

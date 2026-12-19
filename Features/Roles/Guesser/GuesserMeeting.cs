@@ -312,12 +312,29 @@ public static class GuesserMeeting
                 _menu = null;
             }
 
+            ShowDeathAnimation(guesser, dying);
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Devin : mort par devinette non appliquée : {exception}");
+        }
+    }
+
+    // À part de la mort elle-même : l'animation du jeu échoue parfois chez la victime (séance du
+    // 19 décembre 2026 : 3 devinettes sur 5, et 2 meurtres ordinaires sur 29 passés par MiraAPI ;
+    // déjà en 0.1.7). La mort est déjà appliquée ; l'erreur ne doit pas dire le contraire.
+    private static void ShowDeathAnimation(PlayerControl guesser, PlayerControl dying)
+    {
+        try
+        {
             var hud = HudManager.Instance;
             if (hud != null && hud.KillOverlay != null && guesser.Data != null) hud.KillOverlay.ShowKillAnimation(guesser.Data, dying.Data);
         }
         catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogError($"Devin : mort par devinette non appliquée : {exception}");
+            ProjetMogusPlugin.Logger.LogWarning(
+                "Devin : la mort est appliquée, mais l'animation de mort du jeu n'a pas pu se jouer chez le joueur qui meurt " +
+                $"(erreur du jeu dans son choix d'animation) : {exception.Message}");
         }
     }
 
@@ -421,6 +438,9 @@ public static class GuesserMeeting
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(targetId) : null;
         if (info == null || info.Disconnected) return false;
+
+        // Sous le bouclier de début de partie : pas de devinette contre lui, aucun tir consommé.
+        if (Misc.FirstShieldState.Protects(targetId)) return false;
 
         var role = info.Role;
         return GuesserRules.CanTarget(KindOf(local.Data), !info.IsDead, targetId == local.PlayerId, role != null && role.IsImpostor, Options.CanGuessImpostors);

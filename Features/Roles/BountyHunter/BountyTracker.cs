@@ -206,6 +206,9 @@ public static class BountyTracker
         if (data == null || data.IsDead || data.Disconnected) return false;
         if (Medic.MedicShield.Protected == player.PlayerId) return false;
 
+        // Ni sous le bouclier de début de partie : une prime impossible à tuer.
+        if (Misc.FirstShieldState.Protects(player.PlayerId)) return false;
+
         // Ni le partenaire amoureux du Chasseur.
         var local = PlayerControl.LocalPlayer;
         if (local != null && Lovers.LoversState.PartnerOf(local.PlayerId) == player.PlayerId) return false;
