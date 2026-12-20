@@ -20,7 +20,6 @@ namespace ProjetMogus.Features.Roles.Detective;
 /// discussion quand il signale un corps. Chaque joueur retient qui a tué qui, et quand, pour
 /// ce rapport. Les décisions suivent <see cref="DetectiveRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class DetectiveState
 {
@@ -47,17 +46,6 @@ public static class DetectiveState
         Kills.Clear();
         _failed = false;
         _nextFootprints = 0f;
-    }
-
-    // Qui a tué qui, et quand : pour le rapport du Détective.
-    [RegisterEvent]
-    public static void OnAfterMurder(AfterMurderEvent e)
-    {
-        // Une mort sans tueur (Shérif qui se trompe, amoureux qui suit son partenaire) arrive
-        // avec tueur et victime identiques : rien à en dire au Détective.
-        if (e.Source == null || e.Target == null || e.Source.PlayerId == e.Target.PlayerId) return;
-
-        Kills[e.Target.PlayerId] = (e.Source.PlayerId, Time.time);
     }
 
     [HarmonyPostfix]
@@ -196,5 +184,24 @@ public static class DetectiveState
         if (MeetingHud.Instance == null || hud == null || hud.Chat == null || local == null) yield break;
 
         hud.Chat.AddChat(local, text, false);
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Qui a tué qui, et quand : pour le rapport du Détective.
+        [RegisterEvent]
+        public static void OnAfterMurder(AfterMurderEvent e)
+        {
+            // Une mort sans tueur (Shérif qui se trompe, amoureux qui suit son partenaire) arrive
+            // avec tueur et victime identiques : rien à en dire au Détective.
+            if (e.Source == null || e.Target == null || e.Source.PlayerId == e.Target.PlayerId) return;
+
+            Kills[e.Target.PlayerId] = (e.Source.PlayerId, Time.time);
+        }
     }
 }

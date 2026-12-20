@@ -4,6 +4,8 @@
 
 Version de référence : **MiraAPI 0.6.1** (tout ce qui suit a été vérifié dans sa DLL le 9 décembre 2026).
 
+Passage à la 0.6.2 : préparé, pas fait. Le plan est dans `docs/migration-miraapi-0.6.2.md` (ce qui casse, où, et les essais). **Ne pas poser la DLL 0.6.2 à côté de la 0.1.12 ou d'une version plus ancienne** : les évènements des classes qui portent aussi des patchs Harmony ne seraient plus appelés, sans message. L'étape 1 du plan (évènements sortis des classes à patchs) est faite depuis le 20 décembre 2026, après la 0.1.12.
+
 Règle du projet, posée par l'utilisateur le 9 décembre 2026 : quand MiraAPI offre une voie publique pour faire la fonctionnalité, on la prend. Quand il n'y en a pas, la dépendance est permise à condition d'être **écrite ici**. Tout nouvel appui sur l'intérieur de MiraAPI s'ajoute à la partie 1.
 
 ## 1. Appuis sur l'intérieur de MiraAPI
@@ -31,7 +33,7 @@ Classes et membres publics : un changement de nom ou de signature **casse la com
 | `Features/Roles/Undertaker/UndertakerState.cs` | `BeforeMurderEvent` (annulable) | Envoyé **chez tous les joueurs** avant chaque meurtre ; c'est l'annulation chez **l'hôte** qui empêche le meurtre. Une annulation chez le tueur seul ne suffit pas. |
 | `Features/Roles/BountyHunter/BountyTracker.cs`, `Features/Roles/Medic/MedicShield.cs` | `BeforeMurderEvent`, `AfterMurderEvent` | `AfterMurderEvent` arrive à la fin de l'animation de meurtre, pas au moment du meurtre. |
 | `Features/GameSummary/DeathLog.cs`, `Features/Roles/Morphling/MorphlingState.cs` | Préfixe sur `CustomMurderRpc.CustomMurder` (11 paramètres) | Tous les meurtres passent par là chez tous les joueurs (bouton Tuer compris), avec leur résultat, et **jamais** par `PlayerControl.MurderPlayer`. Pas d'événement public équivalent : `BeforeMurderEvent` ne dit pas si l'hôte confirme. |
-| `Features/Roles/Deputy/DeputyState.cs` (`OnModButtonClick`) | `MiraButtonClickEvent` (annulable) | Envoyé pour le clic comme pour la touche, **avant** que le bouton compte l'utilisation et lance son délai. |
+| `Features/Roles/Deputy/DeputyState.cs` (`Events.OnModButtonClick`) | `MiraButtonClickEvent` (annulable) | Envoyé pour le clic comme pour la touche, **avant** que le bouton compte l'utilisation et lance son délai. |
 | `Features/Maps/MapRotationOptions.cs` | Attribut `[ModdedOptionChanged]` | La méthode nommée est appelée quand la valeur **change** (boutons, profil, réglage reçu de l'hôte), avant que la ligne affichée soit mise à jour. Si la méthode n'est pas trouvée, MiraAPI écrit « Method … does not exist » au chargement. |
 | `Features/Profiles/ProfilePatches.cs`, `Features/Maps/MapPresetPatches.cs` | Patchs sur `OptionPreset.LoadPreset`, `OptionPreset.ResetOption`, `SavePresetPopup.CreatePopup` | Tout chargement de profil passe par `LoadPreset` ; `ResetOption` remet un groupe à zéro. Pas d'événement public de profil. |
 | `Features/Profiles/ModSettingsFirst.cs`, `ProfileTabUi.cs`, `Features/ModifierMenu/ModifierTab.cs` | `MenuState` (publique, mais rangée avec les patchs de MiraAPI) : `Instance`, `CurrentMod`, `CurrentModIdx`, `ModCount`, `CurrentMenu`, `CurrentContainer`, `NextMod()` | Le mod n° 0 est le jeu de base ; `NextMod()` met l'affichage à jour. |
@@ -49,6 +51,7 @@ Le mod et MiraAPI patchent les mêmes méthodes du jeu ; l'ordre compte. Si Mira
 | `AmongUsClient.OnGameEnd` | Incendiaire, Bouffon, Amoureux, Vautour, fantômes neutres (en dernier) ; résumé de partie (en premier) | MiraAPI dresse la liste des gagnants avant les postfixes « en dernier ». |
 | `Vent.CanUse` | Filou, Croque-mort (en dernier) | Le postfix de MiraAPI réécrit `canUse` et `couldUse` en entier. |
 | `GamePresetsTab.OnEnable` | `ProfilePatches` (en dernier) | Le patch de MiraAPI crée d'abord les boutons de l'onglet. |
+| `HudManager.Start` | `Fixes/ButtonCommsIconPatch` (en dernier) | Le postfix de MiraAPI (priorité normale) crée d'abord tous les boutons (`CustomActionButton.CreateButton`), en copiant le bouton de rôle du jeu. Si l'ordre change : ligne d'erreur « Boutons du mod : … pas encore créé(s) ». |
 
 ## Comment refaire l'inventaire
 

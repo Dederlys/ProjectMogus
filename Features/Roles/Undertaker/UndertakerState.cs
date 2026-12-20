@@ -25,7 +25,6 @@ namespace ProjetMogus.Features.Roles.Undertaker;
 /// Chez le Croque-mort seul : vitesse multipliée, bouton de meurtre bloqué, évents bloqués si le
 /// réglage les interdit. Les décisions suivent <see cref="UndertakerRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class UndertakerState
 {
@@ -180,23 +179,6 @@ public static class UndertakerState
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Croque-mort : lâcher non appliqué : {exception}");
-        }
-    }
-
-    // Réunion : le transport s'arrête chez chacun, le cadavre reste où il est.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        try
-        {
-            if (!_dragger.HasValue) return;
-
-            Stop("une réunion commence");
-            RestoreSpeed(PlayerControl.LocalPlayer, "réunion");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Croque-mort : transport non arrêté à la réunion : {exception}");
         }
     }
 
@@ -458,27 +440,6 @@ public static class UndertakerState
         }
     }
 
-    // Ceinture et bretelles : sans cible, le bouton de meurtre ne tue déjà plus (MiraAPI tue la
-    // cible du bouton). Si un meurtre partait quand même, MiraAPI l'annonce avant de le faire,
-    // chez tous les joueurs, et c'est l'hôte qui tranche : comme chacun sait qui traîne un corps,
-    // chacun l'annule, l'hôte compris.
-    [RegisterEvent]
-    public static void OnBeforeMurder(BeforeMurderEvent e)
-    {
-        try
-        {
-            var killer = e.Source;
-            if (killer == null || !UndertakerRules.BlocksKill(IsDragging(killer.PlayerId))) return;
-
-            e.Cancel();
-            ProjetMogusPlugin.Logger.LogInfo($"Croque-mort : meurtre de {NameOf(killer.PlayerId)} annulé, il traîne un cadavre.");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Croque-mort : meurtre non contrôlé : {exception}");
-        }
-    }
-
     // Ceinture et bretelles : un cadavre caché n'a plus de zone de contact, donc ni le bouton
     // Signaler ni un clic ne le trouvent ; si quelque chose appelait quand même son OnClick
     // (le signalement du jeu), il est refusé.
@@ -539,5 +500,51 @@ public static class UndertakerState
 
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId.Value) : null;
         return info != null ? info.PlayerName : $"joueur {playerId.Value}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Réunion : le transport s'arrête chez chacun, le cadavre reste où il est.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            try
+            {
+                if (!_dragger.HasValue) return;
+
+                Stop("une réunion commence");
+                RestoreSpeed(PlayerControl.LocalPlayer, "réunion");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Croque-mort : transport non arrêté à la réunion : {exception}");
+            }
+        }
+
+        // Ceinture et bretelles : sans cible, le bouton de meurtre ne tue déjà plus (MiraAPI tue la
+        // cible du bouton). Si un meurtre partait quand même, MiraAPI l'annonce avant de le faire,
+        // chez tous les joueurs, et c'est l'hôte qui tranche : comme chacun sait qui traîne un corps,
+        // chacun l'annule, l'hôte compris.
+        [RegisterEvent]
+        public static void OnBeforeMurder(BeforeMurderEvent e)
+        {
+            try
+            {
+                var killer = e.Source;
+                if (killer == null || !UndertakerRules.BlocksKill(IsDragging(killer.PlayerId))) return;
+
+                e.Cancel();
+                ProjetMogusPlugin.Logger.LogInfo($"Croque-mort : meurtre de {NameOf(killer.PlayerId)} annulé, il traîne un cadavre.");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Croque-mort : meurtre non contrôlé : {exception}");
+            }
+        }
     }
 }

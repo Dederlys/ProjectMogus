@@ -28,6 +28,7 @@ Relevé le 3 décembre 2026 dans le code de MiraAPI (étiquette `0.6.1`, identiq
 - MiraAPI remplace tout le vote du jeu (`MeetingHud.CmdCastVote` compris) : intercepter les méthodes du jeu ne sert à rien. Les votes sont dans `joueur.GetVoteData().Votes` (vidés au début de chaque réunion).
 - Mannequins : MiraAPI les fait voter lui-même et annonce `DummyVoteEvent` (annulable ; `PlayerIsValid`, `CanSkip`) avant de tirer au hasard. Annuler remet le mannequin en attente.
 - Les évènements demandent `[RegisterEventContainer]` sur la classe et `[RegisterEvent]` sur la méthode.
+- **Jamais d'évènement dans une classe qui porte un attribut Harmony** : MiraAPI 0.6.2 saute ces classes à l'enregistrement, sans erreur. Les évènements vont dans une classe imbriquée `Events` sans patch (20 décembre 2026) ; un test (`EventContainerRulesTests`) et une ligne de journal au chargement (« Évènements : … ») le contrôlent.
 
 ## Options d'un rôle
 

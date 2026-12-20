@@ -17,7 +17,6 @@ namespace ProjetMogus.Features.Roles.Morphling;
 /// forme (tenue « Shapeshifted »), et chacun la lui retire à la fin de la durée réglée, à sa
 /// mort ou quand une réunion commence. Les décisions suivent <see cref="MorphlingRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class MorphlingState
 {
@@ -125,21 +124,6 @@ public static class MorphlingState
         }
     }
 
-    // Une réunion commence : chacun retrouve sa vraie apparence, le bouton se libère.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        ResetLook("une réunion commence");
-        if (IsLocalMorphling()) CustomButtonSingleton<MorphlingButton>.Instance.StopForMeeting();
-    }
-
-    // Fin de réunion : l'échantillon est perdu, le délai repart.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        if (IsLocalMorphling()) CustomButtonSingleton<MorphlingButton>.Instance.ResetAfterMeeting();
-    }
-
     // Le Morphling tué sous une apparence empruntée la rend avant que son corps apparaisse.
     // Le bouton Tuer et les meurtres du mod passent par le meurtre de MiraAPI, qui n'appelle
     // pas PlayerControl.MurderPlayer : les deux chemins sont suivis (même raison que DeathLog).
@@ -195,5 +179,28 @@ public static class MorphlingState
     {
         var info = InfoOf(playerId);
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Une réunion commence : chacun retrouve sa vraie apparence, le bouton se libère.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            ResetLook("une réunion commence");
+            if (IsLocalMorphling()) CustomButtonSingleton<MorphlingButton>.Instance.StopForMeeting();
+        }
+
+        // Fin de réunion : l'échantillon est perdu, le délai repart.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            if (IsLocalMorphling()) CustomButtonSingleton<MorphlingButton>.Instance.ResetAfterMeeting();
+        }
     }
 }

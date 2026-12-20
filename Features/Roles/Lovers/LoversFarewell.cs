@@ -15,7 +15,7 @@ namespace ProjetMogus.Features.Roles.Lovers;
 /// <summary>
 /// Mort de chagrin montrée à tous après un vote (demande de l'utilisateur, 14 décembre 2026).
 /// Avec « les deux meurent », quand un amoureux est éjecté, son partenaire meurt aussitôt en
-/// réunion, sans corps (<see cref="LoversState.OnPlayerDeath"/>), et les autres joueurs ne
+/// réunion, sans corps (<see cref="LoversState.Events.OnPlayerDeath"/>), et les autres joueurs ne
 /// voyaient rien. Juste après l'éjection, chaque joueur rejoue chez lui une seconde éjection,
 /// celle du partenaire, avec le texte « %name% n'a pas supporté de perdre %partner%. ».
 /// Pas de réglage pour la cacher (décision de l'utilisateur le même jour : « ne pas afficher
@@ -33,7 +33,6 @@ namespace ProjetMogus.Features.Roles.Lovers;
 /// (notre scène devient l'instance du jeu en s'éveillant) ; seule une image ou deux entre les
 /// deux scènes laisse la main aux joueurs.
 /// </remarks>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class LoversFarewell
 {
@@ -64,9 +63,6 @@ public static class LoversFarewell
     [HarmonyPostfix]
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart() => Reset();
-
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e) => Reset();
 
     private static void Reset()
     {
@@ -264,73 +260,6 @@ public static class LoversFarewell
         }
     }
 
-    // MiraAPI annonce un début de manche à la fin de chaque éjection : un seul part par réunion,
-    // de préférence après la seconde éjection. L'introduction n'est pas concernée.
-    [RegisterEvent]
-    public static void OnBeforeRoundStart(BeforeRoundStartEvent e)
-    {
-        try
-        {
-            if (e.TriggeredByIntro) return;
-
-            var phase = RoundStarts.Phase;
-            var passedBefore = RoundStarts.Passed;
-            if (RoundStarts.OnRoundStart() == LoversRoundStart.Hold)
-            {
-                e.Cancel();
-                ProjetMogusPlugin.Logger.LogInfo(
-                    "Amoureux : début de manche retenu, " +
-                    (passedBefore ? "un autre est déjà parti dans cette réunion." : "la seconde éjection (mort de chagrin) va suivre ; il partira à sa fin."));
-                return;
-            }
-
-            if (phase != LoversFarewellPhase.Idle)
-            {
-                ProjetMogusPlugin.Logger.LogInfo("Amoureux : début de manche laissé passer à la fin de la seconde éjection (aucun n'est parti avant dans cette réunion).");
-            }
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Amoureux : début de manche non examiné : {exception}");
-        }
-    }
-
-    // The Airship : la phrase d'adieu s'ajoute à l'éjection de l'amoureux, au moment où elle
-    // commence (son partenaire est encore vivant). Notre seconde éjection (sans joueur) est ignorée.
-    [RegisterEvent]
-    public static void OnEjection(EjectionEvent e)
-    {
-        try
-        {
-            var controller = e.ExileController;
-            if (controller == null || (_scene != null && controller == _scene)) return;
-
-            var exiled = controller.initData != null ? controller.initData.networkedPlayer : null;
-            if (exiled == null) return;
-
-            var partnerId = LoversState.PartnerOf(exiled.PlayerId);
-            if (!partnerId.HasValue) return;
-
-            var partner = LoversState.PlayerById(partnerId.Value);
-            var alive = partner != null && partner.Data != null && !partner.Data.IsDead;
-            var airship = controller.TryCast<AirshipExileController>() != null;
-            var kind = LoversRules.Farewell(LoversRules.PartnerDiesToo(Options.BothDie, alive), byVote: true, airship);
-            if (kind != LoversFarewellKind.LineOnFirstEjection) return;
-
-            var line = Texts.Get(TextKeys.LoversFarewell)
-                .Replace("%name%", LoversState.NameOf(partnerId.Value))
-                .Replace("%partner%", exiled.PlayerName);
-            controller.completeString = LoversRules.WithFarewellLine(controller.completeString, line);
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Amoureux : The Airship, phrase « {line} » ajoutée à l'éjection de {exiled.PlayerName} (pas de seconde éjection : le choix du point d'apparition suit).");
-            Coroutines.Start(CoKeepLine(controller, line));
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Amoureux : phrase d'adieu non ajoutée à l'éjection : {exception}");
-        }
-    }
-
     // On ne sait pas si l'événement passe avant ou après que le jeu écrive son texte : la ligne
     // est relue pendant une demi-seconde environ, et remise si elle a été effacée.
     private static IEnumerator CoKeepLine(ExileController controller, string line)
@@ -361,6 +290,84 @@ public static class LoversFarewell
         {
             ProjetMogusPlugin.Logger.LogError($"Amoureux : The Airship, phrase d'adieu non relue : {exception.Message}");
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e) => Reset();
+
+        // MiraAPI annonce un début de manche à la fin de chaque éjection : un seul part par réunion,
+        // de préférence après la seconde éjection. L'introduction n'est pas concernée.
+        [RegisterEvent]
+        public static void OnBeforeRoundStart(BeforeRoundStartEvent e)
+        {
+            try
+            {
+                if (e.TriggeredByIntro) return;
+
+                var phase = RoundStarts.Phase;
+                var passedBefore = RoundStarts.Passed;
+                if (RoundStarts.OnRoundStart() == LoversRoundStart.Hold)
+                {
+                    e.Cancel();
+                    ProjetMogusPlugin.Logger.LogInfo(
+                        "Amoureux : début de manche retenu, " +
+                        (passedBefore ? "un autre est déjà parti dans cette réunion." : "la seconde éjection (mort de chagrin) va suivre ; il partira à sa fin."));
+                    return;
+                }
+
+                if (phase != LoversFarewellPhase.Idle)
+                {
+                    ProjetMogusPlugin.Logger.LogInfo("Amoureux : début de manche laissé passer à la fin de la seconde éjection (aucun n'est parti avant dans cette réunion).");
+                }
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Amoureux : début de manche non examiné : {exception}");
+            }
+        }
+
+        // The Airship : la phrase d'adieu s'ajoute à l'éjection de l'amoureux, au moment où elle
+        // commence (son partenaire est encore vivant). Notre seconde éjection (sans joueur) est ignorée.
+        [RegisterEvent]
+        public static void OnEjection(EjectionEvent e)
+        {
+            try
+            {
+                var controller = e.ExileController;
+                if (controller == null || (_scene != null && controller == _scene)) return;
+
+                var exiled = controller.initData != null ? controller.initData.networkedPlayer : null;
+                if (exiled == null) return;
+
+                var partnerId = LoversState.PartnerOf(exiled.PlayerId);
+                if (!partnerId.HasValue) return;
+
+                var partner = LoversState.PlayerById(partnerId.Value);
+                var alive = partner != null && partner.Data != null && !partner.Data.IsDead;
+                var airship = controller.TryCast<AirshipExileController>() != null;
+                var kind = LoversRules.Farewell(LoversRules.PartnerDiesToo(Options.BothDie, alive), byVote: true, airship);
+                if (kind != LoversFarewellKind.LineOnFirstEjection) return;
+
+                var line = Texts.Get(TextKeys.LoversFarewell)
+                    .Replace("%name%", LoversState.NameOf(partnerId.Value))
+                    .Replace("%partner%", exiled.PlayerName);
+                controller.completeString = LoversRules.WithFarewellLine(controller.completeString, line);
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Amoureux : The Airship, phrase « {line} » ajoutée à l'éjection de {exiled.PlayerName} (pas de seconde éjection : le choix du point d'apparition suit).");
+                Coroutines.Start(CoKeepLine(controller, line));
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Amoureux : phrase d'adieu non ajoutée à l'éjection : {exception}");
+            }
         }
     }
 }

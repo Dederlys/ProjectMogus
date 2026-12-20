@@ -27,7 +27,6 @@ namespace ProjetMogus.Features.Roles.Lovers;
 /// liée si le réglage le dit. L'hôte seul surveille la victoire du couple et
 /// retient la victoire des imposteurs par le nombre quand un amoureux est imposteur.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class LoversState
 {
@@ -191,38 +190,6 @@ public static class LoversState
         }
     }
 
-    [RegisterEvent]
-    public static void OnRoundStart(RoundStartEvent e)
-    {
-        try
-        {
-            if (!e.TriggeredByIntro || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-
-            // Si MiraAPI n'a pas distribué de modificateurs, le couple n'est pas encore tiré.
-            if (!_drawn) DrawCouple();
-            var couple = _drawnCouple;
-            _drawnCouple = null;
-            _drawn = false;
-
-            var host = PlayerControl.LocalPlayer;
-            if (!couple.HasValue || host == null) return;
-
-            var first = PlayerById(couple.Value.First);
-            var second = PlayerById(couple.Value.Second);
-            if (first == null || second == null || !IsAlive(first) || !IsAlive(second))
-            {
-                ProjetMogusPlugin.Logger.LogInfo("Amoureux : un des deux joueurs tirés a quitté la partie avant la première manche ; pas de couple.");
-                return;
-            }
-
-            host.RpcSetLovers(couple.Value.First, couple.Value.Second);
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Amoureux : couple non annoncé : {exception}");
-        }
-    }
-
     /// <summary>L'hôte annonce le couple de la partie à tous les joueurs.</summary>
     [MethodRpc((uint)ModRpc.LoversSet)]
     public static void RpcSetLovers(this PlayerControl host, byte first, byte second)
@@ -244,36 +211,6 @@ public static class LoversState
 
     // --- Introduction : le nom du partenaire sous la description du rôle ------------------------
 
-    // Chez chaque joueur, quand son rôle est révélé (événement public de MiraAPI). Better Other
-    // Roles écrit au même endroit « ♥ You are in love with X ♥ », dans le rose des Amoureux.
-    [RegisterEvent]
-    public static void OnIntroRoleReveal(IntroRoleRevealEvent e)
-    {
-        try
-        {
-            var intro = e.IntroCutscene;
-            var local = PlayerControl.LocalPlayer;
-            var mine = local != null ? PartnerOf(local.PlayerId) : null;
-            if (intro == null || !mine.HasValue)
-            {
-                ProjetMogusPlugin.Logger.LogInfo(
-                    "Amoureux : révélation du rôle, pas de ligne d'amoureux ici (" +
-                    (!_first.HasValue ? "aucun couple reçu à ce moment" : "le joueur local n'est pas du couple") + ").");
-                return;
-            }
-
-            var partner = NameOf(mine.Value);
-            var line = IntroLineOpen + Texts.Get(TextKeys.LoversIntro).Replace("%name%", partner) + IntroLineClose;
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Amoureux : révélation du rôle, ligne « {Texts.Get(TextKeys.LoversIntro).Replace("%name%", partner)} » ajoutée sous la description du rôle (plus de ligne en bas de l'écran pendant la partie).");
-            Coroutines.Start(CoIntroLine(intro, line));
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Amoureux : ligne d'introduction non écrite : {exception}");
-        }
-    }
-
     // Le jeu et MiraAPI écrivent la description du rôle autour de l'événement : la ligne est
     // relue pendant que le rôle est à l'écran, et remise si elle a été effacée.
     private static IEnumerator CoIntroLine(IntroCutscene intro, string line)
@@ -292,51 +229,6 @@ public static class LoversState
     }
 
     // --- Mort liée ----------------------------------------------------------------------------
-
-    // Chez chaque joueur, à la mort d'un amoureux (meurtre, vote, devinette) : son partenaire
-    // meurt aussi si le réglage le dit. Hors réunion il laisse un corps ; en réunion ou
-    // pendant une élimination, il meurt sans corps.
-    [RegisterEvent]
-    public static void OnPlayerDeath(PlayerDeathEvent e)
-    {
-        try
-        {
-            var dead = e.Player;
-            if (dead == null) return;
-
-            var partnerId = PartnerOf(dead.PlayerId);
-            if (!partnerId.HasValue) return;
-
-            var partner = PlayerById(partnerId.Value);
-            var alive = partner != null && partner.Data != null && !partner.Data.IsDead;
-            if (!LoversRules.PartnerDiesToo(Options.BothDie, alive))
-            {
-                if (alive) ProjetMogusPlugin.Logger.LogInfo($"Amoureux : {NameOf(dead.PlayerId)} est mort ; {NameOf(partnerId.Value)} survit (réglage « les deux meurent » coupé).");
-                return;
-            }
-
-            var inMeeting = MeetingHud.Instance != null || ExileController.Instance != null;
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Amoureux : {NameOf(dead.PlayerId)} est mort, {NameOf(partnerId.Value)} meurt avec lui (réglage « les deux meurent »), " +
-                (inMeeting ? "sans corps (réunion ou élimination en cours)." : "en laissant un corps."));
-
-            // Pour le résumé de fin de partie : noté avant la mort, qui passe par un meurtre ou une élimination.
-            GameSummary.DeathLog.Note(partnerId.Value, GameSummary.DeathCause.Grief, dead.PlayerId);
-            if (inMeeting) GuesserMeeting.KillInMeeting(partner!);
-            else CustomMurderRpc.CustomMurder(partner!, partner!, MurderResultFlags.Succeeded, false, true, false, false, false);
-
-            // Après un vote : montrer à tous cette mort de chagrin (seconde éjection, ou ligne sur The Airship).
-            if (inMeeting) LoversFarewell.OnPartnerDied(dead, partner!);
-
-            // Chez celui qui meurt de chagrin seulement : son personnage pleure, le cœur se brise, il tombe.
-            if (GriefRules.Plays(partner!.AmOwner, !inMeeting)) GriefOverlay.Play(partner.Data, NameOf(dead.PlayerId));
-            else if (partner.AmOwner) ProjetMogusPlugin.Logger.LogInfo("Amoureux : pas d'animation de chagrin ici, la mort a lieu en réunion ou pendant une élimination (elle ne se joue qu'en pleine manche).");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Amoureux : mort liée non appliquée : {exception}");
-        }
-    }
 
     // --- Affichage, et victoire surveillée par l'hôte -------------------------------------------
 
@@ -429,36 +321,6 @@ public static class LoversState
         CustomGameOver.Trigger<LoversGameOver>(new[] { first.Data, second.Data });
     }
 
-    // Hôte : la victoire des imposteurs par le nombre attend, tant qu'un imposteur amoureux
-    // est vivant avec son partenaire (le couple gagnera seul, ou l'un des deux mourra).
-    [RegisterEvent]
-    public static void OnBeforeGameEnd(BeforeGameEndEvent e)
-    {
-        try
-        {
-            if (!_first.HasValue || !_second.HasValue) return;
-
-            var first = PlayerById(_first.Value);
-            var second = PlayerById(_second.Value);
-            if (first == null || second == null) return;
-
-            var byNumbers = e.Reason == GameOverReason.ImpostorsByKill || e.Reason == GameOverReason.ImpostorsByVote;
-            var hasImpostor = IsImpostor(first) || IsImpostor(second);
-            if (!LoversRules.BlocksImpostorWin(byNumbers, hasImpostor, IsAlive(first) && IsAlive(second))) return;
-
-            e.Cancel();
-            if (_blockLogged) return;
-
-            _blockLogged = true;
-            ProjetMogusPlugin.Logger.LogInfo(
-                "Amoureux : victoire des imposteurs par le nombre retenue, un imposteur amoureux est vivant avec son partenaire ; la partie continue.");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Amoureux : fin de partie non examinée : {exception}");
-        }
-    }
-
     // En tout dernier, après MiraAPI : la liste des gagnants est celle annoncée par l'hôte.
     [HarmonyPostfix]
     [HarmonyPriority(Priority.Last)]
@@ -518,5 +380,150 @@ public static class LoversState
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        [RegisterEvent]
+        public static void OnRoundStart(RoundStartEvent e)
+        {
+            try
+            {
+                if (!e.TriggeredByIntro || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+
+                // Si MiraAPI n'a pas distribué de modificateurs, le couple n'est pas encore tiré.
+                if (!_drawn) DrawCouple();
+                var couple = _drawnCouple;
+                _drawnCouple = null;
+                _drawn = false;
+
+                var host = PlayerControl.LocalPlayer;
+                if (!couple.HasValue || host == null) return;
+
+                var first = PlayerById(couple.Value.First);
+                var second = PlayerById(couple.Value.Second);
+                if (first == null || second == null || !IsAlive(first) || !IsAlive(second))
+                {
+                    ProjetMogusPlugin.Logger.LogInfo("Amoureux : un des deux joueurs tirés a quitté la partie avant la première manche ; pas de couple.");
+                    return;
+                }
+
+                host.RpcSetLovers(couple.Value.First, couple.Value.Second);
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Amoureux : couple non annoncé : {exception}");
+            }
+        }
+
+        // Chez chaque joueur, quand son rôle est révélé (événement public de MiraAPI). Better Other
+        // Roles écrit au même endroit « ♥ You are in love with X ♥ », dans le rose des Amoureux.
+        [RegisterEvent]
+        public static void OnIntroRoleReveal(IntroRoleRevealEvent e)
+        {
+            try
+            {
+                var intro = e.IntroCutscene;
+                var local = PlayerControl.LocalPlayer;
+                var mine = local != null ? PartnerOf(local.PlayerId) : null;
+                if (intro == null || !mine.HasValue)
+                {
+                    ProjetMogusPlugin.Logger.LogInfo(
+                        "Amoureux : révélation du rôle, pas de ligne d'amoureux ici (" +
+                        (!_first.HasValue ? "aucun couple reçu à ce moment" : "le joueur local n'est pas du couple") + ").");
+                    return;
+                }
+
+                var partner = NameOf(mine.Value);
+                var line = IntroLineOpen + Texts.Get(TextKeys.LoversIntro).Replace("%name%", partner) + IntroLineClose;
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Amoureux : révélation du rôle, ligne « {Texts.Get(TextKeys.LoversIntro).Replace("%name%", partner)} » ajoutée sous la description du rôle (plus de ligne en bas de l'écran pendant la partie).");
+                Coroutines.Start(CoIntroLine(intro, line));
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Amoureux : ligne d'introduction non écrite : {exception}");
+            }
+        }
+
+        // Chez chaque joueur, à la mort d'un amoureux (meurtre, vote, devinette) : son partenaire
+        // meurt aussi si le réglage le dit. Hors réunion il laisse un corps ; en réunion ou
+        // pendant une élimination, il meurt sans corps.
+        [RegisterEvent]
+        public static void OnPlayerDeath(PlayerDeathEvent e)
+        {
+            try
+            {
+                var dead = e.Player;
+                if (dead == null) return;
+
+                var partnerId = PartnerOf(dead.PlayerId);
+                if (!partnerId.HasValue) return;
+
+                var partner = PlayerById(partnerId.Value);
+                var alive = partner != null && partner.Data != null && !partner.Data.IsDead;
+                if (!LoversRules.PartnerDiesToo(Options.BothDie, alive))
+                {
+                    if (alive) ProjetMogusPlugin.Logger.LogInfo($"Amoureux : {NameOf(dead.PlayerId)} est mort ; {NameOf(partnerId.Value)} survit (réglage « les deux meurent » coupé).");
+                    return;
+                }
+
+                var inMeeting = MeetingHud.Instance != null || ExileController.Instance != null;
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Amoureux : {NameOf(dead.PlayerId)} est mort, {NameOf(partnerId.Value)} meurt avec lui (réglage « les deux meurent »), " +
+                    (inMeeting ? "sans corps (réunion ou élimination en cours)." : "en laissant un corps."));
+
+                // Pour le résumé de fin de partie : noté avant la mort, qui passe par un meurtre ou une élimination.
+                GameSummary.DeathLog.Note(partnerId.Value, GameSummary.DeathCause.Grief, dead.PlayerId);
+                if (inMeeting) GuesserMeeting.KillInMeeting(partner!);
+                else CustomMurderRpc.CustomMurder(partner!, partner!, MurderResultFlags.Succeeded, false, true, false, false, false);
+
+                // Après un vote : montrer à tous cette mort de chagrin (seconde éjection, ou ligne sur The Airship).
+                if (inMeeting) LoversFarewell.OnPartnerDied(dead, partner!);
+
+                // Chez celui qui meurt de chagrin seulement : son personnage pleure, le cœur se brise, il tombe.
+                if (GriefRules.Plays(partner!.AmOwner, !inMeeting)) GriefOverlay.Play(partner.Data, NameOf(dead.PlayerId));
+                else if (partner.AmOwner) ProjetMogusPlugin.Logger.LogInfo("Amoureux : pas d'animation de chagrin ici, la mort a lieu en réunion ou pendant une élimination (elle ne se joue qu'en pleine manche).");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Amoureux : mort liée non appliquée : {exception}");
+            }
+        }
+
+        // Hôte : la victoire des imposteurs par le nombre attend, tant qu'un imposteur amoureux
+        // est vivant avec son partenaire (le couple gagnera seul, ou l'un des deux mourra).
+        [RegisterEvent]
+        public static void OnBeforeGameEnd(BeforeGameEndEvent e)
+        {
+            try
+            {
+                if (!_first.HasValue || !_second.HasValue) return;
+
+                var first = PlayerById(_first.Value);
+                var second = PlayerById(_second.Value);
+                if (first == null || second == null) return;
+
+                var byNumbers = e.Reason == GameOverReason.ImpostorsByKill || e.Reason == GameOverReason.ImpostorsByVote;
+                var hasImpostor = IsImpostor(first) || IsImpostor(second);
+                if (!LoversRules.BlocksImpostorWin(byNumbers, hasImpostor, IsAlive(first) && IsAlive(second))) return;
+
+                e.Cancel();
+                if (_blockLogged) return;
+
+                _blockLogged = true;
+                ProjetMogusPlugin.Logger.LogInfo(
+                    "Amoureux : victoire des imposteurs par le nombre retenue, un imposteur amoureux est vivant avec son partenaire ; la partie continue.");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Amoureux : fin de partie non examinée : {exception}");
+            }
+        }
     }
 }

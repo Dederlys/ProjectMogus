@@ -19,6 +19,7 @@ public static class GhostZoomAndFirstShieldTests
         tests.Add(("Dézoom : équipiers et neutres morts seulement, hors réunion, réglage actif", ZoomAllowed));
         tests.Add(("Dézoom : « − » jusqu'à la carte entière, « + » seulement quand la vue est éloignée", ZoomButtons));
         tests.Add(("Dézoom : crans de la vue, carte entière vue d'où que soit le fantôme, interface agrandie d'autant", ZoomSizes));
+        tests.Add(("Dézoom : mode tâche tant qu'une tâche est ouverte ou se ferme, en vue éloignée seulement", ZoomTaskMode));
         tests.Add(("Bouclier de début : choix selon le réglage", ShieldPick));
         tests.Add(("Bouclier de début : joueur retrouvé d'une partie à l'autre malgré un autre numéro", ShieldFind));
         tests.Add(("Bouclier de début : arrête les meurtres d'un autre joueur tant qu'il dure", ShieldBlocks));
@@ -57,6 +58,15 @@ public static class GhostZoomAndFirstShieldTests
 
         Check.Equal("carte entière", GhostZoomRules.Name(3, levels), "Nom du dernier niveau");
         Check.Equal("vue éloignée, cran 1", GhostZoomRules.Name(1, levels), "Nom d'un cran intermédiaire");
+    }
+
+    private static void ZoomTaskMode()
+    {
+        Check.True(GhostZoomRules.TaskMode(farView: true, taskOpen: true, windowStillThere: true), "Tâche ouverte en vue éloignée : mode tâche");
+        Check.True(GhostZoomRules.TaskMode(farView: true, taskOpen: true, windowStillThere: false), "Tâche qui vient de s'ouvrir, fenêtre pas encore suivie : mode tâche");
+        Check.True(GhostZoomRules.TaskMode(farView: true, taskOpen: false, windowStillThere: true), "Tâche qui se ferme, fenêtre encore à l'écran : mode tâche gardé");
+        Check.True(!GhostZoomRules.TaskMode(farView: true, taskOpen: false, windowStillThere: false), "Tâche fermée et fenêtre disparue : retour à la vue éloignée");
+        Check.True(!GhostZoomRules.TaskMode(farView: false, taskOpen: true, windowStillThere: true), "Vue du jeu : jamais de mode tâche");
     }
 
     private static void ZoomSizes()

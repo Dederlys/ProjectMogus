@@ -23,7 +23,6 @@ namespace ProjetMogus.Features.Roles.Trickster;
 /// vision des joueurs qui ne sont pas imposteurs tombe au minimum, en une seconde, puis revient de même.
 /// Les décisions suivent <see cref="TricksterRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class TricksterState
 {
@@ -166,70 +165,6 @@ public static class TricksterState
         ProjetMogusPlugin.Logger.LogInfo(
             $"Farceur : {NameOf(trickster)} coupe les lumières pour {_lightsDuration:0.#} s (seule fois de la partie) ; noir complet en {TricksterRules.LightsFade:0.#} s " +
             "pour les joueurs qui ne sont pas imposteurs, retour progressif à la fin.");
-    }
-
-    // Fin de réunion : les trois boîtes deviennent des évents reliés en boucle.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        if (!TricksterRules.ConvertsAtMeetingEnd(Boxes.Count, _converted)) return;
-
-        try
-        {
-            var ship = ShipStatus.Instance;
-            if (ship == null || ship.AllVents == null || ship.AllVents.Length == 0)
-            {
-                ProjetMogusPlugin.Logger.LogWarning("Farceur : pas d'évent sur cette carte à copier ; les boîtes restent des boîtes.");
-                return;
-            }
-
-            var template = ship.AllVents[0];
-            var nextId = 0;
-            foreach (var vent in ship.AllVents)
-            {
-                if (vent != null && vent.Id >= nextId) nextId = vent.Id + 1;
-            }
-
-            var made = new List<Vent>();
-            for (var index = 0; index < Boxes.Count; index++)
-            {
-                var position = Boxes[index].Position;
-                var vent = Object.Instantiate(template, template.transform.parent);
-                vent.name = $"ProjetMogusBoxVent{index + 1}";
-                vent.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) + 0.002f);
-                vent.Id = nextId + index;
-                vent.Left = null;
-                vent.Right = null;
-                vent.Center = null;
-                // L'évent garde son fonctionnement mais pas son dessin : c'est la boîte qu'on voit.
-                if (vent.myRend != null) vent.myRend.enabled = false;
-                BoxVentIds.Add(vent.Id);
-                BoxVents.Add(vent);
-                made.Add(vent);
-            }
-
-            for (var index = 0; index < made.Count; index++)
-            {
-                var (left, right) = TricksterRules.Links(index, made.Count);
-                made[index].Left = made[left];
-                made[index].Right = made[right];
-            }
-
-            var all = new List<Vent>();
-            foreach (var vent in ship.AllVents) all.Add(vent);
-            all.AddRange(made);
-            ship.AllVents = new Il2CppReferenceArray<Vent>(all.ToArray());
-
-            _converted = true;
-            _refreshHud = true;
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Farceur : fin de réunion, les {made.Count} boîtes deviennent des évents (numéros {nextId} à {nextId + made.Count - 1}), reliés en boucle, " +
-                "visibles de tous, utilisables par le Farceur seul ; il peut maintenant couper les lumières.");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Farceur : boîtes non converties en évents : {exception}");
-        }
     }
 
     // Un évent né d'une boîte n'est utilisable que par le Farceur. En tout dernier : le postfix
@@ -431,4 +366,76 @@ public static class TricksterState
 
     private static string NameOf(PlayerControl player) =>
         player.Data != null ? player.Data.PlayerName : $"joueur {player.PlayerId}";
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Fin de réunion : les trois boîtes deviennent des évents reliés en boucle.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            if (!TricksterRules.ConvertsAtMeetingEnd(Boxes.Count, _converted)) return;
+
+            try
+            {
+                var ship = ShipStatus.Instance;
+                if (ship == null || ship.AllVents == null || ship.AllVents.Length == 0)
+                {
+                    ProjetMogusPlugin.Logger.LogWarning("Farceur : pas d'évent sur cette carte à copier ; les boîtes restent des boîtes.");
+                    return;
+                }
+
+                var template = ship.AllVents[0];
+                var nextId = 0;
+                foreach (var vent in ship.AllVents)
+                {
+                    if (vent != null && vent.Id >= nextId) nextId = vent.Id + 1;
+                }
+
+                var made = new List<Vent>();
+                for (var index = 0; index < Boxes.Count; index++)
+                {
+                    var position = Boxes[index].Position;
+                    var vent = Object.Instantiate(template, template.transform.parent);
+                    vent.name = $"ProjetMogusBoxVent{index + 1}";
+                    vent.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) + 0.002f);
+                    vent.Id = nextId + index;
+                    vent.Left = null;
+                    vent.Right = null;
+                    vent.Center = null;
+                    // L'évent garde son fonctionnement mais pas son dessin : c'est la boîte qu'on voit.
+                    if (vent.myRend != null) vent.myRend.enabled = false;
+                    BoxVentIds.Add(vent.Id);
+                    BoxVents.Add(vent);
+                    made.Add(vent);
+                }
+
+                for (var index = 0; index < made.Count; index++)
+                {
+                    var (left, right) = TricksterRules.Links(index, made.Count);
+                    made[index].Left = made[left];
+                    made[index].Right = made[right];
+                }
+
+                var all = new List<Vent>();
+                foreach (var vent in ship.AllVents) all.Add(vent);
+                all.AddRange(made);
+                ship.AllVents = new Il2CppReferenceArray<Vent>(all.ToArray());
+
+                _converted = true;
+                _refreshHud = true;
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Farceur : fin de réunion, les {made.Count} boîtes deviennent des évents (numéros {nextId} à {nextId + made.Count - 1}), reliés en boucle, " +
+                    "visibles de tous, utilisables par le Farceur seul ; il peut maintenant couper les lumières.");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Farceur : boîtes non converties en évents : {exception}");
+            }
+        }
+    }
 }

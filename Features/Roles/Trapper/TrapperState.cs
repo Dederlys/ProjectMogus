@@ -23,7 +23,6 @@ namespace ProjetMogus.Features.Roles.Trapper;
 /// est alors retiré. Comme dans Better Other Roles, seuls le Trappeur, les fantômes et les
 /// joueurs pris le voient, révélé ou non. Les décisions suivent <see cref="TrapperRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class TrapperState
 {
@@ -282,39 +281,6 @@ public static class TrapperState
         }
     }
 
-    // Réunion : chez le Trappeur, la liste de chaque piège révélé part dans sa discussion ; chez
-    // tous, les pièges révélés sont retirés.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        try
-        {
-            var local = PlayerControl.LocalPlayer;
-            var tellsLocal = local != null && local.Data != null && !local.Data.IsDead && TrapperRole.Is(local.Data);
-            var lines = new List<string>();
-
-            for (var index = Traps.Count - 1; index >= 0; index--)
-            {
-                var trap = Traps[index];
-                if (!trap.Revealed) continue;
-
-                if (tellsLocal) lines.Insert(0, Report(trap));
-                trap.Destroy();
-                Traps.RemoveAt(index);
-            }
-
-            if (lines.Count > 0) Coroutines.Start(CoWrite(lines));
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Trappeur : rapport des pièges non écrit : {exception}");
-        }
-    }
-
-    // Fin de réunion : les pièges restants se réarment après le délai réglé.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e) => _meetingEndedAt = Time.time;
-
     // Liste mélangée (l'ordre de passage ne se devine pas) de ce que le réglage permet de savoir.
     private static string Report(Trap trap)
     {
@@ -416,5 +382,46 @@ public static class TrapperState
             _object = null;
             _renderer = null;
         }
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Réunion : chez le Trappeur, la liste de chaque piège révélé part dans sa discussion ; chez
+        // tous, les pièges révélés sont retirés.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            try
+            {
+                var local = PlayerControl.LocalPlayer;
+                var tellsLocal = local != null && local.Data != null && !local.Data.IsDead && TrapperRole.Is(local.Data);
+                var lines = new List<string>();
+
+                for (var index = Traps.Count - 1; index >= 0; index--)
+                {
+                    var trap = Traps[index];
+                    if (!trap.Revealed) continue;
+
+                    if (tellsLocal) lines.Insert(0, Report(trap));
+                    trap.Destroy();
+                    Traps.RemoveAt(index);
+                }
+
+                if (lines.Count > 0) Coroutines.Start(CoWrite(lines));
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Trappeur : rapport des pièges non écrit : {exception}");
+            }
+        }
+
+        // Fin de réunion : les pièges restants se réarment après le délai réglé.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e) => _meetingEndedAt = Time.time;
     }
 }

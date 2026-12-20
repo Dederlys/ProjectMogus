@@ -32,7 +32,6 @@ namespace ProjetMogus.Features.Roles.Bomber;
 /// joueur classe pareil un message arrivé juste avant ou juste après elle.
 /// Les décisions suivent <see cref="BomberRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class BomberState
 {
@@ -269,30 +268,6 @@ public static class BomberState
         {
             ProjetMogusPlugin.Logger.LogError($"Poseur de bombe : annonce de réunion non traitée : {exception}");
         }
-    }
-
-    // Filet : écran de réunion ouvert (normalement la bombe est déjà retirée à l'annonce).
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        try
-        {
-            RemoveForMeeting("une réunion commence");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Poseur de bombe : bombe non retirée à la réunion : {exception}");
-        }
-    }
-
-    // Reprise de la manche (après l'éjection) : la réunion est finie.
-    [RegisterEvent]
-    public static void OnRoundStart(RoundStartEvent e)
-    {
-        if (!_meetingCalled) return;
-
-        _meetingCalled = false;
-        ProjetMogusPlugin.Logger.LogInfo("Poseur de bombe : la manche reprend, la réunion est finie.");
     }
 
     private static void RemoveForMeeting(string why)
@@ -551,6 +526,38 @@ public static class BomberState
             if (_object != null) Object.Destroy(_object);
             _object = null;
             _renderer = null;
+        }
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Filet : écran de réunion ouvert (normalement la bombe est déjà retirée à l'annonce).
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            try
+            {
+                RemoveForMeeting("une réunion commence");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Poseur de bombe : bombe non retirée à la réunion : {exception}");
+            }
+        }
+
+        // Reprise de la manche (après l'éjection) : la réunion est finie.
+        [RegisterEvent]
+        public static void OnRoundStart(RoundStartEvent e)
+        {
+            if (!_meetingCalled) return;
+
+            _meetingCalled = false;
+            ProjetMogusPlugin.Logger.LogInfo("Poseur de bombe : la manche reprend, la réunion est finie.");
         }
     }
 }

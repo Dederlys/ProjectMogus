@@ -29,7 +29,6 @@ namespace ProjetMogus.Features.Roles.Medium;
 /// l'âme a répondu (ajout de Claude, sans la réponse). Aucun message réseau.
 /// Les décisions suivent <see cref="MediumRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class MediumState
 {
@@ -76,48 +75,6 @@ public static class MediumState
         _lineUntil = 0f;
         _failed = false;
         _sizeLogged = false;
-    }
-
-    // Chez tous : chaque mort hors réunion est notée, avec l'endroit où le joueur est tombé.
-    [RegisterEvent]
-    public static void OnAfterMurder(AfterMurderEvent e)
-    {
-        if (e.Target == null || e.Target.Data == null || MeetingHud.Instance != null) return;
-
-        // Mort sans tueur (Shérif qui se trompe, amoureux qui suit) : tueur et victime identiques.
-        var killer = e.Source != null && e.Source.PlayerId != e.Target.PlayerId ? e.Source.PlayerId : None;
-        Vector2 position = e.Target.transform.position;
-        Pending.Add(new Soul(_nextId++, e.Target.PlayerId, killer, Time.time, position));
-    }
-
-    // Fin de réunion : les morts de la manche écoulée deviennent les âmes de la manche qui commence.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        Clear(Souls);
-        Souls.AddRange(Pending);
-        Pending.Clear();
-
-        var local = PlayerControl.LocalPlayer;
-        if (local != null && MediumRole.Is(local.Data))
-        {
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Médium : fin de réunion, {Souls.Count} âme(s) pour cette manche" +
-                (Souls.Count > 0 ? " : " + string.Join(", ", Souls.ConvertAll(soul => NameOf(soul.Victim))) + "." : "."));
-        }
-    }
-
-    // Réunion : les réponses reçues pendant la manche sont écrites dans la discussion du Médium,
-    // chez lui seul. C'est le seul endroit où il les lit.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        _lineUntil = 0f;
-        if (ForChat.Count == 0) return;
-
-        var answers = new List<Func<string>>(ForChat);
-        ForChat.Clear();
-        Coroutines.Start(CoWrite(answers));
     }
 
     private static IEnumerator CoWrite(List<Func<string>> answers)
@@ -410,5 +367,55 @@ public static class MediumState
         public float DiedAt { get; }
         public Vector2 Position { get; }
         public GameObject? Object { get; set; }
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Chez tous : chaque mort hors réunion est notée, avec l'endroit où le joueur est tombé.
+        [RegisterEvent]
+        public static void OnAfterMurder(AfterMurderEvent e)
+        {
+            if (e.Target == null || e.Target.Data == null || MeetingHud.Instance != null) return;
+
+            // Mort sans tueur (Shérif qui se trompe, amoureux qui suit) : tueur et victime identiques.
+            var killer = e.Source != null && e.Source.PlayerId != e.Target.PlayerId ? e.Source.PlayerId : None;
+            Vector2 position = e.Target.transform.position;
+            Pending.Add(new Soul(_nextId++, e.Target.PlayerId, killer, Time.time, position));
+        }
+
+        // Fin de réunion : les morts de la manche écoulée deviennent les âmes de la manche qui commence.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            Clear(Souls);
+            Souls.AddRange(Pending);
+            Pending.Clear();
+
+            var local = PlayerControl.LocalPlayer;
+            if (local != null && MediumRole.Is(local.Data))
+            {
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Médium : fin de réunion, {Souls.Count} âme(s) pour cette manche" +
+                    (Souls.Count > 0 ? " : " + string.Join(", ", Souls.ConvertAll(soul => NameOf(soul.Victim))) + "." : "."));
+            }
+        }
+
+        // Réunion : les réponses reçues pendant la manche sont écrites dans la discussion du Médium,
+        // chez lui seul. C'est le seul endroit où il les lit.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            _lineUntil = 0f;
+            if (ForChat.Count == 0) return;
+
+            var answers = new List<Func<string>>(ForChat);
+            ForChat.Clear();
+            Coroutines.Start(CoWrite(answers));
+        }
     }
 }

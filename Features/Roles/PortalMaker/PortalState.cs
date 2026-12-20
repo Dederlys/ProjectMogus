@@ -21,7 +21,6 @@ namespace ProjetMogus.Features.Roles.PortalMaker;
 /// de téléportation du jeu, puis est annoncé à tous pour le journal que le Faiseur reçoit dans
 /// sa discussion à chaque réunion. Les décisions suivent <see cref="PortalRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class PortalState
 {
@@ -184,45 +183,6 @@ public static class PortalState
         {
             Scanning.Remove(player.PlayerId);
             ProjetMogusPlugin.Logger.LogError($"Faiseur de portails : animation du passage abandonnée : {exception}");
-        }
-    }
-
-    // Fin de réunion : la paire posée devient utilisable par tous.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        // Comme les boutons de rôle de MiraAPI : le délai repart en entier après une réunion.
-        _useCooldown = Options.UseCooldown;
-        if (_active || !PortalRules.ActivatesAtMeetingEnd(Portals.Count)) return;
-
-        _active = true;
-        _refreshHud = true;
-        ProjetMogusPlugin.Logger.LogInfo("Faiseur de portails : fin de réunion, les deux portails sont actifs ; " +
-            $"près d'un portail, « Utiliser » devient « Entrer » ; le Faiseur a ses deux boutons « {LabelOf(0)} » et « {LabelOf(1)} ».");
-    }
-
-    // Réunion : chez le Faiseur vivant, le journal des passages part dans sa discussion.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        try
-        {
-            var local = PlayerControl.LocalPlayer;
-            var tellsLocal = local != null && local.Data != null && !local.Data.IsDead && PortalMakerRole.Is(local.Data);
-            if (tellsLocal && Journal.Count > 0)
-            {
-                var lines = new List<string>();
-                foreach (var (player, time) in Journal) lines.Add(Describe(player, Time.time - time));
-                ProjetMogusPlugin.Logger.LogInfo(
-                    $"Faiseur de portails : {lines.Count} passage(s) écrit(s) dans sa discussion (pseudo caché : {Options.LogOnlyColor}, heure : {Options.LogTime}).");
-                Coroutines.Start(CoWrite(lines));
-            }
-
-            Journal.Clear();
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Faiseur de portails : journal non écrit : {exception}");
         }
     }
 
@@ -469,5 +429,52 @@ public static class PortalState
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Fin de réunion : la paire posée devient utilisable par tous.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            // Comme les boutons de rôle de MiraAPI : le délai repart en entier après une réunion.
+            _useCooldown = Options.UseCooldown;
+            if (_active || !PortalRules.ActivatesAtMeetingEnd(Portals.Count)) return;
+
+            _active = true;
+            _refreshHud = true;
+            ProjetMogusPlugin.Logger.LogInfo("Faiseur de portails : fin de réunion, les deux portails sont actifs ; " +
+                $"près d'un portail, « Utiliser » devient « Entrer » ; le Faiseur a ses deux boutons « {LabelOf(0)} » et « {LabelOf(1)} ».");
+        }
+
+        // Réunion : chez le Faiseur vivant, le journal des passages part dans sa discussion.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            try
+            {
+                var local = PlayerControl.LocalPlayer;
+                var tellsLocal = local != null && local.Data != null && !local.Data.IsDead && PortalMakerRole.Is(local.Data);
+                if (tellsLocal && Journal.Count > 0)
+                {
+                    var lines = new List<string>();
+                    foreach (var (player, time) in Journal) lines.Add(Describe(player, Time.time - time));
+                    ProjetMogusPlugin.Logger.LogInfo(
+                        $"Faiseur de portails : {lines.Count} passage(s) écrit(s) dans sa discussion (pseudo caché : {Options.LogOnlyColor}, heure : {Options.LogTime}).");
+                    Coroutines.Start(CoWrite(lines));
+                }
+
+                Journal.Clear();
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Faiseur de portails : journal non écrit : {exception}");
+            }
+        }
     }
 }

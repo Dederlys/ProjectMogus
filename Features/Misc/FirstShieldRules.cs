@@ -21,8 +21,10 @@ public enum FirstShieldMode
 /// protégé de tout meurtre pendant les premières secondes de la partie, pour que celui qui est
 /// mort le premier à la partie précédente ne revive pas la même chose. Arc-en-ciel, vu de tous.
 /// Ce qu'il arrête : tout meurtre commis par un autre joueur (bouton Tuer, Shérif, Voleur,
-/// assassinat du Ninja, bombe, devinette). Ce qu'il n'arrête pas : le vote, la mort de chagrin
-/// d'un amoureux, et la mort qu'un joueur s'inflige (Shérif ou Devin qui se trompe).
+/// assassinat du Ninja, bombe). Ce qu'il n'arrête pas : le vote, la devinette (retirée le
+/// 20 décembre 2026 à la demande de l'utilisateur : une devinette est une déduction faite en
+/// réunion, pas un meurtre d'entrée de partie), la mort de chagrin d'un amoureux, et la mort
+/// qu'un joueur s'inflige (Shérif ou Devin qui se trompe).
 /// Logique pure, sans dépendance au jeu : testée par tests/ProjetMogus.Tests.
 /// </summary>
 public static class FirstShieldRules
@@ -93,7 +95,7 @@ public static class FirstShieldRules
     /// <summary>
     /// Temps restant après cette image. Le décompte part au début de la première manche et ne
     /// s'arrête jamais, réunion comprise (décision de l'utilisateur, 19 décembre 2026) : un
-    /// bouclier peut donc finir en pleine réunion, et le protégé redevient devinable.
+    /// bouclier peut donc finir en pleine réunion.
     /// </summary>
     public static float Tick(float secondsLeft, float delta) => Math.Max(0f, secondsLeft - Math.Max(0f, delta));
 

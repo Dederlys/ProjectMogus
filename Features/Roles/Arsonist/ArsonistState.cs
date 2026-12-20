@@ -18,7 +18,6 @@ namespace ProjetMogus.Features.Roles.Arsonist;
 /// (<see cref="ArsonistBar"/>) ; et ses tâches fausses. Pas de compte des arrosés : un total de
 /// vivants qui baisse en pleine manche trahirait l'heure des meurtres.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class ArsonistState
 {
@@ -100,10 +99,6 @@ public static class ArsonistState
         _failed = false;
         _taskLockLogged = false;
     }
-
-    // Une réunion annule l'arrosage en cours.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e) => CustomButtonSingleton<ArsonistButton>.Instance.CancelDouse("une réunion commence");
 
     // Chez le Pyromane vivant seul : le bandeau des joueurs, en jeu et en réunion. Les morts
     // connus sont suivis chez tous (le rôle peut changer en cours de partie).
@@ -192,5 +187,17 @@ public static class ArsonistState
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Une réunion annule l'arrosage en cours.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e) => CustomButtonSingleton<ArsonistButton>.Instance.CancelDouse("une réunion commence");
     }
 }

@@ -26,7 +26,6 @@ namespace ProjetMogus.Features.Roles.Deputy;
 /// le dernier Shérif disparaît, chaque joueur applique la même règle pour promouvoir l'Adjoint,
 /// sans message réseau. Les décisions suivent <see cref="DeputyRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class DeputyState
 {
@@ -285,24 +284,6 @@ public static class DeputyState
         }
     }
 
-    // Boutons de rôle de MiraAPI : il annonce chaque clic, comme chaque appui sur la touche, par
-    // un événement annulable, avant de compter l'utilisation et de lancer le délai. L'annuler ne
-    // consomme donc ni l'un ni l'autre.
-    [RegisterEvent]
-    public static void OnModButtonClick(MiraButtonClickEvent e)
-    {
-        try
-        {
-            var button = e.Button;
-            if (button == null || e.IsCancelled) return;
-            if (Intercept($"bouton « {button.GetType().Name} »", button.CanClick())) e.Cancel();
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Adjoint : bouton de rôle non contrôlé : {exception}");
-        }
-    }
-
     // ---- Ligne « Menotté », fin des menottes, boutons d'une promotion en réunion ------------
 
     [HarmonyPostfix]
@@ -402,47 +383,7 @@ public static class DeputyState
         }
     }
 
-    // Une réunion libère le joueur menotté ; les menottes en attente restent pour la manche suivante.
-    [RegisterEvent]
-    public static void OnStartMeeting(StartMeetingEvent e)
-    {
-        try
-        {
-            var local = PlayerControl.LocalPlayer;
-            if (local == null) return;
-
-            var (pending, active) = DeputyRules.AfterReset(CuffReset.MeetingStart, Pending.GetValueOrDefault(local.PlayerId));
-            if (_activeLeft > 0f)
-            {
-                ProjetMogusPlugin.Logger.LogInfo($"Adjoint : la réunion met fin aux menottes actives de {NameOf(local.PlayerId)} ({_activeLeft:0.#} s restantes) ; {pending} menotte(s) en attente restent pour la manche suivante.");
-            }
-
-            _activeLeft = active;
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Adjoint : menottes non arrêtées à la réunion : {exception}");
-        }
-    }
-
     // ---- Mort, déconnexion et promotion -----------------------------------------------------
-
-    [RegisterEvent]
-    public static void OnPlayerDeath(PlayerDeathEvent e)
-    {
-        try
-        {
-            var dead = e.Player;
-            if (dead == null) return;
-
-            Forget(dead.PlayerId, "mort");
-            if (WasSheriff(dead.PlayerId)) SheriffLost(dead.PlayerId, "mort");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Adjoint : mort non traitée : {exception}");
-        }
-    }
 
     // Un joueur déconnecté compte comme mort, mais le jeu ne passe pas toujours par une mort.
     [HarmonyPostfix]
@@ -459,26 +400,6 @@ public static class DeputyState
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Adjoint : déconnexion non traitée : {exception}");
-        }
-    }
-
-    // Fin de réunion (début de l'éjection) : promotion « après la réunion suivante ». Le joueur
-    // éjecté est encore vivant à ce moment : il ne compte pas.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        try
-        {
-            if (!_sheriffLost) return;
-
-            var meeting = e.MeetingHud;
-            var exiledInfo = meeting != null ? meeting.exiledPlayer : null;
-            var exiled = exiledInfo != null ? exiledInfo.PlayerId : ExiledId();
-            PromoteDeputies(-1, exiled, "fin de réunion", atMeetingEnd: true);
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Adjoint : promotion de fin de réunion non faite : {exception}");
         }
     }
 
@@ -639,5 +560,91 @@ public static class DeputyState
     {
         var info = GameData.Instance != null && playerId >= 0 ? GameData.Instance.GetPlayerById((byte)playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Boutons de rôle de MiraAPI : il annonce chaque clic, comme chaque appui sur la touche, par
+        // un événement annulable, avant de compter l'utilisation et de lancer le délai. L'annuler ne
+        // consomme donc ni l'un ni l'autre.
+        [RegisterEvent]
+        public static void OnModButtonClick(MiraButtonClickEvent e)
+        {
+            try
+            {
+                var button = e.Button;
+                if (button == null || e.IsCancelled) return;
+                if (Intercept($"bouton « {button.GetType().Name} »", button.CanClick())) e.Cancel();
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Adjoint : bouton de rôle non contrôlé : {exception}");
+            }
+        }
+
+        // Une réunion libère le joueur menotté ; les menottes en attente restent pour la manche suivante.
+        [RegisterEvent]
+        public static void OnStartMeeting(StartMeetingEvent e)
+        {
+            try
+            {
+                var local = PlayerControl.LocalPlayer;
+                if (local == null) return;
+
+                var (pending, active) = DeputyRules.AfterReset(CuffReset.MeetingStart, Pending.GetValueOrDefault(local.PlayerId));
+                if (_activeLeft > 0f)
+                {
+                    ProjetMogusPlugin.Logger.LogInfo($"Adjoint : la réunion met fin aux menottes actives de {NameOf(local.PlayerId)} ({_activeLeft:0.#} s restantes) ; {pending} menotte(s) en attente restent pour la manche suivante.");
+                }
+
+                _activeLeft = active;
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Adjoint : menottes non arrêtées à la réunion : {exception}");
+            }
+        }
+
+        [RegisterEvent]
+        public static void OnPlayerDeath(PlayerDeathEvent e)
+        {
+            try
+            {
+                var dead = e.Player;
+                if (dead == null) return;
+
+                Forget(dead.PlayerId, "mort");
+                if (WasSheriff(dead.PlayerId)) SheriffLost(dead.PlayerId, "mort");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Adjoint : mort non traitée : {exception}");
+            }
+        }
+
+        // Fin de réunion (début de l'éjection) : promotion « après la réunion suivante ». Le joueur
+        // éjecté est encore vivant à ce moment : il ne compte pas.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            try
+            {
+                if (!_sheriffLost) return;
+
+                var meeting = e.MeetingHud;
+                var exiledInfo = meeting != null ? meeting.exiledPlayer : null;
+                var exiled = exiledInfo != null ? exiledInfo.PlayerId : ExiledId();
+                PromoteDeputies(-1, exiled, "fin de réunion", atMeetingEnd: true);
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Adjoint : promotion de fin de réunion non faite : {exception}");
+            }
+        }
     }
 }

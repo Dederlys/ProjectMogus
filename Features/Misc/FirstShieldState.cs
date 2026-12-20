@@ -23,7 +23,6 @@ namespace ProjetMogus.Features.Misc;
 /// retire le protégé des cibles de ses boutons qui tuent. Si un meurtre part quand même, il est
 /// annulé sans rien déclencher.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class FirstShieldState
 {
@@ -80,53 +79,6 @@ public static class FirstShieldState
         _failed = false;
     }
 
-    // Hôte, quand la première manche commence (fin de l'introduction) : choix du protégé.
-    [RegisterEvent]
-    public static void OnRoundStart(RoundStartEvent e)
-    {
-        if (!e.TriggeredByIntro || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-
-        try
-        {
-            var options = OptionGroupSingleton<MiscOptions>.Instance;
-            var mode = options.FirstShield;
-            var seconds = options.FirstShieldDuration;
-            var host = PlayerControl.LocalPlayer;
-            if (host == null) return;
-
-            var players = new List<(byte PlayerId, int ClientId, string Name)>();
-            foreach (var player in PlayerControl.AllPlayerControls)
-            {
-                var data = player != null ? player.Data : null;
-                if (data == null || data.IsDead || data.Disconnected) continue;
-
-                players.Add((data.PlayerId, data.ClientId, data.PlayerName));
-            }
-
-            // Le premier mort d'un autre salon ne compte pas.
-            (int ClientId, string Name)? previous = _firstDeadBefore.HasValue && _firstDeadBefore.Value.GameId == AmongUsClient.Instance.GameId
-                ? (_firstDeadBefore.Value.ClientId, _firstDeadBefore.Value.Name)
-                : null;
-            var chosen = FirstShieldRules.Pick(mode, previous, players, count => UnityEngine.Random.Range(0, count));
-            var why = FirstShieldRules.Explain(mode, previous.HasValue, chosen.HasValue);
-            if (!chosen.HasValue)
-            {
-                ProjetMogusPlugin.Logger.LogInfo(
-                    $"Bouclier de début de partie : hôte, personne n'est protégé ({why}" +
-                    (previous.HasValue ? $" : {previous.Value.Name}" : string.Empty) + ").");
-                return;
-            }
-
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Bouclier de début de partie : hôte, {NameOf(chosen.Value)} est protégé pendant {seconds:0} s ({why}) ; annoncé à tous.");
-            host.RpcFirstShield(chosen.Value, seconds);
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Bouclier de début de partie : protégé non choisi : {exception}");
-        }
-    }
-
     /// <summary>L'hôte annonce le protégé de la partie et la durée de son bouclier, chez tous.</summary>
     [MethodRpc((uint)ModRpc.FirstShieldSet)]
     public static void RpcFirstShield(this PlayerControl host, byte targetId, float seconds)
@@ -169,7 +121,7 @@ public static class FirstShieldState
             {
                 ProjetMogusPlugin.Logger.LogInfo(
                     $"Bouclier de début de partie : celui de {NameOf(id)} est fini " +
-                    (present ? "(durée écoulée)." : "(ce joueur est mort — vote, chagrin, erreur de tir — ou parti)."));
+                    (present ? "(durée écoulée)." : "(ce joueur est mort — vote, devinette, chagrin, erreur de tir — ou parti)."));
                 End(id);
                 return;
             }
@@ -208,33 +160,6 @@ public static class FirstShieldState
         catch (Exception exception)
         {
             ProjetMogusPlugin.Logger.LogError($"Bouclier de début de partie : cible du bouton de meurtre non retirée : {exception}");
-        }
-    }
-
-    // Ceinture et bretelles : les boutons ne visent déjà plus le protégé. Si un meurtre part
-    // quand même (bouclier posé pendant le clic, écart entre deux joueurs), il est annulé, sans
-    // éclair ni bruitage, et le bouton du tueur lui est rendu.
-    [RegisterEvent]
-    public static void OnBeforeMurder(BeforeMurderEvent e)
-    {
-        if (!_shielded.HasValue) return;
-
-        try
-        {
-            var target = e.Target;
-            var killer = e.Source;
-            if (target == null || killer == null) return;
-            if (!FirstShieldRules.Blocks(target.PlayerId == _shielded.Value, Protects(target.PlayerId), killer.PlayerId == target.PlayerId)) return;
-
-            e.Cancel();
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Bouclier de début de partie : meurtre de {NameOf(target.PlayerId)} par {NameOf(killer.PlayerId)} annulé " +
-                $"(encore {_left:0} s de bouclier) ; ni mort, ni téléportation, ni délai consommé.");
-            if (killer == PlayerControl.LocalPlayer) Coroutines.Start(CoGiveButtonBack());
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Bouclier de début de partie : meurtre non contrôlé : {exception}");
         }
     }
 
@@ -311,5 +236,87 @@ public static class FirstShieldState
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Hôte, quand la première manche commence (fin de l'introduction) : choix du protégé.
+        [RegisterEvent]
+        public static void OnRoundStart(RoundStartEvent e)
+        {
+            if (!e.TriggeredByIntro || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+
+            try
+            {
+                var options = OptionGroupSingleton<MiscOptions>.Instance;
+                var mode = options.FirstShield;
+                var seconds = options.FirstShieldDuration;
+                var host = PlayerControl.LocalPlayer;
+                if (host == null) return;
+
+                var players = new List<(byte PlayerId, int ClientId, string Name)>();
+                foreach (var player in PlayerControl.AllPlayerControls)
+                {
+                    var data = player != null ? player.Data : null;
+                    if (data == null || data.IsDead || data.Disconnected) continue;
+
+                    players.Add((data.PlayerId, data.ClientId, data.PlayerName));
+                }
+
+                // Le premier mort d'un autre salon ne compte pas.
+                (int ClientId, string Name)? previous = _firstDeadBefore.HasValue && _firstDeadBefore.Value.GameId == AmongUsClient.Instance.GameId
+                    ? (_firstDeadBefore.Value.ClientId, _firstDeadBefore.Value.Name)
+                    : null;
+                var chosen = FirstShieldRules.Pick(mode, previous, players, count => UnityEngine.Random.Range(0, count));
+                var why = FirstShieldRules.Explain(mode, previous.HasValue, chosen.HasValue);
+                if (!chosen.HasValue)
+                {
+                    ProjetMogusPlugin.Logger.LogInfo(
+                        $"Bouclier de début de partie : hôte, personne n'est protégé ({why}" +
+                        (previous.HasValue ? $" : {previous.Value.Name}" : string.Empty) + ").");
+                    return;
+                }
+
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Bouclier de début de partie : hôte, {NameOf(chosen.Value)} est protégé pendant {seconds:0} s ({why}) ; annoncé à tous.");
+                host.RpcFirstShield(chosen.Value, seconds);
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Bouclier de début de partie : protégé non choisi : {exception}");
+            }
+        }
+
+        // Ceinture et bretelles : les boutons ne visent déjà plus le protégé. Si un meurtre part
+        // quand même (bouclier posé pendant le clic, écart entre deux joueurs), il est annulé, sans
+        // éclair ni bruitage, et le bouton du tueur lui est rendu.
+        [RegisterEvent]
+        public static void OnBeforeMurder(BeforeMurderEvent e)
+        {
+            if (!_shielded.HasValue) return;
+
+            try
+            {
+                var target = e.Target;
+                var killer = e.Source;
+                if (target == null || killer == null) return;
+                if (!FirstShieldRules.Blocks(target.PlayerId == _shielded.Value, Protects(target.PlayerId), killer.PlayerId == target.PlayerId)) return;
+
+                e.Cancel();
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Bouclier de début de partie : meurtre de {NameOf(target.PlayerId)} par {NameOf(killer.PlayerId)} annulé " +
+                    $"(encore {_left:0} s de bouclier) ; ni mort, ni téléportation, ni délai consommé.");
+                if (killer == PlayerControl.LocalPlayer) Coroutines.Start(CoGiveButtonBack());
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Bouclier de début de partie : meurtre non contrôlé : {exception}");
+            }
+        }
     }
 }

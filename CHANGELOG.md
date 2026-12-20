@@ -4,6 +4,17 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.13] - 2026-12-20
+
+### Changed
+- **Ghost zoom out**: a task opened in the far view now plays as it does in the normal view. It shows at its usual size, the far view stays behind it, and its window no longer shrinks while closing.
+- **Start-of-game shield**: it no longer stops a guess. In a meeting, the protected player has a target button like everyone else, and a correct guess kills them. The shield still stops the Kill button, the Sheriff shot, the Thief steal, the Ninja assassination and the bomb.
+
+### Fixed
+- **Ghost zoom out**: in the far view, many tasks were off: wires drawn too long, card swipe far too sensitive, sliders and levers not following the mouse, objects too small. The Polus keys task could not be done.
+- **Ghost zoom out**: in the far view, the buttons at the top of the screen squeezed together until they overlapped, and the task list left the screen.
+- **Mod buttons**: during a comms sabotage, every mod button showed the comms-down symbol over its image. The buttons worked, but could no longer be read.
+
 ## [0.1.12] - 2026-12-19
 
 ### Added

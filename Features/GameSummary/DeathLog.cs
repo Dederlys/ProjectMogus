@@ -20,7 +20,6 @@ namespace ProjetMogus.Features.GameSummary;
 /// les meurtres et les éliminations du jeu. La première explication notée est gardée.
 /// Les décisions suivent <see cref="GameSummaryRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class DeathLog
 {
@@ -100,23 +99,6 @@ public static class DeathLog
         }
     }
 
-    // Filet de sécurité, en fin d'animation : sans effet si la mort est déjà notée.
-    [RegisterEvent]
-    public static void OnAfterMurder(AfterMurderEvent e)
-    {
-        try
-        {
-            var target = e.Target;
-            if (target == null || target.Data == null || !target.Data.IsDead) return;
-
-            NoteMurder(target.PlayerId, e.Source != null ? e.Source.PlayerId : target.PlayerId);
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Résumé : mort non notée : {exception}");
-        }
-    }
-
     private static void NoteMurder(byte victim, byte killer)
     {
         var self = killer == victim;
@@ -150,5 +132,30 @@ public static class DeathLog
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Filet de sécurité, en fin d'animation : sans effet si la mort est déjà notée.
+        [RegisterEvent]
+        public static void OnAfterMurder(AfterMurderEvent e)
+        {
+            try
+            {
+                var target = e.Target;
+                if (target == null || target.Data == null || !target.Data.IsDead) return;
+
+                NoteMurder(target.PlayerId, e.Source != null ? e.Source.PlayerId : target.PlayerId);
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Résumé : mort non notée : {exception}");
+            }
+        }
     }
 }

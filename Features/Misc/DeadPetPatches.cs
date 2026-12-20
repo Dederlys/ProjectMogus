@@ -22,7 +22,6 @@ namespace ProjetMogus.Features.Misc;
 /// par son propriétaire. Le mod relève donc, à chaque reprise de manche après une réunion, les
 /// familiers de la carte qui n'ont plus de joueur vivant, et cache ceux-là.
 /// </remarks>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class DeadPetPatches
 {
@@ -47,49 +46,6 @@ public static class DeadPetPatches
     [HarmonyPostfix]
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     public static void AfterLobbyStart() => Hidden.Clear();
-
-    // Chez chaque joueur, à la reprise de la manche après une réunion ou une élimination : tous
-    // les morts de la carte le sont depuis une réunion, leurs familiers disparaissent.
-    [RegisterEvent]
-    public static void OnRoundStart(RoundStartEvent e)
-    {
-        if (e.TriggeredByIntro) return;
-
-        try
-        {
-            Sweep();
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Familiers des morts : relevé impossible à la reprise de la manche : {exception}");
-        }
-    }
-
-    // Le joueur local meurt : un fantôme voit tout, les familiers cachés reviennent.
-    [RegisterEvent]
-    public static void OnPlayerDeath(PlayerDeathEvent e)
-    {
-        try
-        {
-            if (Hidden.Count == 0 || e.Player == null || !e.Player.AmOwner) return;
-
-            var shown = 0;
-            foreach (var pet in Hidden.Values)
-            {
-                if (pet == null) continue;
-
-                pet.Visible = true;
-                shown++;
-            }
-
-            Hidden.Clear();
-            ProjetMogusPlugin.Logger.LogInfo($"Familiers des morts : vous êtes mort, {shown} familier(s) caché(s) de nouveau affiché(s).");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Familiers des morts : familiers non réaffichés à la mort du joueur local : {exception}");
-        }
-    }
 
     // Le jeu peut réafficher un familier de lui-même : on le recache tant qu'il est dans la liste.
     [HarmonyPostfix]
@@ -159,5 +115,56 @@ public static class DeadPetPatches
         Vector3 position = pet.transform.position;
         var who = hasOwner ? $"de {owner!.Data!.PlayerName} (mort)" : "sans joueur relié";
         return $"« {pet.name} » {who}, en ({position.x:0.0} ; {position.y:0.0})";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Chez chaque joueur, à la reprise de la manche après une réunion ou une élimination : tous
+        // les morts de la carte le sont depuis une réunion, leurs familiers disparaissent.
+        [RegisterEvent]
+        public static void OnRoundStart(RoundStartEvent e)
+        {
+            if (e.TriggeredByIntro) return;
+
+            try
+            {
+                Sweep();
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Familiers des morts : relevé impossible à la reprise de la manche : {exception}");
+            }
+        }
+
+        // Le joueur local meurt : un fantôme voit tout, les familiers cachés reviennent.
+        [RegisterEvent]
+        public static void OnPlayerDeath(PlayerDeathEvent e)
+        {
+            try
+            {
+                if (Hidden.Count == 0 || e.Player == null || !e.Player.AmOwner) return;
+
+                var shown = 0;
+                foreach (var pet in Hidden.Values)
+                {
+                    if (pet == null) continue;
+
+                    pet.Visible = true;
+                    shown++;
+                }
+
+                Hidden.Clear();
+                ProjetMogusPlugin.Logger.LogInfo($"Familiers des morts : vous êtes mort, {shown} familier(s) caché(s) de nouveau affiché(s).");
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Familiers des morts : familiers non réaffichés à la mort du joueur local : {exception}");
+            }
+        }
     }
 }

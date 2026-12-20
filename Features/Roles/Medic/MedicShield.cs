@@ -26,7 +26,6 @@ namespace ProjetMogus.Features.Roles.Medic;
 /// dessiné ou non, éclair à la tentative. S'y ajoute le rapport du Médecin : en signalant un
 /// corps, il apprend depuis combien de temps la victime est morte.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class MedicShield
 {
@@ -160,56 +159,6 @@ public static class MedicShield
         }
     }
 
-    // Fin de réunion : un bouclier en attente devient actif, un bouclier « visible après une
-    // réunion » devient visible. Chaque joueur le fait de son côté, au même moment.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        if (!_shielded.HasValue) return;
-
-        if (!_active)
-        {
-            _active = true;
-            ProjetMogusPlugin.Logger.LogInfo($"Médecin : la réunion est finie, le bouclier de {NameOf(_shielded.Value)} protège maintenant.");
-        }
-
-        _meetingPassed = true;
-    }
-
-    // Avant un meurtre : chez l'hôte pour un meurtre du jeu, chez tous pour un meurtre du mod
-    // (Shérif, Ninja). Seul l'hôte prévient les joueurs, pour un seul éclair.
-    [RegisterEvent]
-    public static void OnBeforeMurder(BeforeMurderEvent e)
-    {
-        try
-        {
-            var target = e.Target;
-            var killer = e.Source;
-            if (target == null || killer == null) return;
-
-            // Une mort que le protégé s'inflige (Shérif qui s'est trompé) n'est pas une attaque.
-            if (!MedicRules.IsAttack(killer.PlayerId, target.PlayerId)) return;
-            if (!MedicRules.BlocksMurder(_shielded.HasValue && target.PlayerId == _shielded.Value, _active, MedicIsDead(), Options.ShieldLostOnDeath)) return;
-
-            e.Cancel();
-            if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
-            {
-                killer.RpcMedicShieldAttempt(target.PlayerId);
-            }
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Médecin : bouclier non appliqué à un meurtre : {exception}");
-        }
-    }
-
-    // Heure de chaque meurtre, pour le rapport du Médecin.
-    [RegisterEvent]
-    public static void OnAfterMurder(AfterMurderEvent e)
-    {
-        if (e.Target != null) KillTimes[e.Target.PlayerId] = Time.time;
-    }
-
     /// <summary>Le Médecin signale un corps : il apprend depuis combien de temps la victime est morte.</summary>
     [HarmonyPrefix]
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CmdReportDeadBody))]
@@ -328,5 +277,63 @@ public static class MedicShield
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(playerId) : null;
         return info != null ? info.PlayerName : $"joueur {playerId}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Fin de réunion : un bouclier en attente devient actif, un bouclier « visible après une
+        // réunion » devient visible. Chaque joueur le fait de son côté, au même moment.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            if (!_shielded.HasValue) return;
+
+            if (!_active)
+            {
+                _active = true;
+                ProjetMogusPlugin.Logger.LogInfo($"Médecin : la réunion est finie, le bouclier de {NameOf(_shielded.Value)} protège maintenant.");
+            }
+
+            _meetingPassed = true;
+        }
+
+        // Avant un meurtre : chez l'hôte pour un meurtre du jeu, chez tous pour un meurtre du mod
+        // (Shérif, Ninja). Seul l'hôte prévient les joueurs, pour un seul éclair.
+        [RegisterEvent]
+        public static void OnBeforeMurder(BeforeMurderEvent e)
+        {
+            try
+            {
+                var target = e.Target;
+                var killer = e.Source;
+                if (target == null || killer == null) return;
+
+                // Une mort que le protégé s'inflige (Shérif qui s'est trompé) n'est pas une attaque.
+                if (!MedicRules.IsAttack(killer.PlayerId, target.PlayerId)) return;
+                if (!MedicRules.BlocksMurder(_shielded.HasValue && target.PlayerId == _shielded.Value, _active, MedicIsDead(), Options.ShieldLostOnDeath)) return;
+
+                e.Cancel();
+                if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
+                {
+                    killer.RpcMedicShieldAttempt(target.PlayerId);
+                }
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Médecin : bouclier non appliqué à un meurtre : {exception}");
+            }
+        }
+
+        // Heure de chaque meurtre, pour le rapport du Médecin.
+        [RegisterEvent]
+        public static void OnAfterMurder(AfterMurderEvent e)
+        {
+            if (e.Target != null) KillTimes[e.Target.PlayerId] = Time.time;
+        }
     }
 }

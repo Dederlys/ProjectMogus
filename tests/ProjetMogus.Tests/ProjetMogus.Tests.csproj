@@ -80,5 +80,6 @@
     <Compile Include="..\..\Features\Online\ModRegistrationRules.cs" Link="Mod\ModRegistrationRules.cs" />
     <Compile Include="..\..\Features\Online\MinPlayersRules.cs" Link="Mod\MinPlayersRules.cs" />
     <Compile Include="..\..\Features\Online\ModdedRegionRules.cs" Link="Mod\ModdedRegionRules.cs" />
+    <Compile Include="..\..\Journal\EventContainerRules.cs" Link="Mod\EventContainerRules.cs" />
   </ItemGroup>
 </Project>

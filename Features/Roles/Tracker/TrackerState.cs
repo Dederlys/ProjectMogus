@@ -14,7 +14,6 @@ namespace ProjetMogus.Features.Roles.Tracker;
 /// l'intervalle réglé, vers le corps si le joueur est mort), et les flèches vers les corps
 /// tant que le second bouton fait effet. Les décisions suivent <see cref="TrackerRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class TrackerState
 {
@@ -52,16 +51,6 @@ public static class TrackerState
         _failed = false;
         CorpsesShown = false;
         Corpses.Forget();
-    }
-
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e)
-    {
-        CorpsesShown = false;
-        if (!TrackerRules.ForgetsAfterMeeting(Options.ResetAfterMeeting, _tracked.HasValue)) return;
-
-        _tracked = null;
-        ProjetMogusPlugin.Logger.LogInfo("Traqueur : réunion finie, le joueur suivi est oublié (réglage) ; le bouton est de nouveau utilisable.");
     }
 
     [HarmonyPostfix]
@@ -149,4 +138,22 @@ public static class TrackerState
 
     private static string NameOf(PlayerControl player) =>
         player.Data != null ? player.Data.PlayerName : $"joueur {player.PlayerId}";
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e)
+        {
+            CorpsesShown = false;
+            if (!TrackerRules.ForgetsAfterMeeting(Options.ResetAfterMeeting, _tracked.HasValue)) return;
+
+            _tracked = null;
+            ProjetMogusPlugin.Logger.LogInfo("Traqueur : réunion finie, le joueur suivi est oublié (réglage) ; le bouton est de nouveau utilisable.");
+        }
+    }
 }

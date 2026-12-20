@@ -267,6 +267,12 @@ public static class GuesserMeeting
             var actual = (int)target.Data.RoleType;
             var outcome = GuesserRules.Resolve(entry.Role, actual);
             var dying = outcome == GuessOutcome.TargetDies ? target : local;
+            if (Misc.FirstShieldState.Protects(targetId))
+            {
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Devin : {NameOf(targetId)} porte le bouclier de début de partie, qui n'arrête pas la devinette (il n'arrête que les meurtres) ; la devinette suit son cours.");
+            }
+
             ProjetMogusPlugin.Logger.LogInfo(
                 $"{GuesserRules.Label(kind)} : annonce « {entry.Name} » pour {NameOf(targetId)} : {GuesserRules.Explain(outcome)} ; tirs restants : {GuesserRules.ShotsText(ShotsLeft(kind))}.");
             local.RpcGuesserShot(dying.PlayerId, targetId);
@@ -439,8 +445,8 @@ public static class GuesserMeeting
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(targetId) : null;
         if (info == null || info.Disconnected) return false;
 
-        // Sous le bouclier de début de partie : pas de devinette contre lui, aucun tir consommé.
-        if (Misc.FirstShieldState.Protects(targetId)) return false;
+        // Le bouclier de début de partie n'arrête pas la devinette (décision de l'utilisateur,
+        // 20 décembre 2026) : le protégé garde son bouton cible, comme tout autre joueur.
 
         var role = info.Role;
         return GuesserRules.CanTarget(KindOf(local.Data), !info.IsDead, targetId == local.PlayerId, role != null && role.IsImpostor, Options.CanGuessImpostors);

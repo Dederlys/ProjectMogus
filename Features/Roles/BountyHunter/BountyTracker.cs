@@ -17,7 +17,6 @@ namespace ProjetMogus.Features.Roles.BountyHunter;
 /// renouvellement, texte à l'écran (nom et décompte), flèche rouge, et délai de meurtre après
 /// chacun de ses meurtres. Les décisions suivent <see cref="BountyRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class BountyTracker
 {
@@ -50,24 +49,6 @@ public static class BountyTracker
         _nobody = false;
     }
 
-    // Au moment où le Chasseur frappe, avant que la victime meure et que la prime soit remplacée.
-    // Par l'événement de MiraAPI et non par un patch de PlayerControl.MurderPlayer : le bouton
-    // Tuer passe par le meurtre de MiraAPI (CustomMurder), qui n'appelle jamais MurderPlayer,
-    // et le patch ne se déclenchait donc pas (vu au journal le 9 décembre 2026, second essai).
-    // Un meurtre annulé ensuite par un autre abonné ne gêne pas : le suivant réécrit la note.
-    [RegisterEvent]
-    public static void OnBeforeMurder(BeforeMurderEvent e)
-    {
-        var killer = e.Source;
-        var victim = e.Target;
-        if (killer == null || victim == null || killer != PlayerControl.LocalPlayer || !BountyHunterRole.Is(killer.Data)) return;
-
-        _bountyKilled = _target.HasValue && _target.Value == victim.PlayerId ? victim.PlayerId : null;
-        ProjetMogusPlugin.Logger.LogInfo(_bountyKilled.HasValue
-            ? $"Chasseur de primes : il frappe {NameOf(victim)}, sa prime du moment ; noté pour le délai de meurtre."
-            : $"Chasseur de primes : il frappe {NameOf(victim)}, qui n'est pas sa prime du moment.");
-    }
-
     /// <summary>
     /// Le jeu plafonne le délai de meurtre à celui du lobby, à chaque image : la pénalité du
     /// Chasseur serait effacée aussitôt. Pour lui seul, le plafond est relevé de la pénalité.
@@ -98,10 +79,6 @@ public static class BountyTracker
 
     private static float LobbyKillCooldown() =>
         GameOptionsManager.Instance.CurrentGameOptions.GetFloat(FloatOptionNames.KillCooldown);
-
-    // Une nouvelle prime est tirée après chaque réunion.
-    [RegisterEvent]
-    public static void OnEndMeeting(EndMeetingEvent e) => _timeLeft = 0f;
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
@@ -136,37 +113,6 @@ public static class BountyTracker
         {
             _failed = true;
             ProjetMogusPlugin.Logger.LogError($"Chasseur de primes : suivi de la prime abandonné pour cette partie : {exception}");
-        }
-    }
-
-    [RegisterEvent]
-    public static void OnAfterMurder(AfterMurderEvent e)
-    {
-        try
-        {
-            var killer = e.Source;
-            var victim = e.Target;
-            if (killer == null || victim == null || !killer.AmOwner || !BountyHunterRole.Is(killer.Data)) return;
-
-            var killedBounty = BountyRules.KilledBounty(_bountyKilled, _target, victim.PlayerId);
-            _bountyKilled = null;
-            var lobby = LobbyKillCooldown();
-            var cooldown = BountyRules.KillCooldown(killedBounty, lobby, Options.BountyKillCooldown, Options.Punishment);
-
-            // Écrit d'abord en direct : le plafond ne s'abaisse jamais sous le délai en cours,
-            // et le délai laissé par le meurtre (celui du lobby) gênerait un délai plus court.
-            killer.killTimer = cooldown;
-            killer.SetKillTimer(cooldown);
-            ProjetMogusPlugin.Logger.LogInfo(killedBounty
-                ? $"Chasseur de primes : la prime {NameOf(victim)} est tuée, délai de meurtre ramené à {cooldown:0.#} s."
-                : $"Chasseur de primes : {NameOf(victim)} n'était pas la prime, délai de meurtre porté à {cooldown:0.#} s ({lobby:0.#} s du lobby + {Options.Punishment:0.#} s de pénalité).");
-
-            // La prime morte a déjà été remplacée par le suivi à l'écran ; filet si elle est encore désignée.
-            if (_target.HasValue && _target.Value == victim.PlayerId) _timeLeft = 0f;
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Chasseur de primes : délai de meurtre non ajusté : {exception}");
         }
     }
 
@@ -256,4 +202,65 @@ public static class BountyTracker
 
     private static string NameOf(PlayerControl player) =>
         player.Data != null ? player.Data.PlayerName : $"joueur {player.PlayerId}";
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Au moment où le Chasseur frappe, avant que la victime meure et que la prime soit remplacée.
+        // Par l'événement de MiraAPI et non par un patch de PlayerControl.MurderPlayer : le bouton
+        // Tuer passe par le meurtre de MiraAPI (CustomMurder), qui n'appelle jamais MurderPlayer,
+        // et le patch ne se déclenchait donc pas (vu au journal le 9 décembre 2026, second essai).
+        // Un meurtre annulé ensuite par un autre abonné ne gêne pas : le suivant réécrit la note.
+        [RegisterEvent]
+        public static void OnBeforeMurder(BeforeMurderEvent e)
+        {
+            var killer = e.Source;
+            var victim = e.Target;
+            if (killer == null || victim == null || killer != PlayerControl.LocalPlayer || !BountyHunterRole.Is(killer.Data)) return;
+
+            _bountyKilled = _target.HasValue && _target.Value == victim.PlayerId ? victim.PlayerId : null;
+            ProjetMogusPlugin.Logger.LogInfo(_bountyKilled.HasValue
+                ? $"Chasseur de primes : il frappe {NameOf(victim)}, sa prime du moment ; noté pour le délai de meurtre."
+                : $"Chasseur de primes : il frappe {NameOf(victim)}, qui n'est pas sa prime du moment.");
+        }
+
+        // Une nouvelle prime est tirée après chaque réunion.
+        [RegisterEvent]
+        public static void OnEndMeeting(EndMeetingEvent e) => _timeLeft = 0f;
+
+        [RegisterEvent]
+        public static void OnAfterMurder(AfterMurderEvent e)
+        {
+            try
+            {
+                var killer = e.Source;
+                var victim = e.Target;
+                if (killer == null || victim == null || !killer.AmOwner || !BountyHunterRole.Is(killer.Data)) return;
+
+                var killedBounty = BountyRules.KilledBounty(_bountyKilled, _target, victim.PlayerId);
+                _bountyKilled = null;
+                var lobby = LobbyKillCooldown();
+                var cooldown = BountyRules.KillCooldown(killedBounty, lobby, Options.BountyKillCooldown, Options.Punishment);
+
+                // Écrit d'abord en direct : le plafond ne s'abaisse jamais sous le délai en cours,
+                // et le délai laissé par le meurtre (celui du lobby) gênerait un délai plus court.
+                killer.killTimer = cooldown;
+                killer.SetKillTimer(cooldown);
+                ProjetMogusPlugin.Logger.LogInfo(killedBounty
+                    ? $"Chasseur de primes : la prime {NameOf(victim)} est tuée, délai de meurtre ramené à {cooldown:0.#} s."
+                    : $"Chasseur de primes : {NameOf(victim)} n'était pas la prime, délai de meurtre porté à {cooldown:0.#} s ({lobby:0.#} s du lobby + {Options.Punishment:0.#} s de pénalité).");
+
+                // La prime morte a déjà été remplacée par le suivi à l'écran ; filet si elle est encore désignée.
+                if (_target.HasValue && _target.Value == victim.PlayerId) _timeLeft = 0f;
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Chasseur de primes : délai de meurtre non ajusté : {exception}");
+            }
+        }
+    }
 }

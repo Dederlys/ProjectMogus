@@ -64,6 +64,7 @@ public static class Program
         ScanLimitRuleTests.Register(tests);
         MapSettingsCopyRuleTests.Register(tests);
         GhostZoomAndFirstShieldTests.Register(tests);
+        EventContainerRulesTests.Register(tests);
 
         var failures = 0;
         foreach (var (name, run) in tests)

@@ -14,15 +14,10 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// Tuer du jeu) remet son bouton de marquage à son délai complet, en gardant la marque.
 /// </summary>
 [RegisterEventContainer]
-[HarmonyPatch]
 public static class NinjaEvents
 {
     [RegisterEvent]
     public static void OnEndMeeting(EndMeetingEvent e) => NinjaButton.ClearMark("fin de réunion");
-
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
-    public static void AfterShipStart() => NinjaButton.ClearMark("nouvelle partie");
 
     [RegisterEvent]
     public static void OnAfterMurder(AfterMurderEvent e)
@@ -49,5 +44,17 @@ public static class NinjaEvents
         {
             ProjetMogusPlugin.Logger.LogError($"Ninja : délai du bouton non relancé après un meurtre : {exception}");
         }
+    }
+
+    /// <summary>
+    /// Patch du jeu. Dans une classe à part : depuis MiraAPI 0.6.2, une classe qui porte un
+    /// attribut Harmony n'est plus lue pour les évènements (ceux d'au-dessus ne seraient plus appelés).
+    /// </summary>
+    [HarmonyPatch]
+    public static class Patches
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+        public static void AfterShipStart() => NinjaButton.ClearMark("nouvelle partie");
     }
 }

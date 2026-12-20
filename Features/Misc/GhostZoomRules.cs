@@ -88,10 +88,19 @@ public static class GhostZoomRules
     }
 
     /// <summary>
-    /// Agrandissement à donner à l'interface et aux fenêtres des tâches pour qu'elles gardent
-    /// leur taille à l'écran : elles sont dessinées par une caméra qui s'éloigne avec celle du jeu.
+    /// Agrandissement à donner à l'interface pour qu'elle garde sa taille à l'écran : elle est
+    /// dessinée par une caméra qui s'éloigne avec celle du jeu.
     /// </summary>
     public static float HudScale(float size, float baseSize) => baseSize > 0f && size > 0f ? size / baseSize : 1f;
+
+    /// <summary>
+    /// Vrai si le « mode tâche » doit être en place : vue éloignée, et une tâche ouverte ou dont
+    /// la fenêtre existe encore (animation de fermeture). Dans ce mode, caméras et interface ont
+    /// leur taille normale et le décor éloigné est dessiné à part : une tâche n'est juste que si
+    /// rien n'est agrandi (décision de l'utilisateur, 20 décembre 2026).
+    /// </summary>
+    public static bool TaskMode(bool farView, bool taskOpen, bool windowStillThere) =>
+        farView && (taskOpen || windowStillThere);
 
     /// <summary>Nom du niveau, pour le journal.</summary>
     public static string Name(int level, int levelCount)

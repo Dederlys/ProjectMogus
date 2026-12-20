@@ -4,6 +4,17 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.13] - 20 décembre 2026
+
+### Modifié
+- **Dézoom des fantômes** : une tâche ouverte en vue éloignée se fait comme dans le jeu. Elle s'affiche à sa taille habituelle, le décor reste éloigné derrière elle, et sa fenêtre ne rétrécit plus en se fermant.
+- **Bouclier de début de partie** : il n'arrête plus la devinette. En réunion, le joueur protégé a son bouton cible comme les autres, et une devinette juste le tue. Le bouclier arrête toujours le bouton Tuer, le tir du Shérif, le vol du Voleur, l'assassinat du Ninja et la bombe.
+
+### Corrigé
+- **Dézoom des fantômes** : en vue éloignée, beaucoup de tâches étaient faussées : fils trop longs, carte à glisser trop sensible, curseurs et leviers qui ne suivaient pas la souris, objets trop petits. Les clés de Polus étaient infaisables.
+- **Dézoom des fantômes** : en vue éloignée, les boutons du haut de l'écran se resserraient jusqu'à se chevaucher, et la liste des tâches sortait de l'écran.
+- **Boutons du mod** : pendant un sabotage des communications, chaque bouton du mod portait le symbole des communications coupées par-dessus son image. Les boutons marchaient, mais on ne les lisait plus.
+
 ## [0.1.12] - 19 décembre 2026
 
 ### Ajouté

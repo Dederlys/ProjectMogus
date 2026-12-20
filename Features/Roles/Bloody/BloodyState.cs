@@ -17,7 +17,6 @@ namespace ProjetMogus.Features.Roles.Bloody;
 /// (<see cref="AfterMurderEvent"/>, chez tous) et pose lui-même les gouttes là où il voit le
 /// tueur. Aucun message réseau. Les décisions suivent <see cref="BloodyRules"/>.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class BloodyState
 {
@@ -43,50 +42,6 @@ public static class BloodyState
         Trails.Clear();
         _failed = false;
         _meetingHandled = false;
-    }
-
-    // Chez tous les joueurs : un Sanglant vient d'être tué, son tueur laisse une traînée.
-    [RegisterEvent]
-    public static void OnAfterMurder(AfterMurderEvent e)
-    {
-        try
-        {
-            var killer = e.Source;
-            var victim = e.Target;
-            if (killer == null || victim == null || victim.Data == null) return;
-
-            var bloody = victim.HasModifier<BloodyModifier>();
-            var dead = victim.Data.IsDead;
-            var killerIsVictim = killer.PlayerId == victim.PlayerId;
-            var inMeeting = MeetingHud.Instance != null;
-            var byBomb = BomberState.KilledByBomb(victim.PlayerId);
-            if (!BloodyRules.Triggers(bloody, dead, killerIsVictim, inMeeting, byBomb))
-            {
-                if (bloody)
-                {
-                    ProjetMogusPlugin.Logger.LogInfo(
-                        $"Sanglant : {NameOf(victim)} (Sanglant) n'a pas de traînée à laisser : " +
-                        (!dead ? "la cible a survécu (bouclier ?)." : killerIsVictim ? "il s'est tué lui-même."
-                            : inMeeting ? "meurtre pendant une réunion." : "tué par la bombe, pas de tueur qui s'éloigne."));
-                }
-
-                return;
-            }
-
-            var duration = Options.TrailDuration;
-            var colorId = victim.Data.DefaultOutfit != null ? victim.Data.DefaultOutfit.ColorId : 0;
-            var replaced = Trails.ContainsKey(killer.PlayerId);
-            Trails[killer.PlayerId] = new BloodyTrail(colorId, duration);
-
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Sanglant : {NameOf(victim)} (Sanglant) est tué par {NameOf(killer)} ; {NameOf(killer)} laisse des gouttes de sang " +
-                $"de la couleur {colorId} de la victime pendant {duration:0.#} s" +
-                (replaced ? " (elles remplacent la traînée précédente du même tueur)." : "."));
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Sanglant : meurtre non traité : {exception}");
-        }
     }
 
     [HarmonyPostfix]
@@ -208,5 +163,57 @@ public static class BloodyState
     {
         var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(id) : null;
         return info != null ? info.PlayerName : $"joueur {id}";
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Chez tous les joueurs : un Sanglant vient d'être tué, son tueur laisse une traînée.
+        [RegisterEvent]
+        public static void OnAfterMurder(AfterMurderEvent e)
+        {
+            try
+            {
+                var killer = e.Source;
+                var victim = e.Target;
+                if (killer == null || victim == null || victim.Data == null) return;
+
+                var bloody = victim.HasModifier<BloodyModifier>();
+                var dead = victim.Data.IsDead;
+                var killerIsVictim = killer.PlayerId == victim.PlayerId;
+                var inMeeting = MeetingHud.Instance != null;
+                var byBomb = BomberState.KilledByBomb(victim.PlayerId);
+                if (!BloodyRules.Triggers(bloody, dead, killerIsVictim, inMeeting, byBomb))
+                {
+                    if (bloody)
+                    {
+                        ProjetMogusPlugin.Logger.LogInfo(
+                            $"Sanglant : {NameOf(victim)} (Sanglant) n'a pas de traînée à laisser : " +
+                            (!dead ? "la cible a survécu (bouclier ?)." : killerIsVictim ? "il s'est tué lui-même."
+                                : inMeeting ? "meurtre pendant une réunion." : "tué par la bombe, pas de tueur qui s'éloigne."));
+                    }
+
+                    return;
+                }
+
+                var duration = Options.TrailDuration;
+                var colorId = victim.Data.DefaultOutfit != null ? victim.Data.DefaultOutfit.ColorId : 0;
+                var replaced = Trails.ContainsKey(killer.PlayerId);
+                Trails[killer.PlayerId] = new BloodyTrail(colorId, duration);
+
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Sanglant : {NameOf(victim)} (Sanglant) est tué par {NameOf(killer)} ; {NameOf(killer)} laisse des gouttes de sang " +
+                    $"de la couleur {colorId} de la victime pendant {duration:0.#} s" +
+                    (replaced ? " (elles remplacent la traînée précédente du même tueur)." : "."));
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Sanglant : meurtre non traité : {exception}");
+            }
+        }
     }
 }

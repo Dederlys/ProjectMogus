@@ -16,7 +16,6 @@ namespace ProjetMogus.Features.Roles.TieBreaker;
 /// L'hôte prévient aussi tous les joueurs, pour que le texte de l'éjection dise « (Départage) »,
 /// comme « (Tiebreaker) » dans Better Other Roles ; le porteur n'est pas nommé.
 /// </summary>
-[RegisterEventContainer]
 [HarmonyPatch]
 public static class TieBreakerPatches
 {
@@ -71,31 +70,6 @@ public static class TieBreakerPatches
         ProjetMogusPlugin.Logger.LogInfo("Départage : l'hôte annonce que le vote a été tranché par le Départage ; le texte de l'éjection le dira.");
     }
 
-    // Chez chaque joueur, quand l'éjection commence : la mention suit le texte du jeu.
-    [RegisterEvent]
-    public static void OnEjection(EjectionEvent e)
-    {
-        if (!_announced) return;
-
-        try
-        {
-            // Une éjection sans joueur (seconde éjection des Amoureux) ne porte pas la mention.
-            var controller = e.ExileController;
-            var exiled = controller != null && controller.initData != null ? controller.initData.networkedPlayer : null;
-            if (controller == null || exiled == null) return;
-
-            _announced = false;
-            var mention = Texts.Get(TextKeys.TieBreakerEjection);
-            controller.completeString = TieBreakerRule.WithMention(controller.completeString, mention);
-            ProjetMogusPlugin.Logger.LogInfo($"Départage : mention « {mention} » ajoutée au texte de l'éjection de {exiled.PlayerName}.");
-            Coroutines.Start(CoKeepMention(controller, mention));
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Départage : mention non ajoutée au texte de l'éjection : {exception}");
-        }
-    }
-
     // On ne sait pas si l'événement passe avant ou après que le jeu écrive son texte : il est
     // relu pendant une demi-seconde environ, et la mention remise si elle a été effacée.
     private static IEnumerator CoKeepMention(ExileController controller, string mention)
@@ -126,6 +100,39 @@ public static class TieBreakerPatches
         {
             ProjetMogusPlugin.Logger.LogError($"Départage : texte de l'éjection non relu : {exception.Message}");
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Évènements de MiraAPI. Dans une classe à part, sans patch : depuis MiraAPI 0.6.2, une classe
+    /// qui porte un attribut Harmony n'est plus lue pour les évènements (ils ne seraient plus appelés).
+    /// </summary>
+    [RegisterEventContainer]
+    public static class Events
+    {
+        // Chez chaque joueur, quand l'éjection commence : la mention suit le texte du jeu.
+        [RegisterEvent]
+        public static void OnEjection(EjectionEvent e)
+        {
+            if (!_announced) return;
+
+            try
+            {
+                // Une éjection sans joueur (seconde éjection des Amoureux) ne porte pas la mention.
+                var controller = e.ExileController;
+                var exiled = controller != null && controller.initData != null ? controller.initData.networkedPlayer : null;
+                if (controller == null || exiled == null) return;
+
+                _announced = false;
+                var mention = Texts.Get(TextKeys.TieBreakerEjection);
+                controller.completeString = TieBreakerRule.WithMention(controller.completeString, mention);
+                ProjetMogusPlugin.Logger.LogInfo($"Départage : mention « {mention} » ajoutée au texte de l'éjection de {exiled.PlayerName}.");
+                Coroutines.Start(CoKeepMention(controller, mention));
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Départage : mention non ajoutée au texte de l'éjection : {exception}");
+            }
         }
     }
 }
