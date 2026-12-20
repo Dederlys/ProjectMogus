@@ -23,10 +23,10 @@ namespace ProjetMogus.Features.Misc;
 /// Le fantôme fait ses tâches sans quitter la vue éloignée (demande de l'utilisateur,
 /// 19 décembre 2026). Une tâche mêle distances du monde et tailles dans sa fenêtre : elle n'est
 /// juste que si rien n'est agrandi. Agrandir sa fenêtre cassait presque toutes les tâches où l'on
-/// glisse quelque chose (quinze sur dix-sept essayées le 20 décembre 2026 ; les corrections tâche
-/// par tâche de ce jour-là sont gardées dans docs/reserve). Tant qu'une tâche est ouverte, les
-/// caméras et l'interface reprennent donc leur taille normale, et le décor éloigné est dessiné
-/// derrière par une caméra à part (« mode tâche », décision de l'utilisateur, 20 décembre 2026).
+/// glisse quelque chose (quinze sur dix-sept essayées le 20 décembre 2026). Tant qu'une tâche est
+/// ouverte, les caméras et l'interface reprennent donc leur taille normale, et le décor éloigné
+/// est dessiné derrière par une caméra à part (« mode tâche », décision de l'utilisateur,
+/// 20 décembre 2026).
 /// La carte, elle, est agrandie à part si le jeu ne la range pas dans l'interface.
 /// </remarks>
 [HarmonyPatch]
@@ -149,9 +149,8 @@ public static class GhostZoomState
     }
 
     // Chez le joueur local. Vue éloignée : à chaque image, retour à la vue du jeu dès qu'une
-    // réunion commence, et les fenêtres ouvertes hors de l'interface gardent leur taille à
-    // l'écran. Sinon, quatre fois par seconde : les deux boutons suivent le niveau et la mort
-    // du joueur.
+    // réunion commence, mode tâche pris ou quitté, carte suivie. Puis, quatre fois par seconde :
+    // les deux boutons suivent le niveau et la mort du joueur.
     [HarmonyPostfix]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
@@ -207,10 +206,8 @@ public static class GhostZoomState
         }
 
         var map = MapBehaviour.Instance;
-        if (map == null || !map.IsOpen) Release(ref _map);
-        else if (map.Pointer != _map.Pointer) Hold(ref _map, map.Pointer, map.transform, "carte");
-
-        Refit(ref _map, "carte");
+        if (map == null || !map.IsOpen) ReleaseMap();
+        else if (map.Pointer != _map.Pointer) HoldMap(map.Pointer, map.transform);
 
         // Si le jeu ou un placement d'interface interrompu a remis une autre taille, on la reprend.
         _baseDepth = 0;
@@ -312,56 +309,35 @@ public static class GhostZoomState
         return layers;
     }
 
-    // Une fenêtre vient de s'ouvrir en vue éloignée. Rangée dans l'interface, elle est déjà
-    // agrandie avec elle ; sinon elle l'est ici, pour garder sa taille à l'écran.
-    private static void Hold(ref Held held, IntPtr pointer, Transform window, string label)
+    // La carte vient de s'ouvrir en vue éloignée. Rangée dans l'interface (c'est le cas dans le
+    // jeu), elle est déjà agrandie avec elle ; sinon elle l'est ici, pour garder sa taille à
+    // l'écran.
+    private static void HoldMap(IntPtr pointer, Transform window)
     {
-        if (held.Pointer == pointer) return;
+        if (_map.Pointer == pointer) return;
 
-        Release(ref held);
-        held.Pointer = pointer;
+        ReleaseMap();
+        _map.Pointer = pointer;
         if (_hud != null && window.IsChildOf(_hud))
         {
-            ProjetMogusPlugin.Logger.LogInfo($"Dézoom des fantômes : la {label} s'ouvre dans l'interface, déjà agrandie avec elle ; la vue reste éloignée.");
+            ProjetMogusPlugin.Logger.LogInfo("Dézoom des fantômes : la carte s'ouvre dans l'interface, déjà agrandie avec elle ; la vue reste éloignée.");
             return;
         }
 
-        held.Window = window;
-        held.Scale = window.localScale;
-        window.localScale = new Vector3(held.Scale.x * _factor, held.Scale.y * _factor, held.Scale.z);
-        held.Applied = window.localScale;
+        _map.Window = window;
+        _map.Scale = window.localScale;
+        window.localScale = new Vector3(_map.Scale.x * _factor, _map.Scale.y * _factor, _map.Scale.z);
         ProjetMogusPlugin.Logger.LogInfo(
-            $"Dézoom des fantômes : la {label} s'ouvre hors de l'interface, sa fenêtre est agrandie {_factor:0.00} fois pour garder sa taille à l'écran ; la vue reste éloignée.");
+            $"Dézoom des fantômes : la carte s'ouvre hors de l'interface, sa fenêtre est agrandie {_factor:0.00} fois pour garder sa taille à l'écran ; la vue reste éloignée.");
     }
 
-    // Le jeu a redonné une taille à la fenêtre agrandie (animation d'ouverture qui finit sur sa
-    // taille normale : les constantes vitales s'ouvraient toutes petites, vu le 20 décembre 2026).
-    // Cette taille devient sa taille d'origine, et la fenêtre est agrandie de nouveau.
-    private static void Refit(ref Held held, string label)
+    // La carte est refermée, ou la vue change : elle reprend sa taille si elle existe encore.
+    private static void ReleaseMap()
     {
-        if (held.Window == null) return;
+        if (_map.Pointer == IntPtr.Zero) return;
 
-        var now = held.Window.localScale;
-        if (Mathf.Approximately(now.x, held.Applied.x) && Mathf.Approximately(now.y, held.Applied.y)) return;
-
-        held.Scale = now;
-        held.Window.localScale = new Vector3(now.x * _factor, now.y * _factor, now.z);
-        held.Applied = held.Window.localScale;
-        if (held.Refitted) return;
-
-        // Une fois par fenêtre : une animation change la taille à chaque image.
-        held.Refitted = true;
-        ProjetMogusPlugin.Logger.LogInfo(
-            $"Dézoom des fantômes : le jeu a redonné sa taille à la fenêtre de la {label} (animation d'ouverture) ; elle est agrandie de nouveau {_factor:0.00} fois.");
-    }
-
-    // La fenêtre est refermée, ou la vue change : elle reprend sa taille si elle existe encore.
-    private static void Release(ref Held held)
-    {
-        if (held.Pointer == IntPtr.Zero) return;
-
-        if (held.Window != null) held.Window.localScale = held.Scale;
-        held = default;
+        if (_map.Window != null) _map.Window.localScale = _map.Scale;
+        _map = default;
     }
 
     // Applique à l'écran le niveau choisi.
@@ -384,7 +360,7 @@ public static class GhostZoomState
         }
 
         StopBackdrop();
-        Release(ref _map);
+        ReleaseMap();
         _size = _sizes[Math.Clamp(_level, 0, _sizes.Length - 1)];
         _factor = GhostZoomRules.HudScale(_size, _sizes[0]);
         _baseDepth = 0;
@@ -425,7 +401,7 @@ public static class GhostZoomState
             _size = _sizes[0];
             SetCameras(_size);
             if (_hud != null) _hud.localScale = _hudScale;
-            Release(ref _map);
+            ReleaseMap();
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Dézoom des fantômes : vue du jeu et taille de l'interface remises ({why}), la vue était sur « {GhostZoomRules.Name(from, _sizes.Length)} ».");
         }
@@ -536,16 +512,13 @@ public static class GhostZoomState
         busy = MeetingHud.Instance != null || ExileController.Instance != null;
     }
 
-    // Une fenêtre agrandie à part, et sa taille d'origine pour la lui rendre.
+    // La carte ouverte, sa fenêtre si elle est agrandie à part, et sa taille d'origine pour la
+    // lui rendre.
     private struct Held
     {
         public IntPtr Pointer;
         public Transform? Window;
         public Vector3 Scale;
-
-        // Taille que le mod lui a donnée, pour voir si le jeu l'a changée ensuite.
-        public Vector3 Applied;
-        public bool Refitted;
     }
 
     // Ouvre une fenêtre « taille normale » : les caméras reprennent la taille de la vue du jeu,
