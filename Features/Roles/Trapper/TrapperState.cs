@@ -26,14 +26,8 @@ namespace ProjetMogus.Features.Roles.Trapper;
 [HarmonyPatch]
 public static class TrapperState
 {
-    private static readonly LoadableAsset<Sprite> TrapImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.PiegeLoup.png", typeof(TrapperState).Assembly);
-
-    // Bruit de fer du piège : entendu du Trappeur quand il le pose et du joueur pris quand il
-    // se referme, de personne d'autre, comme dans Better Other Roles. C'est son fichier « trapperTrap » (GPL-3.0, fait de deux sons Freesound en
-    // CC0 : crédits dans le README), converti en WAV 16 bits ; choix de l'utilisateur le 9
-    // décembre 2026, après seize essais de synthèse rejetés.
-    private static readonly LoadableAsset<AudioClip> TrapSound = new LoadableAudioResourceAsset("ProjetMogus.Resources.PiegeLoup.wav", typeof(TrapperState).Assembly);
+    // Bruit de fer du piège (Visuals.TrapSound) : entendu du Trappeur quand il le pose et du
+    // joueur pris quand il se referme, de personne d'autre, comme dans Better Other Roles.
     private const float TrapSoundVolume = 0.8f;
     private static bool _soundFailed;
 
@@ -146,7 +140,7 @@ public static class TrapperState
 
         try
         {
-            SoundManager.Instance.PlaySound(TrapSound.LoadAsset(), false, TrapSoundVolume, null);
+            SoundManager.Instance.PlaySound(Visuals.TrapSound.LoadAsset(), false, TrapSoundVolume, null);
             ProjetMogusPlugin.Logger.LogInfo($"Trappeur : bruit du piège joué {where}.");
         }
         catch (Exception exception)
@@ -212,7 +206,7 @@ public static class TrapperState
             {
                 var armed = TrapperRules.IsArmed(Time.time - trap.PlacedAt, Time.time - _meetingEndedAt, armDelay);
                 var caught = trap.Caught.Contains(local.PlayerId);
-                trap.Show(TrapperRules.Opacity(isTrapper, dead, armed, caught), TrapImage);
+                trap.Show(TrapperRules.Opacity(isTrapper, dead, armed, caught), Visuals.TrapOnMap);
 
                 if (inMeeting) continue;
 

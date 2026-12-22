@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using System.Linq;
-using MiraAPI.Utilities.Assets;
+using ProjetMogus.Ui;
 using Reactor.Utilities;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -74,18 +74,10 @@ public static class GriefOverlay
     private const float FallbackDepth = -50f;
 
     private const float SoundVolume = 0.8f;
-    private const string SoundResource = "ProjetMogus.Resources.Chagrin.wav";
 
     private static readonly Color BandColor = new Color32(242, 184, 192, 255);
     private static readonly Color BandEdgeColor = new Color32(179, 20, 27, 255);
 
-    private static readonly LoadableAsset<Sprite> TearImage = Image("ChagrinLarme");
-    private static readonly LoadableAsset<Sprite> BubbleImage = Image("ChagrinBulle");
-    private static readonly LoadableAsset<Sprite> HeartImage = Image("ChagrinCoeur");
-    private static readonly LoadableAsset<Sprite> HeartLeftImage = Image("ChagrinCoeurGauche");
-    private static readonly LoadableAsset<Sprite> HeartRightImage = Image("ChagrinCoeurDroit");
-
-    private static LoadableAsset<AudioClip>? _sound;
     private static Sprite? _white;
     private static bool _playing;
     private static bool _failed;
@@ -211,19 +203,19 @@ public static class GriefOverlay
             scene.Tears = new SpriteRenderer[GriefRules.TearCount];
             for (var i = 0; i < scene.Tears.Length; i++)
             {
-                scene.Tears[i] = Picture(stage.transform, $"Larme{i}", TearImage.LoadAsset(), new Vector3(0f, 0f, -2f), TearScale);
+                scene.Tears[i] = Picture(stage.transform, $"Larme{i}", Visuals.GriefTear.LoadAsset(), new Vector3(0f, 0f, -2f), TearScale);
             }
 
             var bubble = new GameObject("Bulle") { layer = root.layer };
             bubble.transform.SetParent(stage.transform, false);
             bubble.transform.localPosition = new Vector3(BubbleX - CharacterX, BubbleY - GroundY, -2f);
             scene.BubbleRoot = bubble.transform;
-            scene.Bubble = Picture(bubble.transform, "Fond", BubbleImage.LoadAsset(), Vector3.zero, 1f);
-            scene.Heart = Picture(bubble.transform, "Coeur", HeartImage.LoadAsset(), new Vector3(0f, HeartUp, -0.1f), HeartScale);
+            scene.Bubble = Picture(bubble.transform, "Fond", Visuals.GriefBubble.LoadAsset(), Vector3.zero, 1f);
+            scene.Heart = Picture(bubble.transform, "Coeur", Visuals.GriefHeart.LoadAsset(), new Vector3(0f, HeartUp, -0.1f), HeartScale);
             scene.LeftTip = Tip(bubble.transform, "PointeGauche");
             scene.RightTip = Tip(bubble.transform, "PointeDroite");
-            scene.HeartLeft = Picture(scene.LeftTip, "MoitieGauche", HeartLeftImage.LoadAsset(), new Vector3(0f, HeartTipDown, 0f), 1f);
-            scene.HeartRight = Picture(scene.RightTip, "MoitieDroite", HeartRightImage.LoadAsset(), new Vector3(0f, HeartTipDown, 0f), 1f);
+            scene.HeartLeft = Picture(scene.LeftTip, "MoitieGauche", Visuals.GriefHeartLeft.LoadAsset(), new Vector3(0f, HeartTipDown, 0f), 1f);
+            scene.HeartRight = Picture(scene.RightTip, "MoitieDroite", Visuals.GriefHeartRight.LoadAsset(), new Vector3(0f, HeartTipDown, 0f), 1f);
 
             Apply(scene, 0f);
             ProjetMogusPlugin.Logger.LogInfo(
@@ -363,8 +355,8 @@ public static class GriefOverlay
     {
         try
         {
-            var assembly = typeof(GriefOverlay).Assembly;
-            if (!assembly.GetManifestResourceNames().Contains(SoundResource))
+            var sound = Visuals.GriefSound;
+            if (sound == null)
             {
                 ProjetMogusPlugin.Logger.LogInfo("Amoureux : animation de chagrin sans son (aucun son choisi dans cette version).");
                 return;
@@ -372,8 +364,7 @@ public static class GriefOverlay
 
             if (!Constants.ShouldPlaySfx() || SoundManager.Instance == null) return;
 
-            _sound ??= new LoadableAudioResourceAsset(SoundResource, assembly);
-            SoundManager.Instance.PlaySound(_sound.LoadAsset(), false, SoundVolume, null);
+            SoundManager.Instance.PlaySound(sound.LoadAsset(), false, SoundVolume, null);
             ProjetMogusPlugin.Logger.LogInfo("Amoureux : son du chagrin joué ici (le mourant seul l'entend).");
         }
         catch (Exception exception)
@@ -390,9 +381,6 @@ public static class GriefOverlay
         GriefStep.Fall => "il tombe sur le ventre",
         _ => "la bande se referme",
     };
-
-    private static LoadableAsset<Sprite> Image(string name) =>
-        new LoadableResourceAsset($"ProjetMogus.Resources.{name}.png", typeof(GriefOverlay).Assembly);
 
     // Pointe du bas du cœur : chaque moitié tourne autour d'elle en se brisant.
     private static Transform Tip(Transform parent, string name)

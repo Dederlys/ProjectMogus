@@ -525,6 +525,10 @@ public static class TextKeys
     public const string ProfilesUnsaved = "ProjetMogus.Profiles.Unsaved";
     public const string ProfilesUpToDate = "ProjetMogus.Profiles.UpToDate";
 
+    // Nom de la version du mod sur la page d'accueil : une seule des deux est dans chaque DLL.
+    public const string EditionAi = "ProjetMogus.Edition.Ai";
+    public const string EditionArtists = "ProjetMogus.Edition.Artists";
+
     /// <summary>Libellé du bouton « Save » de l'onglet Presets, fourni par MiraAPI.</summary>
     public const string MiraSaveButton = "MiraApi.GameSetting.Preset.Save";
 

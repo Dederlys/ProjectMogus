@@ -3,6 +3,7 @@ using System.Collections;
 using HarmonyLib;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Maps.Layout;
+using ProjetMogus.Ui;
 using Reactor.Utilities;
 using UnityEngine;
 
@@ -23,16 +24,15 @@ public static class PortalPad
 
     private const float ClientTimeoutSeconds = 10f;
 
-    // Dessin du mod (celui du bouton « Portail ») : mieux qu'un portail invisible si le jeu ne donne rien.
-    private static readonly LoadableAsset<Sprite> Fallback =
-        new LoadableResourceAsset("ProjetMogus.Resources.Portail.png", typeof(PortalPad).Assembly);
-
     // Gardée jusqu'à la fermeture du jeu : c'est une copie, elle ne dépend d'aucune carte.
     private static Sprite? _image;
     private static bool _running;
 
-    /// <summary>L'image des portails ; le dessin de secours tant que celle du jeu n'est pas prête.</summary>
-    public static Sprite? Image => _image != null ? _image : Fallback.LoadAsset();
+    /// <summary>
+    /// L'image des portails ; tant que celle du jeu n'est pas prête, le dessin du bouton
+    /// « Portail » du mod : mieux qu'un portail invisible si le jeu ne donne rien.
+    /// </summary>
+    public static Sprite? Image => _image != null ? _image : Visuals.Portal.LoadAsset();
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]

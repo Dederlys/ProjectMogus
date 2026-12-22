@@ -34,6 +34,30 @@ public static class Texts
         }
     }
 
+    /// <summary>Ce texte dans chaque langue du mod qui l'a, sans tenir compte de la langue du jeu.</summary>
+    public static System.Collections.Generic.List<(MiraLanguage Language, string Text)> InEveryLanguage(string key)
+    {
+        var found = new System.Collections.Generic.List<(MiraLanguage, string)>();
+        foreach (var (language, texts) in MiraLocaleManager.Locale)
+        {
+            if (texts.TryGetValue(key, out var text)) found.Add((language, text));
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Langue dans laquelle ce texte s'affiche en ce moment : celle du jeu si le mod l'a dans
+    /// cette langue, l'anglais sinon (comme <see cref="Get"/>).
+    /// </summary>
+    public static MiraLanguage ShownLanguage(string key)
+    {
+        var current = MiraLocaleManager.CurrentLanguage;
+        return MiraLocaleManager.Locale.TryGetValue(current, out var texts) && texts.ContainsKey(key)
+            ? current
+            : MiraLanguage.English;
+    }
+
     /// <summary>Texte de la clé dans la langue du jeu, ou en anglais s'il n'est pas traduit.</summary>
     public static string Get(string key) => MiraLocaleManager.Get(key, key);
 

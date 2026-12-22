@@ -45,10 +45,12 @@ public class ProjetMogusPlugin : BasePlugin, IMiraPlugin
         Settings = Config;
         // Textes anglais et français du mod, avant que MiraAPI ne construise les menus.
         Texts.Register();
+        // Laquelle des deux versions du mod tourne (images d'origine ou images d'artistes) : même
+        // nom de fichier et même numéro, donc dit au journal et sur la page d'accueil.
+        Ui.Visuals.LogEdition();
         // Nom et version du mod sur la page d'accueil, sous ceux de Reactor, BepInEx et MiraAPI.
         // Accueil seulement : rien d'ajouté sous le ping pendant la partie.
-        ReactorCredits.Register("Projet Mogus", Version, false,
-            location => location == ReactorCredits.Location.MainMenu);
+        RegisterCredits();
         // Chaque fonctionnalité vit dans Features/<Nom> : MiraAPI découvre seul les groupes
         // d'options, rôles et modes de jeu de l'assembly ; Harmony applique leurs patchs.
         Harmony.PatchAll(typeof(ProjetMogusPlugin).Assembly);
@@ -60,5 +62,18 @@ public class ProjetMogusPlugin : BasePlugin, IMiraPlugin
         Features.Roles.Distribution.RoleDistributionPatches.TakeOverDraw();
         Features.Roles.OneModifier.TakeOverDraw();
         Logger.LogInfo("Tirages des rôles et des modificateurs : pris par le mod (interrupteurs publics de MiraAPI éteints).");
+    }
+
+    // Une ligne par langue du mod, dont une seule s'affiche : Reactor garde le texte donné ici,
+    // mais demande à chaque affichage si la ligne doit se montrer. Le numéro reste seul à sa
+    // place : Reactor le compare d'un joueur à l'autre, la version des images n'y entre pas.
+    private static void RegisterCredits()
+    {
+        foreach (var (language, edition) in Texts.InEveryLanguage(Ui.Visuals.EditionTextKey))
+        {
+            var shownIn = language;
+            ReactorCredits.Register($"Projet Mogus ({edition})", Version, false,
+                location => location == ReactorCredits.Location.MainMenu && Texts.ShownLanguage(Ui.Visuals.EditionTextKey) == shownIn);
+        }
     }
 }

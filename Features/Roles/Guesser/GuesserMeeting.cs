@@ -10,6 +10,7 @@ using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Medic;
 using ProjetMogus.Features.TestPlayers;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using UnityEngine;
@@ -27,9 +28,6 @@ namespace ProjetMogus.Features.Roles.Guesser;
 public static class GuesserMeeting
 {
     private const string ButtonName = "ProjetMogusGuessButton";
-
-    private static readonly LoadableAsset<Sprite> TargetIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Cible.png", typeof(GuesserMeeting).Assembly);
 
     private static readonly Dictionary<byte, GameObject> Buttons = new();
 
@@ -144,7 +142,7 @@ public static class GuesserMeeting
         button.transform.localPosition = new Vector3(-0.95f, 0.03f, -1.3f);
 
         var renderer = button.GetComponent<SpriteRenderer>();
-        if (renderer != null) renderer.sprite = TargetIcon.LoadAsset();
+        if (renderer != null) renderer.sprite = Visuals.GuessTarget.LoadAsset();
 
         var passive = button.GetComponent<PassiveButton>();
         if (passive == null)

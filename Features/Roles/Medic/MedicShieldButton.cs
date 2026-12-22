@@ -2,6 +2,7 @@ using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Medic;
@@ -13,12 +14,9 @@ namespace ProjetMogus.Features.Roles.Medic;
 /// </summary>
 public sealed class MedicShieldButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Bouclier.png", typeof(MedicShieldButton).Assembly);
-
     public override string Name => TextKeys.MedicShieldButton;
     public override float Cooldown => 0f;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.MedicShield;
 
     // Un nombre d'usages positif suffit à MiraAPI pour limiter le bouton et afficher le compteur.
     public override int MaxUses => 1;

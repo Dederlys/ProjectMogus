@@ -42,9 +42,6 @@ public static class MediumState
         TextKeys.MediumJoke4, TextKeys.MediumJoke5, TextKeys.MediumJoke6,
     };
 
-    private static readonly LoadableAsset<Sprite> SoulImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.Ame.png", typeof(MediumState).Assembly);
-
     private static readonly HudLine Line = new("ProjetMogusMediumLine", MediumRole.Color);
     private static readonly System.Random Dice = new();
 
@@ -139,7 +136,7 @@ public static class MediumState
     }
 
     // Une âme pâle, à l'endroit de la mort, juste derrière les joueurs, haute comme la moitié
-    // d'un personnage.
+    // d'un personnage. Son apparence vient de Visuals.AddSoul ; place, taille et opacité d'ici.
     private static GameObject MakeSoul(Vector2 position)
     {
         var scale = MediumRules.SoulScale(MediumRules.CrewmateHeight, MediumRules.SoulDrawnHeight);
@@ -155,9 +152,7 @@ public static class MediumState
                 $"(moitié d'un personnage, compté {MediumRules.CrewmateHeight:0.00}), auréole au-dessus, centre de l'image à {offset:0.00} du point de la mort.");
         }
 
-        var renderer = soul.AddComponent<SpriteRenderer>();
-        renderer.sprite = SoulImage.LoadAsset();
-        renderer.color = new Color(1f, 1f, 1f, MediumRules.SoulAlpha);
+        Visuals.AddSoul(soul, MediumRules.SoulAlpha);
         return soul;
     }
 
@@ -273,7 +268,8 @@ public static class MediumState
     // réunion qui commence la retire tout de suite.
     private static IEnumerator CoLeave(GameObject soul)
     {
-        var renderer = soul.GetComponent<SpriteRenderer>();
+        // L'image de l'âme est sur l'objet lui-même ou sur un objet qu'il porte, selon son apparence.
+        var renderer = soul.GetComponentInChildren<SpriteRenderer>();
         var origin = soul.transform.position;
         for (var elapsed = 0f; !MediumRules.LeaveDone(elapsed); elapsed += Time.deltaTime)
         {
@@ -281,7 +277,11 @@ public static class MediumState
 
             var drift = MediumRules.Leave(elapsed);
             soul.transform.position = new Vector3(origin.x + drift.X, origin.y + drift.Y, origin.z);
-            if (renderer != null) renderer.color = new Color(1f, 1f, 1f, drift.Alpha);
+            if (renderer != null)
+            {
+                var color = renderer.color;
+                renderer.color = new Color(color.r, color.g, color.b, drift.Alpha);
+            }
             yield return null;
         }
 

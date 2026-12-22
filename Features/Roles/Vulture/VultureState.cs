@@ -24,15 +24,12 @@ namespace ProjetMogus.Features.Roles.Vulture;
 /// </summary>
 public sealed class VultureEatButton : CustomActionButton<DeadBody>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Manger.png", typeof(VultureEatButton).Assembly);
-
     public override string Name => TextKeys.VultureEat;
     public override float Cooldown => OptionGroupSingleton<VultureOptions>.Instance.Cooldown;
 
     // Le compteur du bouton : les corps qui restent à manger. À zéro, il a gagné.
     public override int MaxUses => (int)OptionGroupSingleton<VultureOptions>.Instance.NumberToWin;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Eat;
 
     // Distance de signalement d'un corps.
     public override float Distance => PlayerControl.LocalPlayer != null ? PlayerControl.LocalPlayer.MaxReportDistance : base.Distance;

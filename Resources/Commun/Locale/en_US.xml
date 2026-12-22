@@ -584,4 +584,6 @@
     <string name="ProjetMogus.Profiles.ReadOnly">Original settings, cannot be changed. %save% creates a new profile.</string>
     <string name="ProjetMogus.Profiles.Unsaved">Unsaved changes.</string>
     <string name="ProjetMogus.Profiles.UpToDate">Up to date.</string>
+    <string name="ProjetMogus.Edition.Ai">AI art</string>
+    <string name="ProjetMogus.Edition.Artists">artists' art</string>
 </resources>

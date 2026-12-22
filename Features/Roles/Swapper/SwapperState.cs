@@ -40,9 +40,6 @@ public static class SwapperState
     private const float SlideDepth = -1.5f;
     private const float SlideGrowth = 0.1f;
 
-    private static readonly LoadableAsset<Sprite> SwapIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Echanger.png", typeof(SwapperState).Assembly);
-
     private static readonly Color Idle = Color.white;
     private static readonly Color Selected = new Color32(255, 221, 0, 255);
     private static readonly Color Confirmed = new Color32(0, 221, 80, 255);
@@ -113,7 +110,7 @@ public static class SwapperState
                 if (info == null || info.IsDead || info.Disconnected) continue;
                 if (id == local.PlayerId && Options.OnlySwapOthers) continue;
 
-                var button = MakeButton(area, ButtonName, SwapIcon.LoadAsset(), CheckPosition, () => Click(id));
+                var button = MakeButton(area, ButtonName, Visuals.Swap.LoadAsset(), CheckPosition, () => Click(id));
                 if (!button.HasValue) continue;
 
                 Buttons[id] = button.Value;

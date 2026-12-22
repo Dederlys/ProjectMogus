@@ -10,6 +10,7 @@ using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Medic;
 using ProjetMogus.Features.Roles.Sheriff;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Thief;
@@ -82,12 +83,9 @@ public class ThiefOptions : AbstractOptionGroup<ThiefRole>
 /// </summary>
 public sealed class ThiefStealButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Voler.png", typeof(ThiefStealButton).Assembly);
-
     public override string Name => TextKeys.ThiefSteal;
     public override float Cooldown => OptionGroupSingleton<ThiefOptions>.Instance.Cooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.ThiefSteal;
 
     // Même portée que le meurtre des imposteurs.
     public override float Distance =>

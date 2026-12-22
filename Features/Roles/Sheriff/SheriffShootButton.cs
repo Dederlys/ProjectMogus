@@ -6,6 +6,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Sheriff;
@@ -18,12 +19,9 @@ namespace ProjetMogus.Features.Roles.Sheriff;
 /// <remarks>MiraAPI enregistre seul les classes qui dérivent de CustomActionButton.</remarks>
 public sealed class SheriffShootButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.TirSherif.png", typeof(SheriffShootButton).Assembly);
-
     public override string Name => TextKeys.SheriffShoot;
     public override float Cooldown => OptionGroupSingleton<SheriffOptions>.Instance.Cooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.SheriffShoot;
 
     // Même portée que le meurtre des imposteurs.
     public override float Distance =>

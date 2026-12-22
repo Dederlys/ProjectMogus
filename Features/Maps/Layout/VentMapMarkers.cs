@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -5,6 +6,7 @@ using HarmonyLib;
 using MiraAPI.GameOptions;
 using ProjetMogus.Features.Roles.Trickster;
 using ProjetMogus.Ui;
+using Reactor.Utilities;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Maps.Layout;
@@ -14,6 +16,9 @@ namespace ProjetMogus.Features.Maps.Layout;
 /// symbole de l'évent fermé de The Skeld, et tous les évents qui communiquent entre eux ont la même couleur. Les liens sont
 /// lus sur les évents au moment où la carte s'ouvre : les réseaux modifiés par le mod (Polus,
 /// The Skeld) sont donc montrés tels qu'ils sont réellement. Voir <see cref="VentGroups"/>.
+/// Tant que l'image de l'évent n'a pas pu être lue dans le jeu, la carte montre le symbole de
+/// secours de <see cref="Visuals.VentSymbol"/> ; s'il n'y en a pas, elle ne montre rien et
+/// réessaie jusqu'à ce que l'image arrive.
 /// </summary>
 [HarmonyPatch(typeof(MapBehaviour), nameof(MapBehaviour.Show))]
 public static class VentMapMarkers
@@ -48,9 +53,13 @@ public static class VentMapMarkers
 
     private static readonly (string Name, Color Color) AloneColor = ("gris", new Color(0.60f, 0.60f, 0.60f));
 
+    /// <summary>Écart entre deux essais quand ni l'image du jeu ni un symbole de secours ne sont là.</summary>
+    private const float RetrySeconds = 0.5f;
+
     private static readonly Dictionary<int, Sprite> Sprites = new();
     private static GameObject? _container;
     private static string _lastJournal = string.Empty;
+    private static bool _retrying;
 
     public static void Postfix(MapBehaviour __instance, MapOptions opts)
     {
@@ -84,8 +93,15 @@ public static class VentMapMarkers
             ? here.sprite.bounds.size.y * here.transform.localScale.y * SizeComparedToHerePoint
             : FallbackSize;
 
-        // L'image de l'évent fermé de The Skeld, teintée ; à défaut, le symbole dessiné par le mod.
+        // L'image de l'évent fermé de The Skeld, teintée ; à défaut, le symbole de secours. Sans
+        // l'un ni l'autre, rien n'est montré pour l'instant : nouvel essai tant que la carte est ouverte.
         var gameSprite = SkeldVentSprite.Sprite;
+        if (gameSprite == null && SpriteFor(0) == null)
+        {
+            Journal("Évents sur la carte : image de l'évent du jeu pas encore disponible et pas de symbole de secours dans cette version ; rien n'est affiché, nouvel essai jusqu'à ce qu'elle arrive.");
+            if (!_retrying) Coroutines.Start(CoRetry(__instance, opts));
+            return;
+        }
 
         _container = new GameObject("ProjetMogusEvents") { layer = here.gameObject.layer };
         _container.transform.SetParent(here.transform.parent, false);
@@ -100,25 +116,22 @@ public static class VentMapMarkers
             // Juste derrière le repère du joueur (z = -1), devant le dessin de la carte.
             marker.transform.localPosition = new Vector3(position.x * mirror, position.y, -0.9f);
 
+            // L'image du jeu se teinte ; le symbole de secours est déjà à la couleur du réseau.
+            var sprite = gameSprite != null ? gameSprite : SpriteFor(groups[i]);
+            if (sprite == null) continue;
+
             var renderer = marker.AddComponent<SpriteRenderer>();
-            if (gameSprite != null)
-            {
-                renderer.sprite = gameSprite;
-                renderer.color = ColorOf(groups[i]).Color;
-            }
-            else
-            {
-                renderer.sprite = SpriteFor(groups[i]);
-            }
+            renderer.sprite = sprite;
+            if (gameSprite != null) renderer.color = ColorOf(groups[i]).Color;
 
             // Même hauteur à l'écran quelle que soit la taille d'origine de l'image.
-            var scale = height / renderer.sprite.bounds.size.y;
+            var scale = height / sprite.bounds.size.y;
             marker.transform.localScale = new Vector3(scale, scale, 1f);
         }
 
         var symbol = gameSprite != null
             ? $"image du jeu « {gameSprite.name} » teintée"
-            : "symbole dessiné par le mod (image de The Skeld pas encore disponible)";
+            : "symbole de secours du mod (image de The Skeld pas encore disponible)";
         if (boxes > 0) symbol += $" ; {boxes} boîte(s) du Farceur écartée(s), montrées au Farceur seul";
         Journal(Describe(vents, groups, setting, mode, symbol));
     }
@@ -162,15 +175,36 @@ public static class VentMapMarkers
     private static (string Name, Color Color) ColorOf(int group) =>
         group == VentGroups.Alone ? AloneColor : Palette[group % Palette.Length];
 
-    private static Sprite SpriteFor(int group)
+    // Symbole de secours de ce réseau, gardé d'une ouverture à l'autre ; nul si la version n'en a pas.
+    private static Sprite? SpriteFor(int group)
     {
         var key = group == VentGroups.Alone ? VentGroups.Alone : group % Palette.Length;
         if (Sprites.TryGetValue(key, out var sprite) && sprite != null) return sprite;
 
-        // Hauteur de 1 unité : la taille réelle est donnée par l'échelle du symbole.
-        sprite = ShapeSprites.CreateVent(66, 46, 1f, ColorOf(group).Color);
-        Sprites[key] = sprite;
+        sprite = Visuals.VentSymbol(ColorOf(group).Color);
+        if (sprite != null) Sprites[key] = sprite;
         return sprite;
+    }
+
+    // Attend l'image de l'évent du jeu, deux fois par seconde, tant que cette carte reste ouverte ;
+    // puis refait l'affichage.
+    private static IEnumerator CoRetry(MapBehaviour map, MapOptions? opts)
+    {
+        _retrying = true;
+        try
+        {
+            while (SkeldVentSprite.Sprite == null)
+            {
+                yield return new WaitForSeconds(RetrySeconds);
+                if (map == null || !map.IsOpen || ShipStatus.Instance == null) yield break;
+            }
+        }
+        finally
+        {
+            _retrying = false;
+        }
+
+        if (map != null && map.IsOpen) Postfix(map, opts!);
     }
 
     private static string Describe(List<Vent> vents, int[] groups, VentMapVisibility setting, MapOptions.Modes mode, string symbol)

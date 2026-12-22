@@ -7,6 +7,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Bomber;
@@ -74,12 +75,9 @@ public class BomberOptions : AbstractOptionGroup<BomberRole>
 /// <summary>Bouton « Bombe » du Poseur : pose une bombe à ses pieds, une seule à la fois ; le délai part de la pose.</summary>
 public sealed class BomberBombButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Bombe.png", typeof(BomberBombButton).Assembly);
-
     public override string Name => TextKeys.BomberBomb;
     public override float Cooldown => OptionGroupSingleton<BomberOptions>.Instance.Cooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.BombButton;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
@@ -114,9 +112,6 @@ public sealed class BomberBombButton : CustomActionButton
 /// </remarks>
 public sealed class BomberDefuseButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Desamorcer.png", typeof(BomberDefuseButton).Assembly);
-
     // Bombe en cours de désamorçage, ou nul.
     private int? _defusing;
 
@@ -127,7 +122,7 @@ public sealed class BomberDefuseButton : CustomActionButton
     // Un court délai, contre le double clic.
     public override float Cooldown => 0.5f;
     public override float EffectDuration => Options.DefuseTime;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Defuse;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;

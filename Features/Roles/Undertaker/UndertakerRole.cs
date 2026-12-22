@@ -6,6 +6,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Undertaker;
@@ -70,18 +71,12 @@ public class UndertakerOptions : AbstractOptionGroup<UndertakerRole>
 /// </summary>
 public sealed class UndertakerButton : CustomActionButton<DeadBody>
 {
-    private static readonly LoadableAsset<Sprite> DragIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Trainer.png", typeof(UndertakerButton).Assembly);
-
-    private static readonly LoadableAsset<Sprite> DropIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Lacher.png", typeof(UndertakerButton).Assembly);
-
     // État affiché : nul tant qu'on ne l'a pas encore écrit sur le bouton.
     private bool? _shownAsDrop;
 
     public override string Name => TextKeys.UndertakerDrag;
     public override float Cooldown => UndertakerRules.ClickDelay;
-    public override LoadableAsset<Sprite> Sprite => DragIcon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Drag;
 
     // Distance de signalement d'un corps.
     public override float Distance => PlayerControl.LocalPlayer != null ? PlayerControl.LocalPlayer.MaxReportDistance : base.Distance;
@@ -143,7 +138,7 @@ public sealed class UndertakerButton : CustomActionButton<DeadBody>
 
         _shownAsDrop = asDrop;
         OverrideName(Texts.Get(asDrop ? TextKeys.UndertakerDrop : TextKeys.UndertakerDrag));
-        OverrideSprite((asDrop ? DropIcon : DragIcon).LoadAsset());
+        OverrideSprite((asDrop ? Visuals.DropBody : Visuals.Drag).LoadAsset());
     }
 
     protected override void OnClick()

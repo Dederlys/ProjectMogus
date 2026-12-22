@@ -1,7 +1,7 @@
 using System;
 using HarmonyLib;
 using MiraAPI.GameOptions;
-using MiraAPI.Utilities.Assets;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Ninja;
@@ -9,16 +9,16 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// <summary>
 /// Flèche noire qui guide le Ninja vers le joueur qu'il a marqué, ou vers son corps s'il est
 /// mort entre-temps. Elle n'existe que chez le Ninja, derrière le réglage « Flèche vers le
-/// joueur marqué ». C'est la flèche du jeu (celle des sabotages), avec notre image.
+/// joueur marqué ». C'est la flèche du jeu (celle des sabotages), avec l'image de flèche du mod
+/// (<see cref="Visuals.Arrow"/>).
 /// </summary>
 [HarmonyPatch]
 public static class NinjaArrow
 {
-    private static readonly LoadableAsset<Sprite> Image =
-        new LoadableResourceAsset("ProjetMogus.Resources.Fleche.png", typeof(NinjaArrow).Assembly);
-
     private static GameObject? _arrow;
     private static ArrowBehaviour? _behaviour;
+    private static SpriteRenderer? _renderer;
+    private static bool _hasImage;
     private static bool _shown;
     private static bool _failed;
 
@@ -102,10 +102,21 @@ public static class NinjaArrow
         {
             // Couche de l'interface, comme les flèches du jeu.
             _arrow = new GameObject("ProjetMogusNinjaArrow") { layer = 5 };
-            var renderer = _arrow.AddComponent<SpriteRenderer>();
-            renderer.sprite = Image.LoadAsset();
+            _renderer = _arrow.AddComponent<SpriteRenderer>();
             _behaviour = _arrow.AddComponent<ArrowBehaviour>();
-            _behaviour.image = renderer;
+            _behaviour.image = _renderer;
+            _hasImage = false;
+        }
+
+        // L'image peut ne pas être prête à la création de la flèche : redemandée tant qu'elle manque.
+        if (!_hasImage && _renderer != null)
+        {
+            var image = Visuals.Arrow();
+            if (image != null)
+            {
+                _renderer.sprite = image;
+                _hasImage = true;
+            }
         }
 
         _behaviour.target = target;

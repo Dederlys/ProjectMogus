@@ -8,6 +8,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Ninja;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using Reactor.Utilities;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -23,9 +24,6 @@ namespace ProjetMogus.Features.Roles.Detective;
 [HarmonyPatch]
 public static class DetectiveState
 {
-    private static readonly LoadableAsset<Sprite> FootprintImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.Empreinte.png", typeof(DetectiveState).Assembly);
-
     // Gris des empreintes anonymes.
     private static readonly Color Anonymous = new Color32(160, 160, 160, 255);
 
@@ -98,7 +96,7 @@ public static class DetectiveState
         if (!Options.AnonymousFootprints && colorId >= 0 && colorId < Palette.PlayerColors.Length) color = Palette.PlayerColors[colorId];
 
         var renderer = footprint.AddComponent<SpriteRenderer>();
-        renderer.sprite = FootprintImage.LoadAsset();
+        renderer.sprite = Visuals.Footprint.LoadAsset();
         renderer.color = color;
         Footprints.Add((footprint, renderer, Time.time, color));
     }

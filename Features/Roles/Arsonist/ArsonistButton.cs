@@ -3,6 +3,7 @@ using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Arsonist;
@@ -21,12 +22,6 @@ namespace ProjetMogus.Features.Roles.Arsonist;
 /// </remarks>
 public sealed class ArsonistButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> DouseIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Arroser.png", typeof(ArsonistButton).Assembly);
-
-    private static readonly LoadableAsset<Sprite> IgniteIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Allumer.png", typeof(ArsonistButton).Assembly);
-
     private PlayerControl? _dousing;
 
     // État affiché : nul tant qu'on ne l'a pas encore écrit sur le bouton.
@@ -39,7 +34,7 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>
     // pour que le dernier arrosage (sans durée) n'impose pas d'attente avant le feu.
     public override float Cooldown => IgniteReady ? 0.1f : Options.Cooldown;
     public override float InitialCooldown => Options.FirstCooldown;
-    public override LoadableAsset<Sprite> Sprite => DouseIcon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Douse;
 
     // Pas de durée pour l'allumage.
     public override float EffectDuration => IgniteReady ? 0f : Options.DouseDuration;
@@ -132,7 +127,7 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>
 
         _shownAsIgnite = asIgnite;
         OverrideName(Texts.Get(asIgnite ? TextKeys.ArsonistIgnite : TextKeys.ArsonistDouse));
-        OverrideSprite((asIgnite ? IgniteIcon : DouseIcon).LoadAsset());
+        OverrideSprite((asIgnite ? Visuals.Ignite : Visuals.Douse).LoadAsset());
     }
 
     protected override void OnClick()

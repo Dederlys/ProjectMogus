@@ -2,6 +2,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Medium;
@@ -23,9 +24,6 @@ public sealed class MediumAskButton : CustomActionButton
     /// <summary>Distance à laquelle une âme se laisse interroger (à peu près celle d'un évent).</summary>
     public const float Reach = 1f;
 
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Interroger.png", typeof(MediumAskButton).Assembly);
-
     // Âme en cours d'interrogation, ou nul.
     private int? _asking;
 
@@ -34,7 +32,7 @@ public sealed class MediumAskButton : CustomActionButton
     public override string Name => TextKeys.MediumAsk;
     public override float Cooldown => Options.Cooldown;
     public override float EffectDuration => Options.Duration;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.MediumAsk;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;

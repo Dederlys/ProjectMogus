@@ -7,6 +7,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Bomber;
+using ProjetMogus.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -20,9 +21,6 @@ namespace ProjetMogus.Features.Roles.Bloody;
 [HarmonyPatch]
 public static class BloodyState
 {
-    private static readonly LoadableAsset<Sprite> DropImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.Sang.png", typeof(BloodyState).Assembly);
-
     // Une traînée par tueur : une nouvelle remplace l'ancienne.
     private static readonly Dictionary<byte, BloodyTrail> Trails = new();
     private static readonly List<(GameObject Object, SpriteRenderer Renderer, Color Color, float Born)> Drops = new();
@@ -110,7 +108,7 @@ public static class BloodyState
         drop.transform.rotation = Quaternion.Euler(0f, 0f, (float)(Dice.NextDouble() * 360.0));
 
         var renderer = drop.AddComponent<SpriteRenderer>();
-        renderer.sprite = DropImage.LoadAsset();
+        renderer.sprite = Visuals.BloodDrop.LoadAsset();
 
         var colors = Palette.PlayerColors;
         Color color = colors != null && colorId >= 0 && colorId < colors.Length ? colors[colorId] : Color.white;

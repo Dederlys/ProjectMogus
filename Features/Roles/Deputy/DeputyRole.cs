@@ -7,6 +7,7 @@ using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Sheriff;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Deputy;
@@ -84,12 +85,9 @@ public class DeputyOptions : AbstractOptionGroup<DeputyRole>
 /// </summary>
 public sealed class DeputyCuffButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Menottes.png", typeof(DeputyCuffButton).Assembly);
-
     public override string Name => TextKeys.DeputyCuff;
     public override float Cooldown => OptionGroupSingleton<DeputyOptions>.Instance.Cooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Cuffs;
 
     // Un nombre d'usages positif suffit à MiraAPI pour limiter le bouton et afficher le compteur.
     public override int MaxUses => (int)OptionGroupSingleton<DeputyOptions>.Instance.MaxCuffs;

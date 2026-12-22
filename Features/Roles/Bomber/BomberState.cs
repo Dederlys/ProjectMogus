@@ -35,12 +35,6 @@ namespace ProjetMogus.Features.Roles.Bomber;
 [HarmonyPatch]
 public static class BomberState
 {
-    private static readonly LoadableAsset<Sprite> BombImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.BombeCarte.png", typeof(BomberState).Assembly);
-
-    private static readonly LoadableAsset<Sprite> ExplosionImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.Explosion.png", typeof(BomberState).Assembly);
-
     // Bombes posées dans cette partie (numéro -> Poseur), et joueurs déjà tués par chacune
     // (notés avant le meurtre : c'est la marque lue par l'Appât et le Sanglant).
     private static readonly Dictionary<int, byte> Known = new();
@@ -430,7 +424,7 @@ public static class BomberState
             var explosion = new GameObject("ProjetMogusExplosion");
             explosion.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) - 0.05f);
             var renderer = explosion.AddComponent<SpriteRenderer>();
-            renderer.sprite = ExplosionImage.LoadAsset();
+            renderer.sprite = Visuals.Explosion.LoadAsset();
             var width = renderer.sprite != null ? renderer.sprite.bounds.size.x : 0f;
             return (explosion, renderer, width > 0.001f ? width : 2.2f);
         }
@@ -511,7 +505,7 @@ public static class BomberState
             {
                 _object = new GameObject("ProjetMogusBomb");
                 _renderer = _object.AddComponent<SpriteRenderer>();
-                _renderer.sprite = BombImage.LoadAsset();
+                _renderer.sprite = Visuals.BombOnMap.LoadAsset();
                 var bounds = _renderer.sprite != null ? _renderer.sprite.bounds : default;
                 var lift = bounds.extents.y - bounds.center.y;
                 _object.transform.position = new Vector3(Position.x, Position.y + lift, (Position.y / 1000f) + 0.001f);

@@ -41,7 +41,7 @@ public static class SkeldVentSprite
         var prefab = SkeldAssets.Prefab;
         if (prefab == null)
         {
-            ProjetMogusPlugin.Logger.LogWarning("Symbole d'évent : modèle de The Skeld indisponible, la carte gardera le symbole dessiné par le mod.");
+            ProjetMogusPlugin.Logger.LogWarning("Symbole d'évent : modèle de The Skeld indisponible, la carte gardera le symbole de secours du mod (ou rien, si cette version n'en a pas).");
             yield break;
         }
 

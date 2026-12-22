@@ -6,6 +6,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Trickster;
@@ -63,12 +64,9 @@ public class TricksterOptions : AbstractOptionGroup<TricksterRole>
 /// <summary>Bouton « Boîte » du Farceur : pose une boîte à surprise là où il se tient, trois fois dans la partie.</summary>
 public sealed class TricksterBoxButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Boite.png", typeof(TricksterBoxButton).Assembly);
-
     public override string Name => TextKeys.TricksterBox;
     public override float Cooldown => OptionGroupSingleton<TricksterOptions>.Instance.BoxCooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.BoxButton;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
@@ -97,9 +95,6 @@ public sealed class TricksterBoxButton : CustomActionButton
 /// </summary>
 public sealed class TricksterLightsButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Lumieres.png", typeof(TricksterLightsButton).Assembly);
-
     public override string Name => TextKeys.TricksterLights;
     public override float Cooldown => OptionGroupSingleton<TricksterOptions>.Instance.LightsCooldown;
     public override float EffectDuration => OptionGroupSingleton<TricksterOptions>.Instance.LightsDuration;
@@ -107,7 +102,7 @@ public sealed class TricksterLightsButton : CustomActionButton
     // Un nombre d'usages positif suffit à MiraAPI pour limiter le bouton et afficher le compteur.
     public override int MaxUses => 1;
 
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.LightsOut;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;

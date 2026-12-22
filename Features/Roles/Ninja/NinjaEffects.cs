@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using MiraAPI.GameOptions;
-using MiraAPI.Utilities.Assets;
+using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using UnityEngine;
@@ -16,15 +16,6 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// </summary>
 public static class NinjaEffects
 {
-    // Feuilles qui partent du centre vers l'extérieur (choix de l'utilisateur, 4 décembre 2026),
-    // dessinées en blanc et gris par script : la couleur de la trace (blanc ou noir, puis vert)
-    // les teinte. L'image fait 2,4 unités de large telle quelle ; à moitié, elle a à peu près
-    // la largeur d'un joueur.
-    private const float TraceScale = 0.5f;
-
-    private static readonly LoadableAsset<Sprite> TraceImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.TraceNinja.png", typeof(NinjaEffects).Assembly);
-
     /// <summary>Pose une trace du Ninja à cet endroit, chez tous les joueurs.</summary>
     [MethodRpc((uint)ModRpc.NinjaTrace)]
     public static void RpcNinjaTrace(this PlayerControl ninja, Vector2 position)
@@ -36,7 +27,10 @@ public static class NinjaEffects
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Ninja : trace posée en ({position.x:0.0} ; {position.y:0.0}), {(light ? "blanche" : "noire")} au départ " +
                 $"(couleur du Ninja {(light ? "claire" : "sombre")}), verte en {options.TraceColorFade:0} s, effacée après {options.TraceDuration:0} s.");
-            Coroutines.Start(CoTrace(position, light, options.TraceDuration, options.TraceColorFade));
+            // Chez le Ninja, la position est celle d'avant l'envoi ; chez les autres, celle que le
+            // réseau a arrondie. L'apparence de la trace peut en dépendre (Visuals.AddNinjaTrace).
+            var sentFromHere = ninja != null && ninja.AmOwner;
+            Coroutines.Start(CoTrace(position, sentFromHere, light, options.TraceDuration, options.TraceColorFade));
         }
         catch (Exception exception)
         {
@@ -69,24 +63,27 @@ public static class NinjaEffects
         }
     }
 
-    private static IEnumerator CoTrace(Vector2 position, bool light, float duration, float colorFade)
+    // La trace : des feuilles qui partent du centre vers l'extérieur (choix de l'utilisateur,
+    // 4 décembre 2026), à peu près de la largeur d'un joueur, blanches ou grises pour que la
+    // couleur de la trace (blanc ou noir, puis vert) les teinte. Leur dessin vient de Visuals.
+    private static IEnumerator CoTrace(Vector2 position, bool sentFromHere, bool light, float duration, float colorFade)
     {
         var trace = new GameObject("ProjetMogusNinjaTrace");
-        trace.transform.localScale = Vector3.one * TraceScale;
         // Juste derrière les joueurs, dont la profondeur suit leur hauteur sur la carte.
         trace.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) + 0.01f);
-        var renderer = trace.AddComponent<SpriteRenderer>();
-        renderer.sprite = TraceImage.LoadAsset();
+        var view = Visuals.AddNinjaTrace(trace, position.x, position.y, sentFromHere);
 
         for (var elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
         {
-            if (trace == null) yield break;
+            // Carte quittée : le jeu a déjà retiré la trace.
+            if (trace == null) break;
 
             var color = NinjaRules.TraceColor(light, elapsed, duration, colorFade);
-            renderer.color = new Color(color.Red, color.Green, color.Blue, color.Alpha);
+            view.SetColor(new Color(color.Red, color.Green, color.Blue, color.Alpha));
             yield return null;
         }
 
+        view.Release();
         if (trace != null) UnityEngine.Object.Destroy(trace);
     }
 

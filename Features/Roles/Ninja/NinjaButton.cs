@@ -4,6 +4,7 @@ using MiraAPI.Networking;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Ninja;
@@ -12,6 +13,8 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// Bouton du Ninja, qui change de rôle selon l'état : sans marque, « Marquer » vise le joueur
 /// le plus proche à la distance de meurtre ; avec une marque, « Assassiner » vise le joueur
 /// marqué, où qu'il soit sur la carte. Les décisions suivent <see cref="NinjaRules"/>.
+/// Chaque état a son libellé et son image (<see cref="Visuals.NinjaMark"/>,
+/// <see cref="Visuals.NinjaStrike"/>).
 /// </summary>
 /// <remarks>
 /// MiraAPI relance seul le délai après chaque clic, d'après <see cref="Cooldown"/> : 5 s après
@@ -19,9 +22,6 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// </remarks>
 public sealed class NinjaButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Ninja.png", typeof(NinjaButton).Assembly);
-
     private static PlayerControl? _marked;
 
     // Libellé affiché : nul tant qu'on ne l'a pas encore écrit sur le bouton.
@@ -38,7 +38,7 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>
     public override string Name => TextKeys.NinjaMark;
     public override float Cooldown => NinjaRules.ButtonCooldown(Marked != null, Options.MarkCooldown);
     public override float InitialCooldown => Options.FirstMarkCooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.NinjaMark;
 
     // Marquer : même portée que le meurtre des imposteurs.
     public override float Distance =>
@@ -104,6 +104,7 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>
 
         _shownAsStrike = asStrike;
         OverrideName(Texts.Get(asStrike ? TextKeys.NinjaStrike : TextKeys.NinjaMark));
+        OverrideSprite((asStrike ? Visuals.NinjaStrike : Visuals.NinjaMark).LoadAsset());
     }
 
     protected override void OnClick()

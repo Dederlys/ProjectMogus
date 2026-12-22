@@ -3,6 +3,7 @@ using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Tracker;
@@ -14,12 +15,9 @@ namespace ProjetMogus.Features.Roles.Tracker;
 /// </summary>
 public sealed class TrackerTrackButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Traquer.png", typeof(TrackerTrackButton).Assembly);
-
     public override string Name => TextKeys.TrackerTrack;
     public override float Cooldown => 0f;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Track;
 
     // Même portée que le meurtre des imposteurs.
     public override float Distance =>
@@ -61,15 +59,12 @@ public sealed class TrackerTrackButton : CustomActionButton<PlayerControl>
 /// </summary>
 public sealed class TrackerCorpsesButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.TraquerCorps.png", typeof(TrackerCorpsesButton).Assembly);
-
     private static TrackerOptions Options => OptionGroupSingleton<TrackerOptions>.Instance;
 
     public override string Name => TextKeys.TrackerCorpsesButton;
     public override float Cooldown => Options.CorpsesCooldown;
     public override float EffectDuration => Options.CorpsesDuration;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.TrackCorpses;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;

@@ -3,6 +3,7 @@ using MiraAPI.Hud;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Morphling;
@@ -21,12 +22,6 @@ namespace ProjetMogus.Features.Roles.Morphling;
 /// </remarks>
 public sealed class MorphlingButton : CustomActionButton<PlayerControl>
 {
-    private static readonly LoadableAsset<Sprite> SampleIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Echantillon.png", typeof(MorphlingButton).Assembly);
-
-    private static readonly LoadableAsset<Sprite> MorphIcon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Morph.png", typeof(MorphlingButton).Assembly);
-
     // Un seul Morphling local : l'échantillon est gardé ici, connu de lui seul.
     private static PlayerControl? _sample;
     private static bool _clickWasSample;
@@ -42,7 +37,7 @@ public sealed class MorphlingButton : CustomActionButton<PlayerControl>
     public override string Name => TextKeys.MorphlingSample;
     public override float Cooldown => MorphlingRules.CooldownAfterEffect(_sample != null, Options.Cooldown);
     public override float EffectDuration => MorphlingRules.EffectSeconds(_clickWasSample, Options.Duration);
-    public override LoadableAsset<Sprite> Sprite => SampleIcon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Sample;
 
     // Même portée que le meurtre des imposteurs.
     public override float Distance =>
@@ -127,7 +122,7 @@ public sealed class MorphlingButton : CustomActionButton<PlayerControl>
 
         _shownAsMorph = asMorph;
         OverrideName(Texts.Get(asMorph ? TextKeys.MorphlingMorph : TextKeys.MorphlingSample));
-        OverrideSprite((asMorph ? MorphIcon : SampleIcon).LoadAsset());
+        OverrideSprite((asMorph ? Visuals.Morph : Visuals.Sample).LoadAsset());
     }
 
     protected override void OnClick()

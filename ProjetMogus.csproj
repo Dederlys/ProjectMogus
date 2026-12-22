@@ -14,7 +14,27 @@
 
     <!-- Libs du jeu utilisées à la compilation : Steam (défaut) ou Android. -->
     <GameLibs Condition="'$(GameLibs)' == ''">Steam</GameLibs>
+
+    <!--
+      Version des images et des sons, choisie à la compilation : IA (défaut, images et mélodie
+      d'origine) ou Artistes (images d'artistes et images lues dans le jeu, sans rien de fait par
+      IA : celle de Starlight).   dotnet build -p:Edition=Artistes
+      Même code, même identifiant, même numéro : les deux DLL jouent ensemble. Seuls changent le
+      dossier de ressources embarqué (Resources\<Edition>) et le code d'affichage compilé
+      (Editions\<Edition>). Fabrication et contrôles : outils\fabriquer-versions.ps1.
+    -->
+    <Edition Condition="'$(Edition)' == ''">IA</Edition>
+    <!-- Visible dans les propriétés du fichier (Détails > Nom du produit), sans toucher au numéro. -->
+    <Product>ProjetMogus ($(Edition))</Product>
+    <!-- Une sortie par version : on ne peut pas prendre une DLL pour l'autre, ni mélanger leurs caches. -->
+    <OutputPath>bin\$(Configuration)\$(Edition)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(Edition)\</IntermediateOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
+
+  <Target Name="CheckEdition" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(Edition)' != 'IA' And '$(Edition)' != 'Artistes'" Text="Edition inconnue : « $(Edition) ». Valeurs possibles : IA, Artistes." />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" Private="false" ExcludeAssets="runtime;native" />
@@ -29,15 +49,22 @@
   <ItemGroup>
     <!-- Les tests ont leur propre projet (tests\ProjetMogus.Tests), lancé par tester.ps1. -->
     <Compile Remove="tests\**" />
+    <!-- Code d'affichage propre à chaque version : seul celui de la version compilée entre dans la DLL. -->
+    <Compile Remove="Editions\**" />
+    <Compile Include="Editions\$(Edition)\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Images embarquées dans la DLL : nom de ressource « ProjetMogus.Resources.<fichier> ». -->
-    <EmbeddedResource Include="Resources\**\*.png" />
-    <!-- Sons du mod, de synthèse (aucun fichier du jeu) : même règle de nom. -->
-    <EmbeddedResource Include="Resources\**\*.wav" />
+    <!--
+      Ressources embarquées : Resources\Commun (les deux versions) et Resources\<Edition>.
+      Le nom embarqué ne dit pas le dossier : « ProjetMogus.Resources.<fichier> », le même dans
+      les deux versions et le même qu'avant le rangement en dossiers.
+    -->
+    <EmbeddedResource Include="Resources\Commun\*.png;Resources\$(Edition)\*.png" LogicalName="ProjetMogus.Resources.%(Filename)%(Extension)" />
+    <!-- Sons : fichiers WAV en PCM entier (voir docs\dependances-miraapi.md). -->
+    <EmbeddedResource Include="Resources\Commun\*.wav;Resources\$(Edition)\*.wav" LogicalName="ProjetMogus.Resources.%(Filename)%(Extension)" />
     <!-- Textes du mod par langue, lus par MiraAPI : « ProjetMogus.Resources.Locale.<langue>.xml ». -->
-    <EmbeddedResource Include="Resources\Locale\*.xml" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Commun\Locale\*.xml" WithCulture="false" LogicalName="ProjetMogus.Resources.Locale.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- dotnet build -p:AmongUs="<dossier contenant BepInEx>" copie la DLL dans BepInEx/plugins. -->

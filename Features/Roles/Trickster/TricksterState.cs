@@ -9,6 +9,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Lighter;
+using ProjetMogus.Ui;
 using Reactor.Networking.Attributes;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -26,9 +27,6 @@ namespace ProjetMogus.Features.Roles.Trickster;
 [HarmonyPatch]
 public static class TricksterState
 {
-    private static readonly LoadableAsset<Sprite> BoxImage =
-        new LoadableResourceAsset("ProjetMogus.Resources.BoiteCarte.png", typeof(TricksterState).Assembly);
-
     // L'image entière fait presque la taille d'un joueur : jugée trop grosse en jeu par
     // l'utilisateur le 7 décembre 2026. À 0,6, le dessin fait environ 0,44 x 0,50 unité.
     private const float BoxScale = 0.6f;
@@ -66,9 +64,6 @@ public static class TricksterState
 
     /// <summary>Vrai si cet évent est une boîte du Farceur devenue évent (jamais un évent de la carte).</summary>
     public static bool IsBoxVent(Vent vent) => BoxVentIds.Count > 0 && vent != null && BoxVentIds.Contains(vent.Id);
-
-    /// <summary>L'image de la boîte, la même en jeu et sur la carte du Farceur.</summary>
-    public static Sprite BoxSprite => BoxImage.LoadAsset();
 
     /// <summary>Vrai une fois les boîtes devenues des évents.</summary>
     public static bool Converted => _converted;
@@ -335,7 +330,7 @@ public static class TricksterState
                     box.transform.position = new Vector3(
                         position.x, position.y + BoxBottom + (BoxCenterToBottom * BoxScale), (position.y / 1000f) + 0.0015f);
                     renderer = box.AddComponent<SpriteRenderer>();
-                    renderer.sprite = BoxImage.LoadAsset();
+                    renderer.sprite = Visuals.BoxOnMap.LoadAsset();
                     Boxes[index] = (position, box, renderer);
                 }
 

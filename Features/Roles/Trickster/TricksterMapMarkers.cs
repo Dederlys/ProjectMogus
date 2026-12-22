@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using ProjetMogus.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -7,8 +8,8 @@ namespace ProjetMogus.Features.Roles.Trickster;
 
 /// <summary>
 /// Les boîtes du Farceur sur sa propre carte (demande de l'utilisateur du 9 décembre 2026) :
-/// une petite image de la boîte à chaque endroit de pose, refaite à chaque ouverture de la
-/// carte. Rien n'est envoyé par le réseau : chaque joueur connaît déjà les boîtes, seul le
+/// une petite image de la boîte à chaque endroit de pose (<see cref="Visuals.BoxOnPlayerMap"/>),
+/// refaite à chaque ouverture de la carte. Rien n'est envoyé par le réseau : chaque joueur connaît déjà les boîtes, seul le
 /// Farceur les voit sur sa carte (<see cref="TricksterRules.ShowsBoxesOnMap"/>).
 /// </summary>
 [HarmonyPatch(typeof(MapBehaviour), nameof(MapBehaviour.Show))]
@@ -42,7 +43,7 @@ public static class TricksterMapMarkers
             if (mode != MapOptions.Modes.Normal && mode != MapOptions.Modes.Sabotage) return;
 
             var here = __instance.HerePoint;
-            var sprite = TricksterState.BoxSprite;
+            var sprite = Visuals.BoxOnPlayerMap.LoadAsset();
             if (here == null || sprite == null) return;
 
             var height = here.sprite != null

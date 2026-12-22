@@ -6,6 +6,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.PortalMaker;
@@ -73,12 +74,9 @@ public class PortalMakerOptions : AbstractOptionGroup<PortalMakerRole>
 /// <summary>Bouton « Portail » du Faiseur : pose un portail là où il se tient, deux fois dans la partie.</summary>
 public sealed class PortalPlaceButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Portail.png", typeof(PortalPlaceButton).Assembly);
-
     public override string Name => TextKeys.PortalPlace;
     public override float Cooldown => OptionGroupSingleton<PortalMakerOptions>.Instance.PlaceCooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Portal;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
@@ -113,9 +111,6 @@ public sealed class PortalPlaceButton : CustomActionButton
 /// </remarks>
 public class PortalFirstButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.PortailEntrer.png", typeof(PortalFirstButton).Assembly);
-
     private ActionButton? _prepared;
     private string? _label;
 
@@ -129,7 +124,7 @@ public class PortalFirstButton : CustomActionButton
     public override string Name => TextKeys.PortalUse;
     public override float Cooldown => OptionGroupSingleton<PortalMakerOptions>.Instance.UseCooldown;
     public override float EffectDuration => OptionGroupSingleton<PortalMakerOptions>.Instance.TravelDelay;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.PortalEnter;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;

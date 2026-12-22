@@ -1,21 +1,20 @@
-﻿using MiraAPI.Utilities.Assets;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace ProjetMogus.Ui;
 
 /// <summary>
 /// Flèche de bord d'écran qui pointe vers un endroit de la carte, pour le joueur local seul.
-/// C'est la flèche du jeu (celle des sabotages) avec notre image de flèche (blanche à bord sombre), teintée à la demande.
+/// C'est la flèche du jeu (celle des sabotages) avec l'image de flèche du mod (<see cref="Visuals.Arrow"/>,
+/// blanche à bord sombre), teintée à la demande.
 /// </summary>
 public sealed class GuideArrow
 {
-    private static readonly LoadableAsset<Sprite> Image =
-        new LoadableResourceAsset("ProjetMogus.Resources.Fleche.png", typeof(GuideArrow).Assembly);
-
     private readonly string _name;
     private readonly Color _color;
     private GameObject? _arrow;
     private ArrowBehaviour? _behaviour;
+    private SpriteRenderer? _renderer;
+    private bool _hasImage;
 
     public GuideArrow(string name, Color color)
     {
@@ -33,11 +32,22 @@ public sealed class GuideArrow
         {
             // Couche de l'interface, comme les flèches du jeu.
             _arrow = new GameObject(_name) { layer = 5 };
-            var renderer = _arrow.AddComponent<SpriteRenderer>();
-            renderer.sprite = Image.LoadAsset();
-            renderer.color = _color;
+            _renderer = _arrow.AddComponent<SpriteRenderer>();
+            _renderer.color = _color;
             _behaviour = _arrow.AddComponent<ArrowBehaviour>();
-            _behaviour.image = renderer;
+            _behaviour.image = _renderer;
+            _hasImage = false;
+        }
+
+        // L'image peut ne pas être prête à la création de la flèche : redemandée tant qu'elle manque.
+        if (!_hasImage && _renderer != null)
+        {
+            var image = Visuals.Arrow();
+            if (image != null)
+            {
+                _renderer.sprite = image;
+                _hasImage = true;
+            }
         }
 
         _behaviour.target = target;

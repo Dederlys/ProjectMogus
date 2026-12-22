@@ -3,6 +3,7 @@ using HarmonyLib;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Features.Roles.Deputy;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.PortalMaker;
@@ -23,9 +24,6 @@ namespace ProjetMogus.Features.Roles.PortalMaker;
 [HarmonyPatch]
 public static class PortalUsePatches
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.PortailEntrer.png", typeof(PortalUsePatches).Assembly);
-
     private static bool _failed;
 
     [HarmonyPostfix]
@@ -60,7 +58,7 @@ public static class PortalUsePatches
             if (target != null || __instance.fastUseSettings == null || !Shows(PlayerControl.LocalPlayer)) return true;
 
             __instance.currentTarget = null;
-            var icon = Icon.LoadAsset();
+            var icon = Visuals.PortalEnter.LoadAsset();
             if (__instance.graphic.sprite != icon)
             {
                 // D'abord l'aspect normal d'« Utiliser » : la couleur du texte change selon l'objet visé avant.

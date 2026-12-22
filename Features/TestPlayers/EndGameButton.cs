@@ -2,6 +2,7 @@ using AmongUs.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.TestPlayers;
@@ -14,9 +15,6 @@ namespace ProjetMogus.Features.TestPlayers;
 /// <remarks>MiraAPI enregistre seul les classes qui dérivent de CustomActionButton.</remarks>
 public sealed class EndGameButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.FinPartie.png", typeof(EndGameButton).Assembly);
-
     private readonly TopRightButtonSlot _slot = new("Fin");
 
     // Clé de traduction : MiraAPI affiche « END » ou « FIN » selon la langue du jeu.
@@ -27,7 +25,7 @@ public sealed class EndGameButton : CustomActionButton
     public override float InitialCooldown => 0f;
     public override float Cooldown => 3f;
 
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.EndGame;
 
     // Créé en bas à gauche par MiraAPI, puis déplacé en haut à droite (voir TopRightButtonSlot).
     public override ButtonLocation Location => ButtonLocation.BottomLeft;

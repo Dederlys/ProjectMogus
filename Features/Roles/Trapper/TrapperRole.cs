@@ -6,6 +6,7 @@ using MiraAPI.Roles;
 using MiraAPI.Utilities;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Trapper;
@@ -83,12 +84,9 @@ public class TrapperOptions : AbstractOptionGroup<TrapperRole>
 /// </summary>
 public sealed class TrapperPlaceButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Piege.png", typeof(TrapperPlaceButton).Assembly);
-
     public override string Name => TextKeys.TrapperPlace;
     public override float Cooldown => OptionGroupSingleton<TrapperOptions>.Instance.Cooldown;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.TrapButton;
 
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;

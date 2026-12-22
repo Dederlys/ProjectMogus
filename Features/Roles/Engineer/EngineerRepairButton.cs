@@ -4,6 +4,7 @@ using MiraAPI.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Localization;
+using ProjetMogus.Ui;
 using UnityEngine;
 
 namespace ProjetMogus.Features.Roles.Engineer;
@@ -15,12 +16,9 @@ namespace ProjetMogus.Features.Roles.Engineer;
 /// </summary>
 public sealed class EngineerRepairButton : CustomActionButton
 {
-    private static readonly LoadableAsset<Sprite> Icon =
-        new LoadableResourceAsset("ProjetMogus.Resources.Reparer.png", typeof(EngineerRepairButton).Assembly);
-
     public override string Name => TextKeys.EngineerRepair;
     public override float Cooldown => 0f;
-    public override LoadableAsset<Sprite> Sprite => Icon;
+    public override LoadableAsset<Sprite> Sprite => Visuals.Repair;
 
     // Un nombre d'usages positif suffit à MiraAPI pour limiter le bouton et afficher le compteur.
     public override int MaxUses => (int)OptionGroupSingleton<EngineerOptions>.Instance.Fixes;
