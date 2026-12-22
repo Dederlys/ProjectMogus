@@ -71,6 +71,15 @@ public static class LeafHeapRules
     private const float HeapHeight = 15f;
     private const float LeafScale = 0.95f;
     private const int BlownLeaves = 11;
+
+    /// <summary>Écart de profondeur entre deux feuilles : les plus proches de l'écran passent devant.</summary>
+    public const float DepthStep = 0.00001f;
+
+    /// <summary>
+    /// Épaisseur du tas en profondeur : la place de la disposition la plus fournie. La trace est
+    /// posée d'autant plus loin, pour qu'aucune feuille ne passe devant un joueur.
+    /// </summary>
+    public const float Thickness = (RingLeaves + BlownLeaves) * DepthStep;
     private const float BlownShade = 0.25f;
 
     // Clarté d'une feuille : de 58 % au sol à 100 % en haut du tas.

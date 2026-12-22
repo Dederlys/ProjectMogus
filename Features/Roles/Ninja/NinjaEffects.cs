@@ -68,8 +68,9 @@ public static class NinjaEffects
     private static IEnumerator CoTrace(Vector2 position, bool sentFromHere, bool light, float duration, float colorFade)
     {
         var trace = new GameObject("ProjetMogusNinjaTrace");
-        // Juste derrière les joueurs, dont la profondeur suit leur hauteur sur la carte.
-        trace.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) + 0.01f);
+        // Juste derrière les joueurs (GroundMarkRules) : la feuille la plus proche de l'écran est
+        // à la profondeur d'une marque plate, le reste du tas derrière elle.
+        trace.transform.position = new Vector3(position.x, position.y, GroundMarkRules.Depth(position.y, LeafHeapRules.Thickness));
         var view = Visuals.AddNinjaTrace(trace, position.x, position.y, sentFromHere);
 
         for (var elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)

@@ -100,11 +100,12 @@ public static class BloodyState
         }
     }
 
-    // Une goutte au sol, juste derrière les joueurs (leur profondeur suit leur hauteur sur la carte).
+    // Une goutte au sol, juste derrière les joueurs (GroundMarkRules : assez près d'eux pour ne
+    // pas passer derrière un décor posé sous leurs pieds, comme la rampe de la Navette de Polus).
     private static void Drop(Vector2 position, int colorId, float now)
     {
         var drop = new GameObject("ProjetMogusBloodDrop");
-        drop.transform.position = new Vector3(position.x, position.y, (position.y / 1000f) + 0.01f);
+        drop.transform.position = new Vector3(position.x, position.y, GroundMarkRules.Depth(position.y));
         drop.transform.rotation = Quaternion.Euler(0f, 0f, (float)(Dice.NextDouble() * 360.0));
 
         var renderer = drop.AddComponent<SpriteRenderer>();

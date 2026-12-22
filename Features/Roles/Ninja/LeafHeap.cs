@@ -15,9 +15,8 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// </remarks>
 internal sealed class LeafHeap
 {
-    // Écart de profondeur entre deux feuilles : les plus proches passent devant, et le tas entier
-    // reste derrière les joueurs (la trace est posée 0,01 derrière eux).
-    private const float DepthStep = 0.00001f;
+    // Les feuilles s'étagent vers l'écran (LeafHeapRules.DepthStep) ; le tas entier reste derrière
+    // les joueurs, la trace étant posée plus loin de toute son épaisseur. L'ombre est sous le tas.
     private const float ShadowBehind = 0.0005f;
     private const int ShadowPixels = 64;
 
@@ -68,7 +67,7 @@ internal sealed class LeafHeap
             var leaf = layout[index];
             var item = new GameObject("Feuille") { layer = trace.layer };
             item.transform.SetParent(squashed.transform, false);
-            item.transform.localPosition = new Vector3(leaf.X, (leaf.Y + leaf.Lift) / LeafHeapRules.LeafSquash, -index * DepthStep);
+            item.transform.localPosition = new Vector3(leaf.X, (leaf.Y + leaf.Lift) / LeafHeapRules.LeafSquash, -index * LeafHeapRules.DepthStep);
             item.transform.localRotation = Quaternion.Euler(0f, 0f, leaf.Angle);
             item.transform.localScale = new Vector3(leaf.Scale, leaf.Scale, 1f);
 
