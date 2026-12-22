@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ProjetMogus.Editions.Artistes;
+namespace ProjetMogus.Features.Roles.Ninja;
 
 /// <summary>Disposition d'un tas de feuilles (docs/propositions/ninja-feuilles.py).</summary>
 public enum LeafHeapKind

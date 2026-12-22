@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using MiraAPI.Utilities.Assets;
+using ProjetMogus.Features.Roles.Ninja;
 using UnityEngine;
 
 namespace ProjetMogus.Ui;
@@ -116,6 +117,15 @@ public static partial class Visuals
     /// </summary>
     public static readonly LoadableAsset<Sprite> IconSwap = Image("Echanger", DefaultPixelsPerUnit / 2f);
 
+    // Les deux feuilles de la trace du Ninja, communes aux deux versions (dossier Commun). En
+    // unités du dessin (docs/propositions/ninja-feuilles.py) : la première fait 23 x 19, la
+    // seconde 20 x 23. Un point par unité : c'est le tas qui les ramène aux unités du jeu.
+    private static readonly LoadableAsset<Sprite> FirstLeaf =
+        new FittedImage(ResourceName("Feuille1.png"), ModAssembly, new ImageFrame(23, 19, 23, 19, 0f, 0f), 1f);
+
+    private static readonly LoadableAsset<Sprite> SecondLeaf =
+        new FittedImage(ResourceName("Feuille2.png"), ModAssembly, new ImageFrame(20, 23, 20, 23, 0f, 0f), 1f);
+
     // ----- Sons -----
 
     /// <summary>
@@ -155,6 +165,14 @@ public static partial class Visuals
             "Les deux versions du mod jouent ensemble : même identifiant, même numéro, mêmes rôles, réglages et messages réseau.");
     }
 
+    /// <summary>Donne son apparence à une trace du Ninja (un tas de feuilles) et rend de quoi la teinter.</summary>
+    /// <param name="trace">Objet de la trace, déjà placé par l'appelant.</param>
+    /// <param name="x">Position de la trace sur la carte : le tas en est tiré, le même chez tous.</param>
+    /// <param name="y">Position de la trace sur la carte.</param>
+    /// <param name="sentFromHere">Vrai chez le joueur qui a envoyé la trace (le Ninja).</param>
+    internal static LeafHeap AddNinjaTrace(GameObject trace, float x, float y, bool sentFromHere) =>
+        LeafHeap.Add(trace, x, y, sentFromHere, new[] { FirstLeaf.LoadAsset(), SecondLeaf.LoadAsset() });
+
     /// <summary>Vrai si la DLL embarque ce fichier de <c>Resources</c>.</summary>
     internal static bool HasResource(string fileName) =>
         Array.IndexOf(ModAssembly.GetManifestResourceNames(), ResourcePrefix + fileName) >= 0;
@@ -167,20 +185,4 @@ public static partial class Visuals
 
     private static LoadableAsset<AudioClip> Sound(string name) =>
         new LoadableAudioResourceAsset(ResourceName(name + ".wav"), ModAssembly);
-}
-
-/// <summary>
-/// Ce qui se teinte d'un bloc sur la carte : une image seule, ou un groupe d'images posé par le
-/// code. Sert à la trace du Ninja, dont la couleur change à chaque image du jeu.
-/// </summary>
-public interface ITintedView
-{
-    /// <summary>Applique cette couleur (opacité comprise) à tout ce qui est montré.</summary>
-    void SetColor(Color color);
-
-    /// <summary>
-    /// Rend ce qui a été créé à côté des objets montrés. À appeler quand ils sont retirés, par
-    /// celui qui les retire.
-    /// </summary>
-    void Release();
 }

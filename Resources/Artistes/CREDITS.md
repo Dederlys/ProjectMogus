@@ -2,7 +2,7 @@
 
 *English summary: this folder holds the artwork embedded in the "artists" build of Projet Mogus. None of it was made by AI. Each file is listed below with its author, source and licence, and the changes made to it (colour, outline, size), all done by hand by Dederlys. Game artwork is never redistributed: it is read from the player's own copy of Among Us at runtime.*
 
-Ce dossier contient les images et les sons embarqués dans la version « artistes » de Projet Mogus (`dotnet build -p:Edition=Artistes`), celle qui est donnée à Starlight. **Aucun n'a été fait par IA.** Les retouches signalées ci-dessous (couleur, contour, taille) ont toutes été faites à la main par Dederlys, dans le Studio de game-icons.net ou dans GIMP ; aucun script ni aucune IA n'a modifié un fichier. Le code du mod embarque chaque fichier tel quel et règle seulement la taille à laquelle il l'affiche.
+Ce dossier contient les images et les sons embarqués dans la version « artistes » de Projet Mogus (`dotnet build -p:Edition=Artistes`), celle qui est donnée à Starlight. Les deux feuilles du Ninja, communes aux deux versions, sont dans `Resources\Commun` et créditées ici. **Aucun n'a été fait par IA.** Les retouches signalées ci-dessous (couleur, contour, taille) ont toutes été faites à la main par Dederlys, dans le Studio de game-icons.net ou dans GIMP ; aucun script ni aucune IA n'a modifié un fichier. Le code du mod embarque chaque fichier tel quel et règle seulement la taille à laquelle il l'affiche.
 
 Tous les fichiers sont là depuis le 22 décembre 2026 : 57 images et un son. `outils\fabriquer-versions.ps1` refuse de livrer cette version s'il en manque un, et donne la liste.
 
@@ -74,7 +74,7 @@ Licence : [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.
 | `Bombe.png`, `BombeCarte.png` (le même fichier) | `1F4A3` | à relever dans `data/openmoji.json` d'OpenMoji | aucun : PNG de 618 x 618 du dépôt d'OpenMoji, copié tel quel |
 | `Boite.png` | `1F381` | à relever dans `data/openmoji.json` | aucun : PNG de 618 x 618, copié tel quel |
 | `BoiteCarte.png` | `1F4E6` | à relever dans `data/openmoji.json` | aucun : PNG de 618 x 618, copié tel quel |
-| `Feuille1.png`, `Feuille2.png` | `1F342` | Ricarda Krejci (2019) | les deux feuilles séparées, l'une blanche, l'autre grise ; le mod les répète en tas et les teinte |
+| `Feuille1.png`, `Feuille2.png` (dossier `Resources\Commun` : **dans les deux versions du mod**) | `1F342` | Ricarda Krejci (2019) | les deux feuilles séparées, l'une blanche, l'autre grise ; le mod les répète en tas et les teinte |
 
 ## Twemoji — CC BY 4.0
 

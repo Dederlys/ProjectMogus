@@ -82,7 +82,7 @@ Projet Mogus owes a lot to the Among Us modding community.
 - The Lovers' grief sound of the "AI" build (`Resources/IA/Chagrin.wav`) is home-made: a short music-box melody computed by `docs/propositions/chagrin-son.ps1`, with no recording involved.
 
 **Artwork**
-- The mod comes in two builds made from the same code, which can play together: one with its original, AI-made artwork; the other, for Starlight, with freely licensed artwork by artists ([game-icons.net](https://game-icons.net), [OpenMoji](https://openmoji.org), Twemoji, Material Design Icons) and images read from the game. Authors, licences and changes: [Resources/Artistes/CREDITS.md](Resources/Artistes/CREDITS.md) (in French, with an English summary). How it works: [docs/deux-versions.md](docs/deux-versions.md) (in French).
+- The mod comes in two builds made from the same code, which can play together: one with its original, AI-made artwork (except the leaves of the Ninja's trace, from OpenMoji, shared by both); the other, for Starlight, with freely licensed artwork by artists ([game-icons.net](https://game-icons.net), [OpenMoji](https://openmoji.org), Twemoji, Material Design Icons) and images read from the game. Authors, licences and changes: [Resources/Artistes/CREDITS.md](Resources/Artistes/CREDITS.md) (in French, with an English summary). How it works: [docs/deux-versions.md](docs/deux-versions.md) (in French).
 
 **Technical references**
 - [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) and [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).

@@ -28,7 +28,7 @@ public static class NinjaEffects
                 $"Ninja : trace posée en ({position.x:0.0} ; {position.y:0.0}), {(light ? "blanche" : "noire")} au départ " +
                 $"(couleur du Ninja {(light ? "claire" : "sombre")}), verte en {options.TraceColorFade:0} s, effacée après {options.TraceDuration:0} s.");
             // Chez le Ninja, la position est celle d'avant l'envoi ; chez les autres, celle que le
-            // réseau a arrondie. L'apparence de la trace peut en dépendre (Visuals.AddNinjaTrace).
+            // réseau a arrondie. La disposition du tas en est tirée (LeafHeapRules.Seed).
             var sentFromHere = ninja != null && ninja.AmOwner;
             Coroutines.Start(CoTrace(position, sentFromHere, light, options.TraceDuration, options.TraceColorFade));
         }
@@ -63,9 +63,8 @@ public static class NinjaEffects
         }
     }
 
-    // La trace : des feuilles qui partent du centre vers l'extérieur (choix de l'utilisateur,
-    // 4 décembre 2026), à peu près de la largeur d'un joueur, blanches ou grises pour que la
-    // couleur de la trace (blanc ou noir, puis vert) les teinte. Leur dessin vient de Visuals.
+    // La trace : un tas de feuilles (LeafHeap), à peu près de la largeur d'un joueur, que la
+    // couleur de la trace (blanc ou noir, puis vert) teinte. Les images viennent de Visuals.
     private static IEnumerator CoTrace(Vector2 position, bool sentFromHere, bool light, float duration, float colorFade)
     {
         var trace = new GameObject("ProjetMogusNinjaTrace");

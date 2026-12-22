@@ -2,14 +2,14 @@ using System;
 using System.IO;
 using System.Reflection;
 using MiraAPI.Utilities.Assets;
-using ProjetMogus.Ui;
 using UnityEngine;
 
-namespace ProjetMogus.Editions.Artistes;
+namespace ProjetMogus.Ui;
 
 /// <summary>
 /// Image d'artiste embarquée dans la DLL, montrée à la taille et à la place de l'image d'origine
-/// qu'elle remplace (<see cref="ImageFitRules"/>). Le fichier n'est jamais retouché : il est
+/// qu'elle remplace (<see cref="ImageFitRules"/>) : toutes celles de la version artistes, et les
+/// feuilles du Ninja dans les deux versions. Le fichier n'est jamais retouché : il est
 /// relu tel quel, et c'est la toile sur laquelle il est posé en mémoire qui a le cadre de
 /// l'image d'origine.
 /// </summary>

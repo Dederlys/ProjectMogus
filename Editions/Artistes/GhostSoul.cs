@@ -18,9 +18,13 @@ namespace ProjetMogus.Editions.Artistes;
 /// au Médium qui est mort là avant qu'il n'interroge l'âme, ce que l'âme de la version IA ne dit
 /// pas. Taille, opacité et envol restent ceux de l'appelant (<c>MediumState</c>) : le fantôme est
 /// posé dans l'objet de l'âme, haut comme le corps de l'âme d'origine et à sa place.
-/// Si la copie animée échoue, le fantôme est montré en image fixe ; si elle manque aussi, l'âme
-/// n'a pas d'image, une ligne d'erreur le dit, et le bouton « Interroger » s'allume quand même
-/// à sa portée.
+/// Le corps est pris au joueur local, dont le jeu a tout préparé ; à défaut, au modèle de joueur
+/// du jeu. Le modèle seul ne suffit pas : le jeu ne remplit plusieurs de ses liens (physique,
+/// forme du corps en cours) qu'à l'éveil d'un joueur, et le 22 décembre 2026 l'âme ne se voyait
+/// pas du tout pour cette raison.
+/// Si la copie animée échoue, le fantôme est montré en image fixe ; à défaut, avec l'image du
+/// bouton « Hanter », celle du bouton « Interroger ». Si tout manque, l'âme n'a pas d'image, une
+/// ligne d'erreur dit ce qui manquait, et le bouton « Interroger » s'allume quand même à sa portée.
 /// </remarks>
 internal static class GhostSoul
 {
@@ -32,6 +36,9 @@ internal static class GhostSoul
     private static bool _logged;
     private static bool _animatedFailed;
     private static int _ship;
+
+    // Ce qui manquait à chaque source essayée, pour le journal.
+    private static readonly List<string> Missing = new();
 
     /// <summary>Pose le fantôme dans l'objet de l'âme, à cette opacité.</summary>
     public static void Add(GameObject soul, float alpha)
@@ -45,6 +52,7 @@ internal static class GhostSoul
             _animatedFailed = false;
         }
 
+        Missing.Clear();
         if (!_animatedFailed)
         {
             try
@@ -72,22 +80,34 @@ internal static class GhostSoul
 
         _logged = true;
         ProjetMogusPlugin.Logger.LogError(
-            "Médium : aucun fantôme du jeu disponible, les âmes n'ont pas d'image dans cette partie ; le bouton « Interroger » s'allume quand même à leur portée.");
+            "Médium : aucun fantôme du jeu disponible, les âmes n'ont pas d'image dans cette partie ; le bouton « Interroger » s'allume quand même à leur portée. " +
+            $"Ce qui manquait : {(Missing.Count > 0 ? string.Join(" ; ", Missing) : "rien de noté")}.");
     }
 
-    // Le corps du modèle de joueur porte l'animateur et l'image : on le copie seul, sans rien de ce
-    // qui fait un joueur, et on lui fait jouer l'animation des fantômes.
+    // Le corps d'un joueur porte l'animateur et l'image : on le copie seul, sans rien de ce qui
+    // fait un joueur, et on lui fait jouer l'animation des fantômes.
     private static bool AddAnimated(GameObject soul, float alpha)
     {
-        var model = Model();
-        var physics = model != null ? model.MyPhysics : null;
-        var animations = physics != null ? physics.Animations : null;
-        if (animations == null) return false;
+        foreach (var (name, model) in Models())
+        {
+            if (AddAnimatedFrom(soul, alpha, name, model)) return true;
+        }
 
-        var group = animations.group;
-        if (group == null && animations.animationGroups != null && animations.animationGroups.Count > 0) group = animations.animationGroups[0];
+        if (Missing.Count > 0 && !_logged)
+        {
+            ProjetMogusPlugin.Logger.LogWarning($"Médium : fantôme animé du jeu non copié, image fixe à la place pour cette partie. Ce qui manquait : {string.Join(" ; ", Missing)}.");
+        }
+
+        return false;
+    }
+
+    private static bool AddAnimatedFrom(GameObject soul, float alpha, string name, PlayerControl model)
+    {
+        var group = Group(model, name);
         var animator = group != null ? group.SpriteAnimator : null;
         var clip = group != null ? group.GhostIdleAnim : null;
+        if (group != null && animator == null) Missing.Add($"{name} : pas d'animateur dans la forme du corps");
+        if (group != null && clip == null) Missing.Add($"{name} : pas d'animation de fantôme dans la forme du corps");
         if (animator == null || clip == null) return false;
 
         // Garde-fou : si l'animateur était sur le joueur lui-même, la copie serait un joueur entier.
@@ -125,7 +145,7 @@ internal static class GhostSoul
             if (other.GetInstanceID() != renderer.GetInstanceID()) other.enabled = false;
         }
 
-        var still = StillSprite(model!);
+        var still = StillSprite(model, name);
         Dress(renderer, alpha);
         Place(holder.transform, still != null ? still : renderer.sprite);
 
@@ -138,7 +158,7 @@ internal static class GhostSoul
             _logged = true;
             var size = still != null ? still.bounds.size : Vector3.zero;
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Médium : âme montrée par le fantôme animé du jeu (copie du corps « {source.name} » du modèle de joueur, animation « {clip.name} »), " +
+                $"Médium : âme montrée par le fantôme animé du jeu (copie du corps « {source.name} », pris au {name}, animation « {clip.name} »), " +
                 $"pâle et le même pour toutes les âmes ; image de référence de {size.x:0.00} x {size.y:0.00}, échelle {holder.transform.localScale.y:0.00} dans l'âme" +
                 (removed.Count > 0 ? $" ; retiré de la copie : {string.Join(", ", removed)}." : "."));
         }
@@ -146,50 +166,131 @@ internal static class GhostSoul
         return true;
     }
 
-    // Secours : le fantôme en image fixe, avec la matière du corps des joueurs (c'est elle qui colore).
+    // Secours : le fantôme en image fixe, avec la matière du corps des joueurs (c'est elle qui
+    // colore) ; à défaut, l'image du bouton « Hanter », déjà celle du bouton « Interroger ».
     private static bool AddStill(GameObject soul, float alpha)
     {
-        var model = Model();
-        var still = model != null ? StillSprite(model) : null;
-        var body = model != null && model.cosmetics != null ? Body(model.cosmetics) : null;
-        if (still == null) return false;
+        Sprite? still = null;
+        Material? material = null;
+        var from = string.Empty;
+        foreach (var (name, model) in Models())
+        {
+            still = StillSprite(model, name);
+            if (still == null) continue;
+
+            var body = Body(model, name);
+            var renderer = body != null ? body.BodySprite : null;
+            material = renderer != null ? renderer.sharedMaterial : null;
+            from = $"fantôme « {still.name} » du {name}";
+            break;
+        }
+
+        if (still == null)
+        {
+            still = GameImages.Ghost();
+            if (still == null)
+            {
+                Missing.Add("image du bouton « Hanter » introuvable");
+                return false;
+            }
+
+            from = $"image « {still.name} » du bouton « Hanter »";
+        }
 
         var holder = new GameObject("Fantome") { layer = soul.layer };
         holder.transform.SetParent(soul.transform, false);
-        var renderer = holder.AddComponent<SpriteRenderer>();
-        renderer.sprite = still;
-        if (body != null && body.BodySprite != null && body.BodySprite.sharedMaterial != null)
-        {
-            renderer.sharedMaterial = body.BodySprite.sharedMaterial;
-        }
+        var image = holder.AddComponent<SpriteRenderer>();
+        image.sprite = still;
+        if (material != null) image.sharedMaterial = material;
 
-        Dress(renderer, alpha);
+        Dress(image, alpha);
         Place(holder.transform, still);
 
         if (!_logged)
         {
             _logged = true;
-            ProjetMogusPlugin.Logger.LogInfo($"Médium : âme montrée par le fantôme du jeu en image fixe (« {still.name} »), pâle et le même pour toutes les âmes.");
+            ProjetMogusPlugin.Logger.LogInfo($"Médium : âme montrée par le fantôme du jeu en image fixe ({from}), pâle et le même pour toutes les âmes.");
         }
 
         return true;
     }
 
-    // Le modèle de joueur du jeu ; à défaut, le joueur local.
-    private static PlayerControl? Model()
+    // Le joueur local d'abord : le jeu a rempli tous ses liens. Le modèle de joueur ensuite.
+    private static IEnumerable<(string Name, PlayerControl Model)> Models()
     {
+        var local = PlayerControl.LocalPlayer;
+        if (local != null) yield return ("joueur local", local);
+
         var client = AmongUsClient.Instance;
         var prefab = client != null ? client.PlayerPrefab : null;
-        return prefab != null ? prefab : PlayerControl.LocalPlayer;
+        if (prefab != null) yield return ("modèle de joueur", prefab);
     }
 
-    private static PlayerBodySprite? Body(CosmeticsLayer cosmetics) =>
-        cosmetics.normalBodySprite ?? cosmetics.currentBodySprite;
-
-    private static Sprite? StillSprite(PlayerControl model)
+    // Forme du corps en cours ; sur un joueur que le jeu n'a pas éveillé, la forme ordinaire de sa liste.
+    private static PlayerAnimationGroup? Group(PlayerControl model, string name)
     {
-        var body = model.cosmetics != null ? Body(model.cosmetics) : null;
-        return body != null ? body.GhostSprite : null;
+        var physics = model.MyPhysics;
+        if (physics == null) physics = model.GetComponent<PlayerPhysics>();
+        var animations = physics != null ? physics.Animations : null;
+        if (animations == null) animations = model.GetComponentInChildren<PlayerAnimations>(true);
+        if (animations == null)
+        {
+            Missing.Add($"{name} : pas d'animations du corps");
+            return null;
+        }
+
+        if (animations.group != null) return animations.group;
+
+        var groups = animations.animationGroups;
+        PlayerAnimationGroup? first = null;
+        for (var i = 0; groups != null && i < groups.Count; i++)
+        {
+            var group = groups[i];
+            if (group == null) continue;
+            if (group.BodyType == PlayerBodyTypes.Normal) return group;
+
+            first ??= group;
+        }
+
+        if (first == null) Missing.Add($"{name} : aucune forme de corps dans ses animations");
+        return first;
+    }
+
+    // Pièces du corps en cours ; sur un joueur que le jeu n'a pas éveillé, celles de la forme ordinaire.
+    private static PlayerBodySprite? Body(PlayerControl model, string name)
+    {
+        var cosmetics = model.cosmetics;
+        if (cosmetics == null) cosmetics = model.GetComponentInChildren<CosmeticsLayer>(true);
+        if (cosmetics == null)
+        {
+            Missing.Add($"{name} : pas d'habillage");
+            return null;
+        }
+
+        if (cosmetics.normalBodySprite != null) return cosmetics.normalBodySprite;
+        if (cosmetics.currentBodySprite != null) return cosmetics.currentBodySprite;
+
+        var bodies = cosmetics.bodySprites;
+        PlayerBodySprite? first = null;
+        for (var i = 0; bodies != null && i < bodies.Count; i++)
+        {
+            var body = bodies[i];
+            if (body == null) continue;
+            if (body.Type == PlayerBodyTypes.Normal) return body;
+
+            first ??= body;
+        }
+
+        if (first == null) Missing.Add($"{name} : aucune forme de corps dans son habillage");
+        return first;
+    }
+
+    private static Sprite? StillSprite(PlayerControl model, string name)
+    {
+        var body = Body(model, name);
+        var still = body != null ? body.GhostSprite : null;
+        if (body != null && still == null) Missing.Add($"{name} : pas d'image de fantôme dans la forme du corps");
+        return still;
     }
 
     // Tout ce qui agit dans la copie est retiré, sauf l'animateur : elle ne fait que jouer son animation.

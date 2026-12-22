@@ -80,7 +80,7 @@ Projet Mogus doit beaucoup à la communauté des mods d'Among Us.
 - Le son du chagrin des Amoureux de la version « IA » (`Resources/IA/Chagrin.wav`) est fait maison : une petite mélodie de boîte à musique calculée par `docs/propositions/chagrin-son.ps1`, sans aucun enregistrement.
 
 **Images**
-- Le mod existe en deux versions faites du même code, qui jouent ensemble : l'une avec ses images d'origine, faites par IA ; l'autre, pour Starlight, avec des images d'artistes sous licence libre ([game-icons.net](https://game-icons.net), [OpenMoji](https://openmoji.org), Twemoji, Material Design Icons) et des images lues dans le jeu. Auteurs, licences et changements : [Resources/Artistes/CREDITS.md](Resources/Artistes/CREDITS.md). Fonctionnement : [docs/deux-versions.md](docs/deux-versions.md).
+- Le mod existe en deux versions faites du même code, qui jouent ensemble : l'une avec ses images d'origine, faites par IA (sauf les feuilles de la trace du Ninja, d'OpenMoji, communes aux deux) ; l'autre, pour Starlight, avec des images d'artistes sous licence libre ([game-icons.net](https://game-icons.net), [OpenMoji](https://openmoji.org), Twemoji, Material Design Icons) et des images lues dans le jeu. Auteurs, licences et changements : [Resources/Artistes/CREDITS.md](Resources/Artistes/CREDITS.md). Fonctionnement : [docs/deux-versions.md](docs/deux-versions.md).
 
 **Références techniques**
 - [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) et [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).

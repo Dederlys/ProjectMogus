@@ -4,12 +4,12 @@ Décision de l'utilisateur du 22 décembre 2026. Le mod sort en deux DLL faites 
 
 | Version | Contenu | Pour qui |
 |---|---|---|
-| **IA** (défaut) | Les images et la mélodie d'origine, faites par IA. Même affichage qu'avant la séparation. | PC |
+| **IA** (défaut) | Les images et la mélodie d'origine, faites par IA. Même affichage qu'avant la séparation, sauf la trace du Ninja (tas de feuilles commun). | PC |
 | **Artistes** | Images d'artistes sous licence libre et images lues dans le jeu. Aucune image ni son fait par IA. | Starlight, qui refuse l'art fait par IA |
 
 Les deux portent le même nom de fichier (`ProjetMogus.dll`), le même identifiant (`fr.projetmogus.mod`) et le même numéro : **elles jouent ensemble dans la même partie**. Le choix se fait à la compilation, jamais au lancement.
 
-État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; **les essais en jeu commencent** (`docs/essais-en-jeu.md`, V1 à V8).
+État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; **essais en jeu commencés le 22 décembre** (`docs/essais-en-jeu.md`, V1 à V8) : tas de feuilles, flèches et bouton du Ninja vus en version artistes ; âme du Médium invisible ce jour-là, corrigée, à revoir.
 
 ## Fabriquer
 
@@ -45,12 +45,13 @@ Autres commandes :
 ## Comment c'est rangé
 
 ```
-Resources\Commun\      Locale\*.xml, PiegeLoup.wav : les deux versions
-Resources\IA\          59 images et Chagrin.wav d'origine (identiques à ceux de la 0.1.13)
+Resources\Commun\      Locale\*.xml, PiegeLoup.wav, Feuille1.png et Feuille2.png (feuilles du Ninja) : les deux versions
+Resources\IA\          58 images et Chagrin.wav d'origine (identiques à ceux de la 0.1.13)
 Resources\Artistes\    images d'artistes, Chagrin.wav (trompette), CREDITS.md
-Ui\Visuals\            catalogue commun des images et des sons (Visuals.cs), règle de taille (ImageFrame.cs)
+Ui\Visuals\            catalogue commun des images et des sons (Visuals.cs), règle de taille (ImageFrame.cs, FittedImage.cs)
 Editions\IA\           morceau de Visuals de la version IA, symbole d'évent de secours
-Editions\Artistes\     morceau de Visuals de la version artistes, images lues dans le jeu, tas de feuilles, âme animée
+Editions\Artistes\     morceau de Visuals de la version artistes, images lues dans le jeu, âme animée
+docs\anciennes-images-ia\  images faites par IA qui ne servent plus à aucune version, gardées telles quelles (TraceNinja.png)
 ```
 
 - La propriété MSBuild `Edition` (`IA` ou `Artistes`) choisit le dossier de ressources embarqué et le dossier de code compilé. Le nom d'une ressource dans la DLL ne dit pas son dossier : `ProjetMogus.Resources.<fichier>`, le même dans les deux versions et le même qu'avant.
@@ -73,9 +74,8 @@ Les tests signalent un fichier absent de la version IA, un fichier inutilisé, e
 |---|---|---|
 | Boutons « Tirer » (Shérif) et « Voler » (Voleur) | `TirSherif`, `Voler` | image du bouton Tuer du jeu |
 | Bouton et icône du Médium | `Interroger` | fantôme du jeu en image fixe : l'image du bouton « Hanter » |
-| Âme sur la carte | `Ame` | fantôme animé du jeu (copie du corps du modèle de joueur, animation des fantômes), pâle, même taille, même opacité, même envol |
+| Âme sur la carte | `Ame` | fantôme animé du jeu (copie du corps du joueur local, animation des fantômes), pâle, même taille, même opacité, même envol ; replis : image fixe du fantôme, puis image du bouton « Hanter » |
 | Flèches (Traqueur, Vautour, Ninja) | `Fleche` | flèche de tâche du jeu, copiée en gris pour prendre la teinte de chaque rôle |
-| Trace du Ninja | `TraceNinja` | tas de feuilles (`Feuille1`, `Feuille2`) avec une ombre, dispositions B et D |
 | Bouton du Ninja | une image pour les deux états | `Ninja` (Marquer) et `NinjaAssassiner` |
 | Médecin | `Bouclier` partout | `Bouclier` au bouton, `IconeBouclier` au menu |
 | Boîtes du Farceur sur sa carte | image de la boîte posée | image du bouton (`Boite`) |
@@ -91,10 +91,12 @@ Les fichiers d'artistes n'ont ni la taille ni les marges des images d'origine (2
 
 Les mesures des images d'origine sont dans `Editions\Artistes\OriginalFrames.cs` ; la règle, dans `Ui\Visuals\ImageFrame.cs` (`ImageFitRules`), est testée. Le journal écrit une ligne par image à son premier usage.
 
-### Tas de feuilles du Ninja
+### Tas de feuilles du Ninja : commun aux deux versions
+
+Décision de l'utilisateur du 22 décembre 2026, après l'avoir vu en jeu : il préfère le tas de feuilles à l'ancienne image, et le veut dans les deux versions (« c'est le même comportement des deux côtés »). Les deux feuilles sont donc dans `Resources\Commun`, le code dans `Features\Roles\Ninja` (`LeafHeap`, `LeafHeapRules`), et l'ancienne image `TraceNinja.png`, qui ne sert plus, est gardée dans `docs\anciennes-images-ia\`.
 
 - Dispositions B (bourrelet) et D (bourrelet soufflé) de `docs/propositions/ninja-feuilles.py`, à parts égales ; règles dans `Editions\Artistes\LeafHeapRules.cs`, testées.
-- **Aucun message réseau en plus** : chaque joueur tire le tas de la position de la trace, qu'il a déjà reçue. Le Ninja garde la position exacte, les autres celle que le réseau a arrondie (Reactor : deux nombres de 16 bits) ; le calcul retombe sur la même case chez tous. Les nombres au hasard viennent d'un générateur écrit dans le mod, identique sur PC et sur téléphone.
+- **Aucun message réseau en plus**, et le même tas chez tous, quelle que soit la version : chaque joueur tire le tas de la position de la trace, qu'il a déjà reçue. Le Ninja garde la position exacte, les autres celle que le réseau a arrondie (Reactor : deux nombres de 16 bits) ; le calcul retombe sur la même case chez tous. Les nombres au hasard viennent d'un générateur écrit dans le mod, identique sur PC et sur téléphone.
 - La couleur de la trace reste celle de `NinjaRules.TraceColor` (blanche ou noire, puis verte) ; le tas ne descend pas sous un gris très sombre, pour garder le relief.
 - Une centaine d'images par tas, mais une seule couleur à changer à chaque image du jeu (matière propre au tas).
 

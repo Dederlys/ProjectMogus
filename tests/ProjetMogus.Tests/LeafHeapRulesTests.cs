@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ProjetMogus.Editions.Artistes;
+using ProjetMogus.Features.Roles.Ninja;
 
 namespace ProjetMogus.Tests;
 
-/// <summary>Tas de feuilles du Ninja (version artistes) : le même chez tous, à parts égales entre les deux dispositions.</summary>
+/// <summary>Tas de feuilles du Ninja : le même chez tous les joueurs, à parts égales entre les deux dispositions.</summary>
 public static class LeafHeapRulesTests
 {
     public static void Register(List<(string Name, Action Run)> tests)

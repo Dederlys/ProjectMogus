@@ -1,18 +1,19 @@
 using ProjetMogus.Ui;
 using UnityEngine;
 
-namespace ProjetMogus.Editions.Artistes;
+namespace ProjetMogus.Features.Roles.Ninja;
 
 /// <summary>
-/// Trace du Ninja de la version artistes, à l'écran : le tas de feuilles de
-/// <see cref="LeafHeapRules"/>, fait de deux images de feuille répétées, avec son ombre.
+/// Trace du Ninja, à l'écran : le tas de feuilles de <see cref="LeafHeapRules"/>, fait de deux
+/// images de feuille répétées, avec son ombre. Le même dans les deux versions du mod (choix de
+/// l'utilisateur, 22 décembre 2026, après l'avoir vu en jeu : il le préfère à l'ancienne image).
 /// </summary>
 /// <remarks>
 /// Une centaine d'images par tas, mais une seule couleur à changer à chaque image du jeu : toutes
 /// partagent une matière propre au tas, et c'est elle qui porte la teinte de la trace. Chaque
 /// feuille garde sa clarté à elle (le relief), fixée une fois.
 /// </remarks>
-internal sealed class LeafHeap : ITintedView
+internal sealed class LeafHeap
 {
     // Écart de profondeur entre deux feuilles : les plus proches passent devant, et le tas entier
     // reste derrière les joueurs (la trace est posée 0,01 derrière eux).
@@ -80,11 +81,12 @@ internal sealed class LeafHeap : ITintedView
         ProjetMogusPlugin.Logger.LogInfo(
             $"Ninja : trace en tas de feuilles, disposition {(kind == LeafHeapKind.Ring ? "B (bourrelet)" : "D (bourrelet soufflé)")}, " +
             $"{layout.Count} feuilles, tirée de la position de la trace (graine {seed}, position {(sentFromHere ? "envoyée d'ici" : "reçue du réseau")}) : " +
-            "le même tas chez tous les joueurs de cette version." +
+            "le même tas chez tous les joueurs." +
             (material == null ? " Matière des images introuvable : le tas ne prendra pas la couleur de la trace." : string.Empty));
         return new LeafHeap(material);
     }
 
+    /// <summary>Applique la couleur de la trace (opacité comprise) à tout le tas.</summary>
     public void SetColor(Color color)
     {
         if (_material == null) return;
@@ -93,6 +95,7 @@ internal sealed class LeafHeap : ITintedView
         _material.color = new Color(red, green, blue, color.a);
     }
 
+    /// <summary>Rend la matière du tas. À appeler quand la trace est retirée, par celui qui la retire.</summary>
     public void Release()
     {
         if (_material != null) Object.Destroy(_material);

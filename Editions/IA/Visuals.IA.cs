@@ -8,7 +8,8 @@ namespace ProjetMogus.Ui;
 /// <summary>
 /// Morceau de <see cref="Visuals"/> propre à la version IA : les images et la mélodie d'origine,
 /// affichées exactement comme avant la séparation en deux versions (mêmes fichiers, même
-/// chargement par MiraAPI, mêmes densités).
+/// chargement par MiraAPI, mêmes densités). Seule la trace du Ninja a changé : c'est le tas de
+/// feuilles commun aux deux versions (<see cref="Visuals.AddNinjaTrace"/>).
 /// </summary>
 /// <remarks>
 /// Aucune classe n'est déclarée dans ce morceau : elle s'intercalerait parmi les classes communes
@@ -25,10 +26,6 @@ public static partial class Visuals
 
     private const string EditionDetails = "images et mélodie d'origine, faites par IA";
 
-    // Échelle de la trace du Ninja : son image fait 2,4 unités de large telle quelle ; à moitié,
-    // elle a à peu près la largeur d'un joueur.
-    private const float NinjaTraceScale = 0.5f;
-
     // Symbole d'évent de secours : hauteur de 1 unité, la taille réelle vient de l'échelle du repère.
     private const int VentSymbolWidth = 66;
     private const int VentSymbolHeight = 46;
@@ -39,10 +36,6 @@ public static partial class Visuals
     private static readonly LoadableAsset<Sprite> NinjaImage = Image("Ninja");
     private static readonly LoadableAsset<Sprite> SoulImage = Image("Ame");
     private static readonly LoadableAsset<Sprite> ArrowImage = Image("Fleche");
-
-    // Feuilles qui partent du centre vers l'extérieur (choix de l'utilisateur, 4 décembre 2026),
-    // dessinées en blanc et gris par script : la couleur de la trace les teinte.
-    private static readonly LoadableAsset<Sprite> NinjaTraceImage = Image("TraceNinja");
 
     /// <summary>Bouton « Tirer » du Shérif.</summary>
     public static LoadableAsset<Sprite> SheriffShoot => SheriffShootImage;
@@ -88,19 +81,6 @@ public static partial class Visuals
         var renderer = soul.AddComponent<SpriteRenderer>();
         renderer.sprite = SoulImage.LoadAsset();
         renderer.color = new Color(1f, 1f, 1f, alpha);
-    }
-
-    /// <summary>Donne son apparence à une trace du Ninja et rend de quoi la teinter.</summary>
-    /// <param name="trace">Objet de la trace, déjà placé par l'appelant.</param>
-    /// <param name="x">Position de la trace sur la carte.</param>
-    /// <param name="y">Position de la trace sur la carte.</param>
-    /// <param name="sentFromHere">Vrai chez le joueur qui a envoyé la trace (le Ninja).</param>
-    public static ITintedView AddNinjaTrace(GameObject trace, float x, float y, bool sentFromHere)
-    {
-        trace.transform.localScale = Vector3.one * NinjaTraceScale;
-        var renderer = trace.AddComponent<SpriteRenderer>();
-        renderer.sprite = NinjaTraceImage.LoadAsset();
-        return new SingleImage(renderer);
     }
 
     // Chargement d'origine : celui de MiraAPI, à la densité demandée.

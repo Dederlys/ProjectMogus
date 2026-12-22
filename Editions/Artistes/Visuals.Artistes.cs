@@ -16,7 +16,7 @@ namespace ProjetMogus.Ui;
 /// par rapport à la version IA, au-delà des fichiers :
 /// boutons « Tirer » et « Voler » avec l'image du bouton Tuer du jeu ; Médium avec le fantôme du
 /// jeu (fixe au bouton et au menu, animé pour les âmes) ; flèches avec la flèche de tâche du jeu ;
-/// trace du Ninja en tas de feuilles ; deux images pour le bouton du Ninja ; une icône de menu à
+/// deux images pour le bouton du Ninja ; une icône de menu à
 /// part pour le Médecin ; les boîtes du Farceur sur sa carte avec l'image de son bouton ; pas de
 /// symbole d'évent de secours.
 /// <para>
@@ -35,13 +35,6 @@ public static partial class Visuals
 
     private const string EditionDetails = "images d'artistes et images lues dans le jeu, aucune image ni son fait par IA";
 
-    // Les deux feuilles du tas, en unités du dessin (docs/propositions/ninja-feuilles.py) : la
-    // première fait 23 x 19, la seconde 20 x 23. Un point par unité : c'est le tas qui les ramène
-    // aux unités du jeu.
-    private static readonly ImageFrame FirstLeafFrame = new(23, 19, 23, 19, 0f, 0f);
-    private static readonly ImageFrame SecondLeafFrame = new(20, 23, 20, 23, 0f, 0f);
-    private const float LeafPixelsPerUnit = 1f;
-
     private static readonly LoadableAsset<Sprite> KillButtonImage = new GameImage(GameImages.KillButton);
     private static readonly LoadableAsset<Sprite> GhostImage = new GameImage(GameImages.Ghost);
     private static readonly LoadableAsset<Sprite> MenuGhostImage = new GameImage(GameImages.MenuGhost);
@@ -50,12 +43,6 @@ public static partial class Visuals
     // Images sans équivalent du même nom dans la version IA : chacune prend la place d'une image d'origine.
     private static readonly LoadableAsset<Sprite> NinjaStrikeImage = LoadLike("NinjaAssassiner", "Ninja");
     private static readonly LoadableAsset<Sprite> MedicIconImage = LoadLike("IconeBouclier", "Bouclier");
-
-    private static readonly LoadableAsset<Sprite> FirstLeafImage =
-        new FittedImage(ResourceName("Feuille1.png"), ModAssembly, FirstLeafFrame, LeafPixelsPerUnit);
-
-    private static readonly LoadableAsset<Sprite> SecondLeafImage =
-        new FittedImage(ResourceName("Feuille2.png"), ModAssembly, SecondLeafFrame, LeafPixelsPerUnit);
 
     /// <summary>Bouton « Tirer » du Shérif : l'image du bouton Tuer du jeu.</summary>
     public static LoadableAsset<Sprite> SheriffShoot => KillButtonImage;
@@ -96,14 +83,6 @@ public static partial class Visuals
     /// <summary>Donne son apparence à l'âme du Médium : le fantôme animé du jeu, à cette opacité.</summary>
     /// <param name="soul">Objet de l'âme, déjà placé et mis à l'échelle par l'appelant.</param>
     public static void AddSoul(GameObject soul, float alpha) => GhostSoul.Add(soul, alpha);
-
-    /// <summary>Donne son apparence à une trace du Ninja (un tas de feuilles) et rend de quoi la teinter.</summary>
-    /// <param name="trace">Objet de la trace, déjà placé par l'appelant.</param>
-    /// <param name="x">Position de la trace sur la carte : le tas en est tiré, le même chez tous.</param>
-    /// <param name="y">Position de la trace sur la carte.</param>
-    /// <param name="sentFromHere">Vrai chez le joueur qui a envoyé la trace (le Ninja).</param>
-    public static ITintedView AddNinjaTrace(GameObject trace, float x, float y, bool sentFromHere) =>
-        LeafHeap.Add(trace, x, y, sentFromHere, new[] { FirstLeafImage.LoadAsset(), SecondLeafImage.LoadAsset() });
 
     // Image d'artiste, montrée à la place de l'image d'origine du même nom.
     private static LoadableAsset<Sprite> Load(string name, float pixelsPerUnit) => LoadLike(name, name, pixelsPerUnit);

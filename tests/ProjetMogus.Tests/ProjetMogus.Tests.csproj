@@ -82,8 +82,8 @@
     <Compile Include="..\..\Features\Online\ModdedRegionRules.cs" Link="Mod\ModdedRegionRules.cs" />
     <Compile Include="..\..\Journal\EventContainerRules.cs" Link="Mod\EventContainerRules.cs" />
     <Compile Include="..\..\Ui\Visuals\ImageFrame.cs" Link="Mod\ImageFrame.cs" />
-    <!-- Règles de la version artistes : testées quelle que soit la version compilée. -->
+    <Compile Include="..\..\Features\Roles\Ninja\LeafHeapRules.cs" Link="Mod\LeafHeapRules.cs" />
+    <!-- Mesures de la version artistes : testées quelle que soit la version compilée. -->
     <Compile Include="..\..\Editions\Artistes\OriginalFrames.cs" Link="Mod\OriginalFrames.cs" />
-    <Compile Include="..\..\Editions\Artistes\LeafHeapRules.cs" Link="Mod\LeafHeapRules.cs" />
   </ItemGroup>
 </Project>

@@ -71,7 +71,6 @@ public static class OriginalFrames
         ["Reparer"] = new ImageFrame(112, 112, 88, 88, 1f, -1f),
         ["Sang"] = new ImageFrame(48, 36, 41, 26, 0.5f, -3f),
         ["TirSherif"] = new ImageFrame(112, 112, 111, 111, 0.5f, -0.5f),
-        ["TraceNinja"] = new ImageFrame(240, 140, 212, 122, 5f, -2f),
         ["Trainer"] = new ImageFrame(112, 112, 100, 97, 3f, -3.5f),
         ["Traquer"] = new ImageFrame(112, 112, 75, 99, 0.5f, -1.5f),
         ["TraquerCorps"] = new ImageFrame(112, 112, 97, 97, 0.5f, -0.5f),
