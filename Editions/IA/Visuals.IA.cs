@@ -74,13 +74,18 @@ public static partial class Visuals
     public static Sprite? VentSymbol(Color color) =>
         VentShape.CreateVent(VentSymbolWidth, VentSymbolHeight, 1f, color);
 
-    /// <summary>Donne son apparence à l'âme du Médium : une image fixe, à cette opacité.</summary>
+    /// <summary>
+    /// Image de secours de l'âme du Médium, si le fantôme animé du jeu ne peut pas être montré :
+    /// l'image fixe d'origine, comme avant. Rend ce qui a été posé, pour le journal.
+    /// </summary>
     /// <param name="soul">Objet de l'âme, déjà placé et mis à l'échelle par l'appelant.</param>
-    public static void AddSoul(GameObject soul, float alpha)
+    /// <param name="alpha">Opacité de l'âme.</param>
+    public static string? AddSpareSoul(GameObject soul, float alpha)
     {
         var renderer = soul.AddComponent<SpriteRenderer>();
         renderer.sprite = SoulImage.LoadAsset();
         renderer.color = new Color(1f, 1f, 1f, alpha);
+        return "image fixe d'origine de la version OG";
     }
 
     /// <summary>

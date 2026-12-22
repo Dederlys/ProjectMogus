@@ -1,30 +1,32 @@
 using System;
 using System.Collections.Generic;
 using PowerTools;
-using ProjetMogus.Features.Roles.Medium;
+using ProjetMogus.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ProjetMogus.Editions.Artistes;
+namespace ProjetMogus.Features.Roles.Medium;
 
 /// <summary>
-/// Âme du Médium de la version artistes : le fantôme du jeu, animé comme celui d'un joueur mort
-/// (choix de l'utilisateur, 20 décembre 2026). Rien n'est embarqué : c'est une copie, faite
-/// pendant la partie, du corps du modèle de joueur du jeu, à qui on fait jouer l'animation des
-/// fantômes.
+/// Âme du Médium : le fantôme du jeu, animé comme celui d'un joueur mort. Rien n'est embarqué :
+/// c'est une copie, faite pendant la partie, du corps d'un joueur, à qui on fait jouer
+/// l'animation des fantômes. La même dans les deux versions du mod (choix de l'utilisateur,
+/// 22 décembre 2026, après l'avoir vue en jeu : « une image animée semble beaucoup plus vivante
+/// qu'une image fixe »), à la taille qu'avait l'âme d'origine.
 /// </summary>
 /// <remarks>
 /// Le fantôme est pâle et le même pour toutes les âmes : à la couleur de la victime, il dirait
-/// au Médium qui est mort là avant qu'il n'interroge l'âme, ce que l'âme de la version IA ne dit
-/// pas. Taille, opacité et envol restent ceux de l'appelant (<c>MediumState</c>) : le fantôme est
-/// posé dans l'objet de l'âme, haut comme le corps de l'âme d'origine et à sa place.
+/// au Médium qui est mort là avant qu'il n'interroge l'âme. Taille, opacité et envol restent ceux
+/// de l'appelant (<c>MediumState</c>) : le fantôme est posé dans l'objet de l'âme, son corps haut
+/// comme celui de l'âme d'origine et à sa place.
 /// Le corps est pris au joueur local, dont le jeu a tout préparé ; à défaut, au modèle de joueur
 /// du jeu. Le modèle seul ne suffit pas : le jeu ne remplit plusieurs de ses liens (physique,
 /// forme du corps en cours) qu'à l'éveil d'un joueur, et le 22 décembre 2026 l'âme ne se voyait
 /// pas du tout pour cette raison.
-/// Si la copie animée échoue, le fantôme est montré en image fixe ; à défaut, avec l'image du
-/// bouton « Hanter », celle du bouton « Interroger ». Si tout manque, l'âme n'a pas d'image, une
-/// ligne d'erreur dit ce qui manquait, et le bouton « Interroger » s'allume quand même à sa portée.
+/// Si la copie animée échoue, le fantôme est montré en image fixe ; à défaut, avec l'image de
+/// secours de la version compilée (<see cref="Visuals.AddSpareSoul"/>). Si tout manque, l'âme n'a
+/// pas d'image, une ligne d'erreur dit ce qui manquait, et le bouton « Interroger » s'allume
+/// quand même à sa portée.
 /// </remarks>
 internal static class GhostSoul
 {
@@ -75,6 +77,22 @@ internal static class GhostSoul
         try
         {
             if (AddStill(soul, alpha)) return;
+
+            var spare = Visuals.AddSpareSoul(soul, alpha);
+            if (spare != null)
+            {
+                if (!_logged)
+                {
+                    _logged = true;
+                    ProjetMogusPlugin.Logger.LogWarning(
+                        $"Médium : fantôme du jeu indisponible, âme montrée par l'image de secours ({spare}). " +
+                        $"Ce qui manquait : {(Missing.Count > 0 ? string.Join(" ; ", Missing) : "rien de noté")}.");
+                }
+
+                return;
+            }
+
+            Missing.Add("pas d'image de secours");
         }
         catch (Exception exception)
         {
@@ -152,7 +170,7 @@ internal static class GhostSoul
 
         var still = StillSprite(model, name);
         Dress(renderer, alpha);
-        Place(holder.transform, still != null ? still : renderer.sprite, GhostBodyShare);
+        Place(holder.transform, still != null ? still : renderer.sprite);
 
         copy.SetActive(true);
         holder.SetActive(true);
@@ -164,63 +182,45 @@ internal static class GhostSoul
             var size = still != null ? still.bounds.size : Vector3.zero;
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Médium : âme montrée par le fantôme animé du jeu (copie du corps « {source.name} », pris au {name}, animation « {clip.name} »), " +
-                $"pâle et le même pour toutes les âmes ; image de référence de {size.x:0.00} x {size.y:0.00}, échelle {holder.transform.localScale.y:0.00} dans l'âme" +
+                $"pâle et le même pour toutes les âmes ; image de référence de {size.x:0.00} x {size.y:0.00} dont le corps prend {GhostBodyShare:0.00} de la hauteur, " +
+                $"échelle {holder.transform.localScale.y:0.00} dans l'âme pour un corps haut comme celui de l'âme d'origine ({MediumRules.SoulDrawnHeight:0.00})" +
                 (removed.Count > 0 ? $" ; retiré de la copie : {string.Join(", ", removed)}." : "."));
         }
 
         return true;
     }
 
-    // Secours : le fantôme en image fixe, avec la matière du corps des joueurs (c'est elle qui
-    // colore) ; à défaut, l'image du bouton « Hanter », déjà celle du bouton « Interroger ».
+    // Secours : le fantôme en image fixe, avec la matière du corps des joueurs (c'est elle qui colore).
     private static bool AddStill(GameObject soul, float alpha)
     {
-        Sprite? still = null;
-        Material? material = null;
-        var from = string.Empty;
-        var bodyShare = GhostBodyShare;
         foreach (var (name, model) in Models())
         {
-            still = StillSprite(model, name);
+            var still = StillSprite(model, name);
             if (still == null) continue;
 
             var body = Body(model, name);
             var renderer = body != null ? body.BodySprite : null;
-            material = renderer != null ? renderer.sharedMaterial : null;
-            from = $"fantôme « {still.name} » du {name}";
-            break;
-        }
+            var material = renderer != null ? renderer.sharedMaterial : null;
 
-        if (still == null)
-        {
-            still = GameImages.Ghost();
-            if (still == null)
+            var holder = new GameObject("Fantome") { layer = soul.layer };
+            holder.transform.SetParent(soul.transform, false);
+            var image = holder.AddComponent<SpriteRenderer>();
+            image.sprite = still;
+            if (material != null) image.sharedMaterial = material;
+
+            Dress(image, alpha);
+            Place(holder.transform, still);
+
+            if (!_logged)
             {
-                Missing.Add("image du bouton « Hanter » introuvable");
-                return false;
+                _logged = true;
+                ProjetMogusPlugin.Logger.LogInfo($"Médium : âme montrée par le fantôme du jeu en image fixe (fantôme « {still.name} » du {name}), pâle et le même pour toutes les âmes.");
             }
 
-            from = $"image « {still.name} » du bouton « Hanter »";
-            // Cette image-là n'a pas d'ombre sous le fantôme.
-            bodyShare = 1f;
+            return true;
         }
 
-        var holder = new GameObject("Fantome") { layer = soul.layer };
-        holder.transform.SetParent(soul.transform, false);
-        var image = holder.AddComponent<SpriteRenderer>();
-        image.sprite = still;
-        if (material != null) image.sharedMaterial = material;
-
-        Dress(image, alpha);
-        Place(holder.transform, still, bodyShare);
-
-        if (!_logged)
-        {
-            _logged = true;
-            ProjetMogusPlugin.Logger.LogInfo($"Médium : âme montrée par le fantôme du jeu en image fixe ({from}), pâle et le même pour toutes les âmes.");
-        }
-
-        return true;
+        return false;
     }
 
     // Le joueur local d'abord : le jeu a rempli tous ses liens. Le modèle de joueur ensuite.
@@ -339,14 +339,14 @@ internal static class GhostSoul
     // Dans l'objet de l'âme, l'image d'origine avait un corps haut de SoulDrawnHeight, dont le
     // milieu était SoulBodyBelowCenter sous le centre : le corps du fantôme prend cette hauteur et
     // cette place. Son ombre, au bas de l'image, dépasse dessous comme l'auréole dépassait dessus.
-    private static void Place(Transform holder, Sprite? reference, float bodyShare)
+    private static void Place(Transform holder, Sprite? reference)
     {
         var bounds = reference != null ? reference.bounds : new Bounds(Vector3.zero, Vector3.one);
-        var body = bounds.size.y * bodyShare;
+        var body = bounds.size.y * GhostBodyShare;
         var scale = body > 0f ? MediumRules.SoulDrawnHeight / body : 1f;
         holder.localScale = new Vector3(scale, scale, 1f);
         // Milieu du corps : au-dessus du milieu de l'image, de la moitié de la place de l'ombre.
-        var bodyCenter = bounds.center.y + (bounds.size.y * (1f - bodyShare) / 2f);
+        var bodyCenter = bounds.center.y + (bounds.size.y * (1f - GhostBodyShare) / 2f);
         // L'image est retournée (Dress) : son centre est de l'autre côté de son point d'attache.
         holder.localPosition = new Vector3(bounds.center.x * scale, -MediumRules.SoulBodyBelowCenter - (bodyCenter * scale), 0f);
     }

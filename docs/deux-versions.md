@@ -4,14 +4,14 @@ Décision de l'utilisateur du 22 décembre 2026. Le mod sort en deux DLL faites 
 
 | Version | Nom affiché | Contenu | Pour qui |
 |---|---|---|---|
-| **IA** (défaut) | **OG** | Les images et la mélodie d'origine, faites par IA. Même affichage qu'avant la séparation, sauf la trace du Ninja (tas de feuilles commun). | PC |
+| **IA** (défaut) | **OG** | Les images et la mélodie d'origine, faites par IA. Même affichage qu'avant la séparation, sauf la trace du Ninja (tas de feuilles) et l'âme du Médium (fantôme animé du jeu), communes aux deux versions. | PC |
 | **Artistes** | **Starlight** | Images d'artistes sous licence libre et images lues dans le jeu. Aucune image ni son fait par IA. | Starlight, qui refuse l'art fait par IA |
 
 Noms choisis par l'utilisateur le 22 décembre 2026 : « OG », comme original, et « Starlight ». Ce sont les noms que voit le joueur ; les dossiers, la propriété de compilation et les scripts gardent `IA` et `Artistes`.
 
 Les deux portent le même nom de fichier (`ProjetMogus.dll`), le même identifiant (`fr.projetmogus.mod`) et le même numéro : **elles jouent ensemble dans la même partie**. Le choix se fait à la compilation, jamais au lancement.
 
-État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; lignes de l'écran des rôles assombries en version artistes et versions renommées « OG » et « Starlight » (écrits le 22 décembre, pas encore vus en jeu) ; **essais en jeu commencés le 22 décembre** (`docs/essais-en-jeu.md`, V1 à V8) : tas de feuilles, flèches et bouton du Ninja vus en version artistes ; âme du Médium invisible ce jour-là, corrigée, à revoir.
+État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; lignes de l'écran des rôles assombries en version artistes et versions renommées « OG » et « Starlight » (écrits le 22 décembre, pas encore vus en jeu) ; **essais en jeu commencés le 22 décembre** (`docs/essais-en-jeu.md`, V1 à V8) : tas de feuilles, flèches et bouton du Ninja, écran des rôles et âme animée du Médium vus en version artistes ; taille de l'âme corrigée après mesure, à revoir.
 
 ## Fabriquer
 
@@ -52,7 +52,7 @@ Resources\IA\          58 images et Chagrin.wav d'origine (identiques à ceux de
 Resources\Artistes\    images d'artistes, Chagrin.wav (trompette), CREDITS.md
 Ui\Visuals\            catalogue commun des images et des sons (Visuals.cs), règle de taille (ImageFrame.cs, FittedImage.cs)
 Editions\IA\           morceau de Visuals de la version IA, symbole d'évent de secours
-Editions\Artistes\     morceau de Visuals de la version artistes, images lues dans le jeu, âme animée
+Editions\Artistes\     morceau de Visuals de la version artistes, images lues dans le jeu, couleurs des lignes de rôles
 docs\anciennes-images-ia\  images faites par IA qui ne servent plus à aucune version, gardées telles quelles (TraceNinja.png)
 ```
 
@@ -76,7 +76,7 @@ Les tests signalent un fichier absent de la version IA, un fichier inutilisé, e
 |---|---|---|
 | Boutons « Tirer » (Shérif) et « Voler » (Voleur) | `TirSherif`, `Voler` | image du bouton Tuer du jeu |
 | Bouton et icône du Médium | `Interroger` | fantôme du jeu en image fixe : l'image du bouton « Hanter » |
-| Âme sur la carte | `Ame` | fantôme animé du jeu (copie du corps du joueur local, animation des fantômes), pâle, même taille, même opacité, même envol ; replis : image fixe du fantôme, puis image du bouton « Hanter » |
+| Image de secours de l'âme (si le fantôme animé manque) | `Ame`, l'image fixe d'origine | fantôme du bouton « Hanter » |
 | Flèches (Traqueur, Vautour, Ninja) | `Fleche` | flèche de tâche du jeu, copiée en gris pour prendre la teinte de chaque rôle |
 | Bouton du Ninja | une image pour les deux états | `Ninja` (Marquer) et `NinjaAssassiner` |
 | Médecin | `Bouclier` partout | `Bouclier` au bouton, `IconeBouclier` au menu |
@@ -104,6 +104,14 @@ Les fichiers d'artistes n'ont ni la taille ni les marges des images d'origine (2
 - il est posé, en mémoire, sur une toile vide qui a le **cadre** de l'image d'origine, son centre décalé comme l'était celui du dessin d'origine. Le code qui lit la taille d'une image (`sprite.bounds` : bombe, boîte, repères de carte, boutons du haut, animation des Amoureux) trouve donc la même valeur dans les deux versions.
 
 Les mesures des images d'origine sont dans `Editions\Artistes\OriginalFrames.cs` ; la règle, dans `Ui\Visuals\ImageFrame.cs` (`ImageFitRules`), est testée. Le journal écrit une ligne par image à son premier usage.
+
+### Âme du Médium : commune aux deux versions
+
+Décision de l'utilisateur du 22 décembre 2026, après l'avoir vue en jeu : « une image animée semble beaucoup plus vivante qu'une image fixe », donc le fantôme animé du jeu dans les deux versions, **à la taille qu'avait l'âme de la version IA**.
+
+- Code : `Features\Roles\Medium\GhostSoul.cs`. Le fantôme est une copie, faite pendant la partie, du corps du joueur local, à qui on fait jouer l'animation des fantômes ; pâle et le même pour toutes les âmes (à la couleur de la victime, il dirait qui est mort là).
+- Taille : le **corps** du fantôme a la hauteur du corps de l'âme d'origine, soit la moitié d'un personnage (`MediumRules`). L'image du fantôme comprend l'ombre dessinée sous lui : son corps en prend 86 % (mesuré sur une capture du 22 décembre, 62 points sur 72).
+- Replis : image fixe du fantôme ; puis l'image de secours de la version (`Ame.png` en version IA, le fantôme du bouton « Hanter » en version artistes) ; le journal dit ce qui manquait.
 
 ### Tas de feuilles du Ninja : commun aux deux versions
 

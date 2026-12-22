@@ -136,7 +136,7 @@ public static class MediumState
     }
 
     // Une âme pâle, à l'endroit de la mort, juste derrière les joueurs, haute comme la moitié
-    // d'un personnage. Son apparence vient de Visuals.AddSoul ; place, taille et opacité d'ici.
+    // d'un personnage. Son apparence vient de GhostSoul (le fantôme animé du jeu) ; place, taille et opacité d'ici.
     private static GameObject MakeSoul(Vector2 position)
     {
         var scale = MediumRules.SoulScale(MediumRules.CrewmateHeight, MediumRules.SoulDrawnHeight);
@@ -152,7 +152,7 @@ public static class MediumState
                 $"(moitié d'un personnage, compté {MediumRules.CrewmateHeight:0.00}), auréole au-dessus, centre de l'image à {offset:0.00} du point de la mort.");
         }
 
-        Visuals.AddSoul(soul, MediumRules.SoulAlpha);
+        GhostSoul.Add(soul, MediumRules.SoulAlpha);
         return soul;
     }
 

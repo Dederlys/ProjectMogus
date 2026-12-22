@@ -1,6 +1,7 @@
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Editions.Artistes;
 using ProjetMogus.Features.Roles.Engineer;
+using ProjetMogus.Features.Roles.Medium;
 using ProjetMogus.Localization;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace ProjetMogus.Ui;
 /// montré à la place de l'image d'origine du même nom (<see cref="FittedImage"/>). Ce qui change
 /// par rapport à la version IA, au-delà des fichiers :
 /// boutons « Tirer » et « Voler » avec l'image du bouton Tuer du jeu ; Médium avec le fantôme du
-/// jeu (fixe au bouton et au menu, animé pour les âmes) ; flèches avec la flèche de tâche du jeu ;
+/// jeu, en image fixe, au bouton et au menu ; flèches avec la flèche de tâche du jeu ;
 /// deux images pour le bouton du Ninja ; une icône de menu à
 /// part pour le Médecin ; les boîtes du Farceur sur sa carte avec l'image de son bouton ; pas de
 /// symbole d'évent de secours ; lignes de l'écran des rôles assombries, texte presque blanc.
@@ -81,9 +82,30 @@ public static partial class Visuals
     /// </summary>
     public static Sprite? VentSymbol(Color color) => null;
 
-    /// <summary>Donne son apparence à l'âme du Médium : le fantôme animé du jeu, à cette opacité.</summary>
+    /// <summary>
+    /// Image de secours de l'âme du Médium, si le fantôme animé du jeu ne peut pas être montré :
+    /// le fantôme du bouton « Hanter », déjà celui du bouton « Interroger ». Rend ce qui a été
+    /// posé, pour le journal, ou nul si cette image manque aussi.
+    /// </summary>
     /// <param name="soul">Objet de l'âme, déjà placé et mis à l'échelle par l'appelant.</param>
-    public static void AddSoul(GameObject soul, float alpha) => GhostSoul.Add(soul, alpha);
+    /// <param name="alpha">Opacité de l'âme.</param>
+    public static string? AddSpareSoul(GameObject soul, float alpha)
+    {
+        var ghost = GameImages.Ghost();
+        if (ghost == null) return null;
+
+        // Haute comme le corps de l'âme d'origine, et à sa place dans l'objet de l'âme.
+        var holder = new GameObject("Fantome") { layer = soul.layer };
+        holder.transform.SetParent(soul.transform, false);
+        var bounds = ghost.bounds;
+        var scale = bounds.size.y > 0f ? MediumRules.SoulDrawnHeight / bounds.size.y : 1f;
+        holder.transform.localScale = new Vector3(scale, scale, 1f);
+        holder.transform.localPosition = new Vector3(-bounds.center.x * scale, -MediumRules.SoulBodyBelowCenter - (bounds.center.y * scale), 0f);
+        var renderer = holder.AddComponent<SpriteRenderer>();
+        renderer.sprite = ghost;
+        renderer.color = new Color(1f, 1f, 1f, alpha);
+        return $"fantôme « {ghost.name} » du bouton « Hanter »";
+    }
 
     /// <summary>
     /// Vrai : les lignes de l'écran des rôles sont assombries et leur texte éclairci, parce que
