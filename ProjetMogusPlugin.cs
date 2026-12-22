@@ -64,16 +64,25 @@ public class ProjetMogusPlugin : BasePlugin, IMiraPlugin
         Logger.LogInfo("Tirages des rôles et des modificateurs : pris par le mod (interrupteurs publics de MiraAPI éteints).");
     }
 
-    // Une ligne par langue du mod, dont une seule s'affiche : Reactor garde le texte donné ici,
+    // Une ligne par nom de version, dont une seule s'affiche : Reactor garde le texte donné ici,
     // mais demande à chaque affichage si la ligne doit se montrer. Le numéro reste seul à sa
     // place : Reactor le compare d'un joueur à l'autre, la version des images n'y entre pas.
+    // Le même nom dans plusieurs langues (« OG », « Starlight ») ne s'enregistre qu'une fois :
+    // Reactor refuse un nom déjà pris et l'écrit en erreur au journal.
     private static void RegisterCredits()
     {
+        var languagesOf = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<MiraAPI.Translation.MiraLanguage>>();
         foreach (var (language, edition) in Texts.InEveryLanguage(Ui.Visuals.EditionTextKey))
         {
-            var shownIn = language;
+            if (!languagesOf.TryGetValue(edition, out var languages)) languagesOf[edition] = languages = new();
+            languages.Add(language);
+        }
+
+        foreach (var (edition, languages) in languagesOf)
+        {
+            var shownIn = languages;
             ReactorCredits.Register($"Projet Mogus ({edition})", Version, false,
-                location => location == ReactorCredits.Location.MainMenu && Texts.ShownLanguage(Ui.Visuals.EditionTextKey) == shownIn);
+                location => location == ReactorCredits.Location.MainMenu && shownIn.Contains(Texts.ShownLanguage(Ui.Visuals.EditionTextKey)));
         }
     }
 }
