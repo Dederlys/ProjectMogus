@@ -51,9 +51,17 @@ dotnet build ProjetMogus.csproj -c Release -p:AmongUs="<folder containing BepInE
 # Check Android compatibility
 dotnet build ProjetMogus.csproj -c Release -p:GameLibs=Android
 
-# Run the unit tests, without the game
-dotnet run -c Release --project tests/ProjetMogus.Tests
+# Build the artists' art version (default: IA, the original AI-made art)
+dotnet build ProjetMogus.csproj -c Release -p:Edition=Artistes
+
+# Build both versions, then run the unit tests, without the game
+powershell -ExecutionPolicy Bypass -File .\tester.ps1
+
+# Make both versions and check their artwork
+powershell -ExecutionPolicy Bypass -File .\outils\fabriquer-versions.ps1
 ```
+
+The DLL goes to `bin\Release\IA\` or `bin\Release\Artistes\`. Both versions can play together: see [docs/deux-versions.md](docs/deux-versions.md) (in French).
 
 Code comments and the documents in this repository are in French.
 
@@ -70,8 +78,11 @@ Projet Mogus owes a lot to the Among Us modding community.
 - Better Other Roles again, for the ideas behind the changes to The Skeld.
 
 **Sounds**
-- The Trapper's trap sound (`Resources/PiegeLoup.wav`) is the `trapperTrap` file from Better Other Roles, inherited from The Other Roles (GPL-3.0), converted to 16-bit WAV. According to their credits list, it is made of two Freesound clips released under CC0 1.0: [Karabiner_Click_04.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457454/) by Rudmer_Rotteveel and [Steel Spring Bear Trap](https://freesound.org/people/fractionalist/sounds/644245/) by fractionalist.
-- The Lovers' grief sound (`Resources/Chagrin.wav`) is home-made: a short music-box melody computed by `docs/propositions/chagrin-son.ps1`, with no recording involved.
+- The Trapper's trap sound (`Resources/Commun/PiegeLoup.wav`) is the `trapperTrap` file from Better Other Roles, inherited from The Other Roles (GPL-3.0), converted to 16-bit WAV. According to their credits list, it is made of two Freesound clips released under CC0 1.0: [Karabiner_Click_04.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457454/) by Rudmer_Rotteveel and [Steel Spring Bear Trap](https://freesound.org/people/fractionalist/sounds/644245/) by fractionalist.
+- The Lovers' grief sound of the "AI" build (`Resources/IA/Chagrin.wav`) is home-made: a short music-box melody computed by `docs/propositions/chagrin-son.ps1`, with no recording involved.
+
+**Artwork**
+- The mod comes in two builds made from the same code, which can play together: one with its original, AI-made artwork; the other, for Starlight, with freely licensed artwork by artists ([game-icons.net](https://game-icons.net), [OpenMoji](https://openmoji.org), Twemoji, Material Design Icons) and images read from the game. Authors, licences and changes: [Resources/Artistes/CREDITS.md](Resources/Artistes/CREDITS.md) (in French, with an English summary). How it works: [docs/deux-versions.md](docs/deux-versions.md) (in French).
 
 **Technical references**
 - [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) and [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).

@@ -10,6 +10,11 @@ namespace ProjetMogus.Ui;
 /// affichées exactement comme avant la séparation en deux versions (mêmes fichiers, même
 /// chargement par MiraAPI, mêmes densités).
 /// </summary>
+/// <remarks>
+/// Aucune classe n'est déclarée dans ce morceau : elle s'intercalerait parmi les classes communes
+/// et changerait leur ordre dans la DLL, que MiraAPI suit pour numéroter. Les classes propres à
+/// la version vont dans l'espace de noms <c>ProjetMogus.Editions</c>.
+/// </remarks>
 public static partial class Visuals
 {
     /// <summary>Nom court de cette version, pour le journal.</summary>
@@ -105,21 +110,4 @@ public static partial class Visuals
     // Chargement d'origine : celui de MiraAPI, à la densité demandée.
     private static LoadableAsset<Sprite> Load(string name, float pixelsPerUnit) =>
         new LoadableResourceAsset(ResourceName(name + ".png"), ModAssembly, pixelsPerUnit);
-
-    private sealed class SingleImage : ITintedView
-    {
-        private readonly SpriteRenderer _renderer;
-
-        public SingleImage(SpriteRenderer renderer) => _renderer = renderer;
-
-        public void SetColor(Color color)
-        {
-            if (_renderer != null) _renderer.color = color;
-        }
-
-        // Rien d'autre que l'image elle-même, qui part avec son objet.
-        public void Release()
-        {
-        }
-    }
 }

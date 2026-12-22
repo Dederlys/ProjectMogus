@@ -10,7 +10,15 @@ param(
 
 $racine = (Resolve-Path "$PSScriptRoot\..\..\..").Path
 $installee = "$Profil\BepInEx\plugins\ProjetMogus.dll"
-$compilee = "$racine\bin\Release\net6.0\ProjetMogus.dll"
+# Le mod sort en deux versions (images IA ou images d'artistes), chacune compilee dans son dossier :
+# la DLL du profil dit laquelle elle est dans son nom de produit, "ProjetMogus (IA)" par exemple.
+$edition = 'IA'
+if (Test-Path $installee) {
+    $produit = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($installee).ProductName
+    if ($produit -match '\((IA|Artistes)\)') { $edition = $Matches[1] }
+}
+$autre = if ($edition -eq 'IA') { 'Artistes' } else { 'IA' }
+$compilee = "$racine\bin\Release\$edition\ProjetMogus.dll"
 $journal = "$Profil\BepInEx\LogOutput.log"
 $problemes = @()
 
@@ -26,13 +34,13 @@ if (-not $problemes) {
     $ha = (Get-FileHash $a.FullName -Algorithm SHA256).Hash
     $hb = (Get-FileHash $b.FullName -Algorithm SHA256).Hash
     $numero = ([System.Diagnostics.FileVersionInfo]::GetVersionInfo($a.FullName).ProductVersion -split '\+')[0]
-    "Profil    : $numero, $($a.LastWriteTime), $($ha.Substring(0, 8))"
+    "Profil    : $numero, images $edition, $($a.LastWriteTime), $($ha.Substring(0, 8))"
     "Compilee  : $($b.LastWriteTime), $($hb.Substring(0, 8))"
     if ($ha -ne $hb) { $problemes += 'la DLL du profil differe de la derniere compilation' }
 
     # 3. Sources plus recentes que la compilation
     $recentes = Get-ChildItem $racine -Recurse -File -Include *.cs, *.csproj, *.json, *.png, *.wav, *.resx |
-        Where-Object { $_.FullName -notmatch '\\(obj|bin|livrable|tests|beta-tests|docs|\.git|\.claude)\\' -and $_.LastWriteTime -gt $b.LastWriteTime }
+        Where-Object { $_.FullName -notmatch '\\(obj|bin|livrable|tests|beta-tests|docs|\.git|\.claude)\\' -and $_.FullName -notmatch "\\(Resources|Editions)\\$autre\\" -and $_.LastWriteTime -gt $b.LastWriteTime }
     if ($recentes) {
         $problemes += "$(@($recentes).Count) source(s) plus recente(s) que la compilation"
         $recentes | Select-Object -First 10 | ForEach-Object { "  source recente : $($_.FullName.Substring($racine.Length + 1)) ($($_.LastWriteTime))" }

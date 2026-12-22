@@ -6,8 +6,15 @@ namespace ProjetMogus.Tests;
 /// <summary>Lance tous les tests et sort avec le nombre d'échecs comme code de retour.</summary>
 public static class Program
 {
-    public static int Main()
+    public static int Main(string[] args)
     {
+        // Contrôle des ressources d'une DLL, pour outils\fabriquer-versions.ps1 :
+        //   dotnet run ... -- --controle-version <IA|Artistes> [chemin de la DLL]
+        if (args.Length >= 2 && args[0] == "--controle-version")
+        {
+            return EditionCheck.Run(args[1], args.Length >= 3 ? args[2] : null);
+        }
+
         var tests = new List<(string Name, Action Run)>();
         MapPickerTests.Register(tests);
         KeyLabelsTests.Register(tests);
@@ -65,6 +72,10 @@ public static class Program
         MapSettingsCopyRuleTests.Register(tests);
         GhostZoomAndFirstShieldTests.Register(tests);
         EventContainerRulesTests.Register(tests);
+        ImageFitRulesTests.Register(tests);
+        LeafHeapRulesTests.Register(tests);
+        VisualsTests.Register(tests);
+        EditionsDllTests.Register(tests);
 
         var failures = 0;
         foreach (var (name, run) in tests)

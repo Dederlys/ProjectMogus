@@ -19,6 +19,11 @@ namespace ProjetMogus.Ui;
 /// trace du Ninja en tas de feuilles ; deux images pour le bouton du Ninja ; une icône de menu à
 /// part pour le Médecin ; le Trappeur avec la même image au bouton et au menu ; les boîtes du
 /// Farceur sur sa carte avec l'image de son bouton ; pas de symbole d'évent de secours.
+/// <para>
+/// Aucune classe n'est déclarée dans ce morceau : elle s'intercalerait parmi les classes communes
+/// et changerait leur ordre dans la DLL, que MiraAPI suit pour numéroter. Les classes propres à
+/// la version vont dans l'espace de noms <c>ProjetMogus.Editions</c>.
+/// </para>
 /// </remarks>
 public static partial class Visuals
 {

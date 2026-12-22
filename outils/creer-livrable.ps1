@@ -3,7 +3,10 @@
 # ProjetMogus compilé à neuf, scripts d'installation / désinstallation / envoi des journaux.
 #   powershell -ExecutionPolicy Bypass -File .\outils\creer-livrable.ps1
 #   … -PdfSeul : seulement la procédure en PDF, dans livrable\ (quelques secondes, sans tests ni compilation).
+#   … -Version Artistes : le livrable avec la version aux images d'artistes (défaut : IA, les images d'origine).
+#     Son nom finit alors par « -artistes », et il n'est pas créé s'il manque une image à la DLL.
 param(
+    [ValidateSet('IA', 'Artistes')][string]$Version = 'IA',
     [string]$Profil = "$env:APPDATA\Thunderstore Mod Manager\DataFolder\AmongUs\profiles\Default",
     [string]$Jeu = 'C:\Program Files (x86)\Steam\steamapps\common\Among Us',
     [switch]$SansTests,
@@ -49,10 +52,13 @@ if (-not $SansTests -and -not $PdfSeul) {
     if ($LASTEXITCODE -ne 0) { throw 'Des tests ont échoué : livrable non créé.' }
 }
 if (-not $PdfSeul) {
-    & $dotnetExe build (Join-Path $projet 'ProjetMogus.csproj') -c Release -nologo -v minimal
+    & $dotnetExe build (Join-Path $projet 'ProjetMogus.csproj') -c Release -nologo -v minimal "-p:Edition=$Version"
     if ($LASTEXITCODE -ne 0) { throw 'Échec de la compilation.' }
+    # Ressources de la DLL : celles que le code de cette version demande, toutes, et rien d'autre.
+    & $dotnetExe run -c Release --project (Join-Path $projet 'tests\ProjetMogus.Tests') -- --controle-version $Version
+    if ($LASTEXITCODE -ne 0) { throw "La DLL de la version $Version n'est pas conforme (liste ci-dessus) : livrable non créé." }
 }
-$dllMod = Join-Path $projet 'bin\Release\net6.0\ProjetMogus.dll'
+$dllMod = Join-Path $projet "bin\Release\$Version\ProjetMogus.dll"
 
 $version = ([xml](Get-Content (Join-Path $projet 'ProjetMogus.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 # Le numéro annoncé par le mod (BepInEx, Reactor) est écrit à part dans ProjetMogusPlugin.cs : Reactor
@@ -112,7 +118,8 @@ $octetsJeu = (Get-ChildItem $Jeu -Recurse -File | Measure-Object Length -Sum).Su
 $tailleGo = ([math]::Ceiling($octetsJeu / 1GB * 2) / 2).ToString([Globalization.CultureInfo]::GetCultureInfo('fr-FR'))
 
 # 3. Assemblage.
-$nom = "ProjetMogus-testeur-$version"
+# Le livrable de la version IA garde son nom ; celui de la version artistes dit ce qu'il est.
+$nom = "ProjetMogus-testeur-$version" + $(if ($Version -eq 'Artistes') { '-artistes' } else { '' })
 $sortie = Join-Path $projet 'livrable'
 $dossier = Join-Path $sortie $nom
 if (Test-Path $dossier) { Remove-Item $dossier -Recurse -Force }
@@ -254,4 +261,4 @@ Copy-Item $dossierPresets $sortie -Recurse
 Write-Host ''
 Write-Host "Procédure : $(Join-Path $sortie (Split-Path $pdf -Leaf))" -ForegroundColor Green
 Write-Host "Livrable : $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) Mo)" -ForegroundColor Green
-Write-Host "  ProjetMogus $version, jeu $versionJeu, BepInEx $versionBepInEx, Reactor $versionReactor, MiraAPI $versionMira"
+Write-Host "  ProjetMogus $version (images : $Version), jeu $versionJeu, BepInEx $versionBepInEx, Reactor $versionReactor, MiraAPI $versionMira"

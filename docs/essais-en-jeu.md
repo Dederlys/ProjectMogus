@@ -40,6 +40,26 @@ Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueur
 - [x] (B1.10 et B4.8, validés le 8 décembre) Même écran : pseudo blanc pour un vivant, gris pour un mort ; rôle à la couleur du rôle ; modificateurs entre parenthèses ; tâches « faites/total » en jaune (seul, sur la ligne de l'hôte uniquement, Voleur compris : les joueurs de test n'ont pas de tâches) ; vivants d'abord, morts ensuite.
 - [x] (sections faites du 5 au 14 décembre ; restent C1.5 et C1.7 pour le Farceur) Puis, dans cet ordre, les sections Devin maléfique, Voleur, Farceur et Poseur de bombe ci-dessous : ce sont les rôles les plus risqués.
 
+### Deux versions du mod (images IA, images d'artistes) — rien n'a encore été vu en jeu
+
+Installer la version voulue, jeu fermé : `lancer.ps1 -SansLancer` (IA) ou `lancer.ps1 -SansLancer -Version Artistes`. Tant qu'il manque des images à la version artistes, celles-là ne sont pas montrées et le journal dit « Image « … » : absente de cette DLL ». Détail : `docs/deux-versions.md`. Les trois premiers essais sont les plus risqués.
+
+- [ ] **V1. Version IA : rien n'a changé.** Page d'accueil : « Projet Mogus (images IA) » suivi du numéro. Une partie avec « Rôle » : deux ou trois boutons de rôle, une âme du Médium, une trace du Ninja, une flèche du Traqueur.
+  Regarder : tout comme en 0.1.13. Journal : « Version des images et des sons : IA ».
+- [ ] **V2. Version artistes : fantôme du jeu (Médium).** Page d'accueil : « Projet Mogus (images d'artistes) ». Hôte Médium, un joueur de test tué par un imposteur, puis une réunion.
+  Regarder : le bouton « Interroger » et l'icône du Médium dans l'onglet Rôles portent le fantôme du bouton « Hanter », à la taille des autres ; sur la carte, l'âme est un **fantôme animé**, pâle, à moitié transparent, **de la taille de l'ancienne âme**, au même endroit ; interrogée, elle s'envole comme avant. Journal : « Médium : âme montrée par le fantôme animé du jeu » (ou « en image fixe », ce qui serait un repli à signaler), « Images du jeu : bouton et icône du Médium avec le fantôme ».
+- [ ] **V3. Version artistes : sang.** Hôte portant le Sanglant, tué (ou tueur d'un Sanglant).
+  Regarder : gouttes **de la même taille qu'en version IA** (le fichier est carré, l'ancien ne l'était pas), même couleur, même durée. Journal : « Image « ProjetMogus.Resources.Sang.png » : fichier de 256 x 256, dessin de 241 x 156 ».
+- [ ] **V4. Version artistes : feuilles du Ninja** (dès que `Feuille1` et `Feuille2` sont là). Hôte Ninja : marquer, assassiner ; le refaire à plusieurs endroits.
+  Regarder : un tas de feuilles avec son ombre à la place de la trace, **de la taille de l'ancienne trace**, blanc ou gris très sombre selon la lumière, qui verdit et disparaît comme avant ; deux dispositions, à peu près une fois sur deux chacune ; le bouton montre « Marquer » puis « Assassiner » (deux images). Journal : « Ninja : trace en tas de feuilles, disposition … ».
+- [ ] **V5. Version artistes : images du jeu.** Shérif et Voleur : bouton avec l'image du bouton Tuer. Traqueur, Vautour, Ninja : flèches de bord d'écran avec la flèche des tâches, **à la couleur du rôle**, de la taille de l'ancienne.
+  Journal : « Images du jeu : boutons « Tirer » et « Voler » avec l'image », « Images du jeu : flèches du mod avec la flèche de tâche ».
+- [ ] **V6. Version artistes : tailles et places.** Passer les rôles en revue avec « Rôle », en comparant à des captures de la version IA : boutons (même taille, traits fins encore nets : katana, clé, urne), boutons « Rôle » et « Fin » en haut à droite, zoom et dézoom des fantômes, empreintes du Détective, bombe et boîte posées au sol, boîtes du Farceur sur sa carte (image du bouton), icônes des onglets Rôles et Modificateurs (le Médecin a deux boucliers différents, le Trappeur la même image au bouton et au menu), animation et son de trompette des Amoureux.
+- [ ] **V7. Évents sur la carte** (The Skeld, « Réseau d'évents étendu », carte ouverte dès les premières secondes de la partie).
+  Regarder : les évents s'affichent ; s'ils manquent un instant, ils arrivent sans rouvrir la carte. La version artistes n'a pas de symbole de secours.
+- [ ] **V8. Partie mêlée, à plusieurs** : un joueur en version IA, un autre en version artistes (PC ou téléphone sous Starlight).
+  Regarder : les deux entrent dans le même salon sans refus ; rôles, modificateurs et réglages identiques chez les deux (comparer l'écran de rôle et le résumé de fin) ; une trace du Ninja, du sang, des empreintes, une âme : au même endroit et aussi longtemps chez les deux ; deux joueurs en version artistes voient **le même** tas de feuilles (comparer deux captures).
+
 ### Tirage des rôles par camp (il sert à chaque partie)
 
 Le mod tire désormais lui-même les rôles à la place de MiraAPI. Garder « Rôle de l'hôte » sur Aléatoire et la case « Forcer le rôle d'un joueur de test » décochée, sauf au dernier essai ; 9 joueurs de test, 2 imposteurs.

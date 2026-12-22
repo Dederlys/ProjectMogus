@@ -31,7 +31,7 @@ public static class RoleTabTests
     {
         foreach (var language in new[] { "en_US", "fr_FR" })
         {
-            var descriptions = XDocument.Load(Path.Combine(Root(), "Resources", "Locale", $"{language}.xml")).Descendants("string")
+            var descriptions = XDocument.Load(Path.Combine(Root(), "Resources", "Commun", "Locale", $"{language}.xml")).Descendants("string")
                 .Where(text => Regex.IsMatch((string?)text.Attribute("name") ?? "", @"^ProjetMogus\.Role\.\w+\.Tab$")).ToList();
             Check.True(descriptions.Count >= 24, $"{language} : descriptions trouvées ({descriptions.Count})");
 

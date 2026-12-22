@@ -8,7 +8,7 @@ using System.Xml.Linq;
 namespace ProjetMogus.Tests;
 
 /// <summary>
-/// Cohérence des textes anglais et français du mod (Resources/Locale) avec le code : aucune
+/// Cohérence des textes anglais et français du mod (Resources/Commun/Locale) avec le code : aucune
 /// clé oubliée dans une langue, aucune clé utilisée sans texte, aucun texte orphelin.
 /// </summary>
 public static class LocalizationTests
@@ -90,7 +90,7 @@ public static class LocalizationTests
     /// <summary>Textes d'une langue, lus comme le fait MiraAPI : éléments « string » avec un attribut « name ».</summary>
     private static Dictionary<string, string> Load(string language)
     {
-        var path = Path.Combine(ProjectRoot(), "Resources", "Locale", language + ".xml");
+        var path = Path.Combine(ProjectRoot(), "Resources", "Commun", "Locale", language + ".xml");
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var element in XDocument.Load(path).Descendants("string"))
         {

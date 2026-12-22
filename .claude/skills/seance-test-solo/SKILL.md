@@ -20,7 +20,7 @@ Tout se fait depuis la racine du projet. Les deux scripts de ce dossier sont en 
 powershell -ExecutionPolicy Bypass -File .claude\skills\seance-test-solo\controle-version.ps1
 ```
 
-Le numéro ne suffit pas (le code change sans changer de numéro) : le script compare l'empreinte de la DLL du profil à celle de `bin\Release\net6.0`, cherche les sources plus récentes que la compilation, lit la version chargée dans `LogOutput.log` et dit si le jeu tourne.
+Le numéro ne suffit pas (le code change sans changer de numéro) : le script lit dans la DLL du profil laquelle des deux versions elle est (images IA ou images d'artistes), compare son empreinte à celle de `bin\Release\<version>`, cherche les sources plus récentes que la compilation, lit la version chargée dans `LogOutput.log` et dit si le jeu tourne.
 
 | Verdict | Quoi faire |
 |---|---|

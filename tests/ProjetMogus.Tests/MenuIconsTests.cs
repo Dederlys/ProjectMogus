@@ -6,26 +6,38 @@ using System.Text.RegularExpressions;
 
 namespace ProjetMogus.Tests;
 
-/// <summary>Icônes des onglets Rôles et Modificateurs : aucune image absente, aucun rôle ni modificateur oublié.</summary>
+/// <summary>
+/// Icônes des onglets Rôles et Modificateurs : aucun rôle ni modificateur oublié, chaque icône
+/// prise dans le catalogue des images (Visuals). Les fichiers eux-mêmes : VisualsTests.
+/// </summary>
 public static class MenuIconsTests
 {
     public static void Register(List<(string Name, Action Run)> tests)
     {
-        tests.Add(("Icônes du menu : chaque image existe", EveryImageExists));
+        tests.Add(("Icônes du menu : chaque icône vient du catalogue des images, sans doublon", EveryIconComesFromVisuals));
         tests.Add(("Icônes du menu : chaque rôle a la sienne", EveryRoleHasItsIcon));
         tests.Add(("Icônes du menu : chaque modificateur a la sienne", EveryModifierHasItsIcon));
     }
 
-    private static void EveryImageExists()
+    private static void EveryIconComesFromVisuals()
     {
-        var images = Regex.Matches(Icons(), "= Load\\(\"(\\w+)\"").Select(match => match.Groups[1].Value).ToList();
-        Check.True(images.Count > 0, "Aucune image trouvée dans MenuIcons.cs");
-
-        // Nom exact, majuscules comprises : c'est un nom de ressource, pas un chemin Windows.
-        var files = Directory.GetFiles(Path.Combine(Root(), "Resources"), "*.png").Select(Path.GetFileNameWithoutExtension).ToHashSet();
-        var missing = images.Where(image => !files.Contains(image)).ToList();
-        Check.True(missing.Count == 0, $"Images absentes de Resources : {string.Join(", ", missing)}");
+        var images = Regex.Matches(Icons(), @"LoadableAsset<Sprite> \w+ => Visuals\.(\w+);").Select(match => match.Groups[1].Value).ToList();
+        Check.True(images.Count >= 29, $"Icônes trouvées dans MenuIcons.cs : {images.Count}");
         Check.Equal(images.Count, images.Distinct().Count(), "Images différentes");
+        Check.True(!Icons().Contains("Resources"), "MenuIcons.cs ne nomme aucun fichier : c'est le rôle de Visuals");
+
+        // Chaque membre existe dans le catalogue commun, ou dans le morceau de chacune des deux versions.
+        var common = File.ReadAllText(Path.Combine(Root(), "Ui", "Visuals", "Visuals.cs"));
+        foreach (var image in images)
+        {
+            var declared = new Regex($@"LoadableAsset<Sprite> {image}\b");
+            if (declared.IsMatch(common)) continue;
+
+            foreach (var edition in EditionFiles.Editions)
+            {
+                Check.True(EditionFiles.EditionSources(edition).Any(file => declared.IsMatch(File.ReadAllText(file))), $"Visuals.{image} absent de la version {edition}");
+            }
+        }
     }
 
     private static void EveryRoleHasItsIcon()

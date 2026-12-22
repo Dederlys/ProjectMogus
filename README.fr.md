@@ -51,9 +51,17 @@ dotnet build ProjetMogus.csproj -c Release -p:AmongUs="<dossier contenant BepInE
 # Vérifier la compatibilité Android
 dotnet build ProjetMogus.csproj -c Release -p:GameLibs=Android
 
-# Lancer les tests unitaires, sans le jeu
-dotnet run -c Release --project tests/ProjetMogus.Tests
+# Compiler la version aux images d'artistes (défaut : IA, les images d'origine)
+dotnet build ProjetMogus.csproj -c Release -p:Edition=Artistes
+
+# Compiler les deux versions, puis lancer les tests unitaires, sans le jeu
+powershell -ExecutionPolicy Bypass -File .\tester.ps1
+
+# Fabriquer les deux versions et contrôler leurs images
+powershell -ExecutionPolicy Bypass -File .\outils\fabriquer-versions.ps1
 ```
+
+La DLL sort dans `bin\Release\IA\` ou `bin\Release\Artistes\`. Les deux versions jouent ensemble : voir [docs/deux-versions.md](docs/deux-versions.md).
 
 ## Inspirations et remerciements
 
@@ -68,8 +76,11 @@ Projet Mogus doit beaucoup à la communauté des mods d'Among Us.
 - Better Other Roles, encore, pour les idées de changements de The Skeld.
 
 **Sons**
-- Le bruit du piège du Trappeur (`Resources/PiegeLoup.wav`) est le fichier `trapperTrap` de Better Other Roles, hérité de The Other Roles (GPL-3.0), converti en WAV 16 bits. D'après leur liste de crédits, il est fait de deux sons Freesound placés en CC0 1.0 : [Karabiner_Click_04.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457454/) de Rudmer_Rotteveel et [Steel Spring Bear Trap](https://freesound.org/people/fractionalist/sounds/644245/) de fractionalist.
-- Le son du chagrin des Amoureux (`Resources/Chagrin.wav`) est fait maison : une petite mélodie de boîte à musique calculée par `docs/propositions/chagrin-son.ps1`, sans aucun enregistrement.
+- Le bruit du piège du Trappeur (`Resources/Commun/PiegeLoup.wav`) est le fichier `trapperTrap` de Better Other Roles, hérité de The Other Roles (GPL-3.0), converti en WAV 16 bits. D'après leur liste de crédits, il est fait de deux sons Freesound placés en CC0 1.0 : [Karabiner_Click_04.wav](https://freesound.org/people/Rudmer_Rotteveel/sounds/457454/) de Rudmer_Rotteveel et [Steel Spring Bear Trap](https://freesound.org/people/fractionalist/sounds/644245/) de fractionalist.
+- Le son du chagrin des Amoureux de la version « IA » (`Resources/IA/Chagrin.wav`) est fait maison : une petite mélodie de boîte à musique calculée par `docs/propositions/chagrin-son.ps1`, sans aucun enregistrement.
+
+**Images**
+- Le mod existe en deux versions faites du même code, qui jouent ensemble : l'une avec ses images d'origine, faites par IA ; l'autre, pour Starlight, avec des images d'artistes sous licence libre ([game-icons.net](https://game-icons.net), [OpenMoji](https://openmoji.org), Twemoji, Material Design Icons) et des images lues dans le jeu. Auteurs, licences et changements : [Resources/Artistes/CREDITS.md](Resources/Artistes/CREDITS.md). Fonctionnement : [docs/deux-versions.md](docs/deux-versions.md).
 
 **Références techniques**
 - [Town of Us Mira](https://github.com/AU-Avengers/TOU-Mira), [Town of Host](https://github.com/tukasa0001/TownOfHost), [LevelImposter](https://github.com/DigiWorm0/LevelImposter) et [Launchpad Reloaded](https://github.com/All-Of-Us-Mods/LaunchpadReloaded) (GPL-3.0).
