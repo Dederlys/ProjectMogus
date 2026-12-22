@@ -24,7 +24,7 @@ public static partial class Visuals
     /// <summary>Clé du texte qui nomme cette version sur la page d'accueil.</summary>
     public const string EditionTextKey = TextKeys.EditionAi;
 
-    private const string EditionDetails = "images et mélodie d'origine, faites par IA";
+    private const string EditionDetails = "« OG », comme original : images et mélodie d'origine, faites par IA";
 
     // Symbole d'évent de secours : hauteur de 1 unité, la taille réelle vient de l'échelle du repère.
     private const int VentSymbolWidth = 66;
@@ -81,6 +81,23 @@ public static partial class Visuals
         var renderer = soul.AddComponent<SpriteRenderer>();
         renderer.sprite = SoulImage.LoadAsset();
         renderer.color = new Color(1f, 1f, 1f, alpha);
+    }
+
+    /// <summary>
+    /// Faux : cette version garde les lignes de l'écran des rôles telles que MiraAPI les colore
+    /// (à la couleur du rôle), comme avant la séparation en deux versions.
+    /// </summary>
+    public static bool RestylesRoleLines => false;
+
+    /// <summary>Couleurs de la ligne d'un rôle sur l'écran des rôles. Ici, rien ne change : rend faux.</summary>
+    /// <param name="roleColor">Couleur du rôle.</param>
+    /// <param name="line">Fond de la ligne.</param>
+    /// <param name="text">Couleur du nom du rôle et de la roue dentée.</param>
+    public static bool RoleLineColors(Color roleColor, out Color line, out Color text)
+    {
+        line = roleColor;
+        text = roleColor;
+        return false;
     }
 
     // Chargement d'origine : celui de MiraAPI, à la densité demandée.

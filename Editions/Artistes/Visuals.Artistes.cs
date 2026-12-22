@@ -1,5 +1,6 @@
 using MiraAPI.Utilities.Assets;
 using ProjetMogus.Editions.Artistes;
+using ProjetMogus.Features.Roles.Engineer;
 using ProjetMogus.Localization;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace ProjetMogus.Ui;
 /// jeu (fixe au bouton et au menu, animé pour les âmes) ; flèches avec la flèche de tâche du jeu ;
 /// deux images pour le bouton du Ninja ; une icône de menu à
 /// part pour le Médecin ; les boîtes du Farceur sur sa carte avec l'image de son bouton ; pas de
-/// symbole d'évent de secours.
+/// symbole d'évent de secours ; lignes de l'écran des rôles assombries, texte presque blanc.
 /// <para>
 /// Aucune classe n'est déclarée dans ce morceau : elle s'intercalerait parmi les classes communes
 /// et changerait leur ordre dans la DLL, que MiraAPI suit pour numéroter. Les classes propres à
@@ -33,7 +34,7 @@ public static partial class Visuals
     /// <summary>Clé du texte qui nomme cette version sur la page d'accueil.</summary>
     public const string EditionTextKey = TextKeys.EditionArtists;
 
-    private const string EditionDetails = "images d'artistes et images lues dans le jeu, aucune image ni son fait par IA";
+    private const string EditionDetails = "« Starlight » : images d'artistes et images lues dans le jeu, aucune image ni son fait par IA";
 
     private static readonly LoadableAsset<Sprite> KillButtonImage = new GameImage(GameImages.KillButton);
     private static readonly LoadableAsset<Sprite> GhostImage = new GameImage(GameImages.Ghost);
@@ -83,6 +84,31 @@ public static partial class Visuals
     /// <summary>Donne son apparence à l'âme du Médium : le fantôme animé du jeu, à cette opacité.</summary>
     /// <param name="soul">Objet de l'âme, déjà placé et mis à l'échelle par l'appelant.</param>
     public static void AddSoul(GameObject soul, float alpha) => GhostSoul.Add(soul, alpha);
+
+    /// <summary>
+    /// Vrai : les lignes de l'écran des rôles sont assombries et leur texte éclairci, parce que
+    /// beaucoup d'icônes de cette version ont la couleur de leur rôle (<see cref="RoleLineColorRules"/>).
+    /// </summary>
+    public static bool RestylesRoleLines => true;
+
+    /// <summary>Couleurs de la ligne d'un rôle sur l'écran des rôles.</summary>
+    /// <param name="roleColor">Couleur du rôle.</param>
+    /// <param name="line">Fond de la ligne : la couleur du rôle, assombrie s'il le faut.</param>
+    /// <param name="text">Couleur du nom du rôle et de la roue dentée : presque blanche.</param>
+    public static bool RoleLineColors(Color roleColor, out Color line, out Color text)
+    {
+        // Le bleu de l'Ingénieur reste vif à la limite ordinaire : il a la sienne.
+        Color32 role = roleColor;
+        Color32 engineer = ModEngineerRole.Color;
+        var limit = role.r == engineer.r && role.g == engineer.g && role.b == engineer.b
+            ? RoleLineColorRules.SaturatedBlueMaxLuminance
+            : RoleLineColorRules.MaxLuminance;
+        var (lineRed, lineGreen, lineBlue) = RoleLineColorRules.Line(roleColor.r, roleColor.g, roleColor.b, limit);
+        var (textRed, textGreen, textBlue) = RoleLineColorRules.Text(roleColor.r, roleColor.g, roleColor.b);
+        line = new Color(lineRed, lineGreen, lineBlue, roleColor.a);
+        text = new Color(textRed, textGreen, textBlue, 1f);
+        return true;
+    }
 
     // Image d'artiste, montrée à la place de l'image d'origine du même nom.
     private static LoadableAsset<Sprite> Load(string name, float pixelsPerUnit) => LoadLike(name, name, pixelsPerUnit);

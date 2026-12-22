@@ -583,6 +583,6 @@
     <string name="ProjetMogus.Profiles.ReadOnly">Réglages d'origine, non modifiables. %save% crée un nouveau profil.</string>
     <string name="ProjetMogus.Profiles.Unsaved">Modifications non enregistrées.</string>
     <string name="ProjetMogus.Profiles.UpToDate">À jour.</string>
-    <string name="ProjetMogus.Edition.Ai">images IA</string>
-    <string name="ProjetMogus.Edition.Artists">images d'artistes</string>
+    <string name="ProjetMogus.Edition.Ai">OG</string>
+    <string name="ProjetMogus.Edition.Artists">Starlight</string>
 </resources>

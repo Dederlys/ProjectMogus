@@ -74,6 +74,7 @@ public static class Program
         EventContainerRulesTests.Register(tests);
         ImageFitRulesTests.Register(tests);
         LeafHeapRulesTests.Register(tests);
+        RoleLineColorRulesTests.Register(tests);
         VisualsTests.Register(tests);
         EditionsDllTests.Register(tests);
 

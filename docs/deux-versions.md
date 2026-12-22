@@ -2,14 +2,16 @@
 
 Décision de l'utilisateur du 22 décembre 2026. Le mod sort en deux DLL faites du même code, choisies **à la compilation** :
 
-| Version | Contenu | Pour qui |
-|---|---|---|
-| **IA** (défaut) | Les images et la mélodie d'origine, faites par IA. Même affichage qu'avant la séparation, sauf la trace du Ninja (tas de feuilles commun). | PC |
-| **Artistes** | Images d'artistes sous licence libre et images lues dans le jeu. Aucune image ni son fait par IA. | Starlight, qui refuse l'art fait par IA |
+| Version | Nom affiché | Contenu | Pour qui |
+|---|---|---|---|
+| **IA** (défaut) | **OG** | Les images et la mélodie d'origine, faites par IA. Même affichage qu'avant la séparation, sauf la trace du Ninja (tas de feuilles commun). | PC |
+| **Artistes** | **Starlight** | Images d'artistes sous licence libre et images lues dans le jeu. Aucune image ni son fait par IA. | Starlight, qui refuse l'art fait par IA |
+
+Noms choisis par l'utilisateur le 22 décembre 2026 : « OG », comme original, et « Starlight ». Ce sont les noms que voit le joueur ; les dossiers, la propriété de compilation et les scripts gardent `IA` et `Artistes`.
 
 Les deux portent le même nom de fichier (`ProjetMogus.dll`), le même identifiant (`fr.projetmogus.mod`) et le même numéro : **elles jouent ensemble dans la même partie**. Le choix se fait à la compilation, jamais au lancement.
 
-État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; **essais en jeu commencés le 22 décembre** (`docs/essais-en-jeu.md`, V1 à V8) : tas de feuilles, flèches et bouton du Ninja vus en version artistes ; âme du Médium invisible ce jour-là, corrigée, à revoir.
+État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; lignes de l'écran des rôles assombries en version artistes et versions renommées « OG » et « Starlight » (écrits le 22 décembre, pas encore vus en jeu) ; **essais en jeu commencés le 22 décembre** (`docs/essais-en-jeu.md`, V1 à V8) : tas de feuilles, flèches et bouton du Ninja vus en version artistes ; âme du Médium invisible ce jour-là, corrigée, à revoir.
 
 ## Fabriquer
 
@@ -39,8 +41,8 @@ Autres commandes :
 ## Reconnaître une DLL
 
 - Propriétés du fichier, onglet Détails, « Nom du produit » : `ProjetMogus (IA)` ou `ProjetMogus (Artistes)`.
-- Journal BepInEx, au chargement : « Version des images et des sons : … ».
-- Page d'accueil du jeu : « Projet Mogus (images IA) » ou « Projet Mogus (images d'artistes) », suivi du numéro. Le numéro lui-même ne change pas : Reactor le compare d'un joueur à l'autre.
+- Journal BepInEx, au chargement : « Version des images et des sons : IA (« OG »…) » ou « Artistes (« Starlight »…) ».
+- Page d'accueil du jeu : « Projet Mogus (OG) » ou « Projet Mogus (Starlight) », suivi du numéro. Le numéro lui-même ne change pas : Reactor le compare d'un joueur à l'autre.
 
 ## Comment c'est rangé
 
@@ -80,7 +82,19 @@ Les tests signalent un fichier absent de la version IA, un fichier inutilisé, e
 | Médecin | `Bouclier` partout | `Bouclier` au bouton, `IconeBouclier` au menu |
 | Boîtes du Farceur sur sa carte | image de la boîte posée | image du bouton (`Boite`) |
 | Symbole d'évent de secours | dessiné par le code | absent de la DLL : rien n'est montré, nouvel essai deux fois par seconde tant que la carte est ouverte |
+| Lignes de l'écran des rôles et du résumé des réglages | fond à la couleur du rôle, texte choisi par MiraAPI (inchangé) | fond assombri, nom du rôle et roue dentée presque blancs |
 | Mélodie des Amoureux | `Chagrin.wav` d'origine | trompette, sous le même nom ; sans le fichier, l'animation est muette |
+
+### Lignes de l'écran des rôles
+
+Demande de l'utilisateur du 22 décembre 2026, version artistes seulement : beaucoup d'icônes d'artistes ont la couleur de leur rôle, donc celle de la ligne qui les porte, et on n'en voyait plus que le trait noir. Choix sur aperçu (variante « A2 ») : assombrir très légèrement la ligne, sans case sombre sous l'icône.
+
+- **Fond** : la couleur du rôle multipliée par le plus grand facteur, au centième, qui amène sa luminance (règles d'accessibilité du web) à 0,085 au plus ; inchangée si elle y est déjà. L'Ingénieur a sa limite, 0,045 : son bleu saturé resterait vif.
+- **Nom du rôle et roue dentée** : la couleur du rôle mêlée à 88 % de blanc.
+- La couleur du rôle elle-même ne change pas (noms, intro, panneau du rôle).
+- Règle : `Editions\Artistes\RoleLineColorRules.cs`, testée avec les fonds de l'aperçu, rôle par rôle. Un rôle ajouté ou recoloré fait échouer un test tant qu'il n'y a pas son fond attendu.
+- Pose : `Features\Roles\RoleLinePatches.cs`, commun aux deux versions (la version IA répond « rien à changer »). MiraAPI a une propriété publique pour le fond (`OptionsMenuColor`), mais il calcule lui-même, en gris, la couleur du nom et de la roue, et cette propriété assombrirait aussi le nom du rôle dans l'annonce d'un réglage changé. Les couleurs sont donc posées après lui, sur les objets du jeu, sans rien patcher ni lire de l'intérieur de MiraAPI. La ligne peut garder ses anciennes couleurs le temps d'une image à l'ouverture.
+- Le résumé des réglages du salon reçoit la même correction ; une ligne y est reconnue au nom et à la couleur du rôle. **Jamais vu en jeu** : le journal dit combien de lignes ont été reprises.
 
 ### Tailles
 
