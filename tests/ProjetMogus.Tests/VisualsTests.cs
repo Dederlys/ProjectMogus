@@ -79,8 +79,8 @@ public static class VisualsTests
 
     private static void ArtistsAskForNoAiOnlyImage()
     {
-        // Remplacées par une image du jeu ou par le code, ou fondues dans une autre (PLAN, deux versions).
-        var aiOnly = new[] { "TirSherif.png", "Voler.png", "Interroger.png", "Ame.png", "Fleche.png", "TraceNinja.png", "IconePiege.png" };
+        // Remplacées par une image du jeu ou par le tas de feuilles (docs/deux-versions.md).
+        var aiOnly = new[] { "TirSherif.png", "Voler.png", "Interroger.png", "Ame.png", "Fleche.png", "TraceNinja.png" };
         var wanted = EditionFiles.Wanted(EditionFiles.Artists);
         var asked = aiOnly.Where(wanted.Contains).ToList();
         Check.True(asked.Count == 0, $"Images propres à la version IA demandées par la version artistes : {string.Join(", ", asked)}");

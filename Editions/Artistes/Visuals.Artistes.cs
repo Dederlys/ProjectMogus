@@ -17,8 +17,8 @@ namespace ProjetMogus.Ui;
 /// boutons « Tirer » et « Voler » avec l'image du bouton Tuer du jeu ; Médium avec le fantôme du
 /// jeu (fixe au bouton et au menu, animé pour les âmes) ; flèches avec la flèche de tâche du jeu ;
 /// trace du Ninja en tas de feuilles ; deux images pour le bouton du Ninja ; une icône de menu à
-/// part pour le Médecin ; le Trappeur avec la même image au bouton et au menu ; les boîtes du
-/// Farceur sur sa carte avec l'image de son bouton ; pas de symbole d'évent de secours.
+/// part pour le Médecin ; les boîtes du Farceur sur sa carte avec l'image de son bouton ; pas de
+/// symbole d'évent de secours.
 /// <para>
 /// Aucune classe n'est déclarée dans ce morceau : elle s'intercalerait parmi les classes communes
 /// et changerait leur ordre dans la DLL, que MiraAPI suit pour numéroter. Les classes propres à
@@ -77,9 +77,6 @@ public static partial class Visuals
 
     /// <summary>Icône du Médium dans les menus : le fantôme du jeu, à la taille des autres icônes.</summary>
     public static LoadableAsset<Sprite> IconMedium => MenuGhostImage;
-
-    /// <summary>Icône du Trappeur dans les menus : l'image de son bouton.</summary>
-    public static LoadableAsset<Sprite> IconTrapper => TrapButton;
 
     /// <summary>Repère d'une boîte du Farceur sur sa carte : l'image de son bouton.</summary>
     public static LoadableAsset<Sprite> BoxOnPlayerMap => BoxButton;

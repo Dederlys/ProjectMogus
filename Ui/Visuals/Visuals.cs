@@ -104,6 +104,7 @@ public static partial class Visuals
     public static readonly LoadableAsset<Sprite> IconWanted = Image("IconeAvis");
     public static readonly LoadableAsset<Sprite> IconCoffin = Image("IconeCercueil");
     public static readonly LoadableAsset<Sprite> IconHook = Image("IconeHamecon");
+    public static readonly LoadableAsset<Sprite> IconTrapper = Image("IconePiege");
     public static readonly LoadableAsset<Sprite> IconDrop = Image("IconeGoutte");
     public static readonly LoadableAsset<Sprite> IconChameleon = Image("IconeFondu");
     public static readonly LoadableAsset<Sprite> IconScales = Image("IconeBalance");

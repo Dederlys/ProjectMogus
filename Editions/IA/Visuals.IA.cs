@@ -37,7 +37,6 @@ public static partial class Visuals
     private static readonly LoadableAsset<Sprite> ThiefStealImage = Image("Voler");
     private static readonly LoadableAsset<Sprite> MediumAskImage = Image("Interroger");
     private static readonly LoadableAsset<Sprite> NinjaImage = Image("Ninja");
-    private static readonly LoadableAsset<Sprite> TrapperIconImage = Image("IconePiege");
     private static readonly LoadableAsset<Sprite> SoulImage = Image("Ame");
     private static readonly LoadableAsset<Sprite> ArrowImage = Image("Fleche");
 
@@ -65,9 +64,6 @@ public static partial class Visuals
 
     /// <summary>Icône du Médium dans les menus : l'image de son bouton.</summary>
     public static LoadableAsset<Sprite> IconMedium => MediumAskImage;
-
-    /// <summary>Icône du Trappeur dans les menus.</summary>
-    public static LoadableAsset<Sprite> IconTrapper => TrapperIconImage;
 
     /// <summary>Repère d'une boîte du Farceur sur sa carte : l'image de la boîte posée.</summary>
     public static LoadableAsset<Sprite> BoxOnPlayerMap => BoxOnMap;

@@ -9,7 +9,7 @@ Décision de l'utilisateur du 22 décembre 2026. Le mod sort en deux DLL faites 
 
 Les deux portent le même nom de fichier (`ProjetMogus.dll`), le même identifiant (`fr.projetmogus.mod`) et le même numéro : **elles jouent ensemble dans la même partie**. Le choix se fait à la compilation, jamais au lancement.
 
-État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; **rien n'a encore été vu en jeu** ; la version artistes attend encore 14 images et le son (liste donnée par le script).
+État au 22 décembre 2026 : le code est fait et compile dans les deux versions (PC et Android) ; la version artistes a toutes ses images et son son (57 images, `Chagrin.wav`) et le script la livre ; **les essais en jeu commencent** (`docs/essais-en-jeu.md`, V1 à V8).
 
 ## Fabriquer
 
@@ -78,7 +78,6 @@ Les tests signalent un fichier absent de la version IA, un fichier inutilisé, e
 | Trace du Ninja | `TraceNinja` | tas de feuilles (`Feuille1`, `Feuille2`) avec une ombre, dispositions B et D |
 | Bouton du Ninja | une image pour les deux états | `Ninja` (Marquer) et `NinjaAssassiner` |
 | Médecin | `Bouclier` partout | `Bouclier` au bouton, `IconeBouclier` au menu |
-| Trappeur, icône de menu | `IconePiege` | `Piege`, comme le bouton |
 | Boîtes du Farceur sur sa carte | image de la boîte posée | image du bouton (`Boite`) |
 | Symbole d'évent de secours | dessiné par le code | absent de la DLL : rien n'est montré, nouvel essai deux fois par seconde tant que la carte est ouverte |
 | Mélodie des Amoureux | `Chagrin.wav` d'origine | trompette, sous le même nom ; sans le fichier, l'animation est muette |
@@ -99,6 +98,10 @@ Les mesures des images d'origine sont dans `Editions\Artistes\OriginalFrames.cs`
 - La couleur de la trace reste celle de `NinjaRules.TraceColor` (blanche ou noire, puis verte) ; le tas ne descend pas sous un gris très sombre, pour garder le relief.
 - Une centaine d'images par tas, mais une seule couleur à changer à chaque image du jeu (matière propre au tas).
 
+### Netteté
+
+Les fichiers d'artistes font 256 ou 618 points de côté et sont montrés trois à six fois plus petits. Le mod les donne au jeu avec leurs réductions successives, calculées par le moteur du jeu au chargement (comme pour n'importe quelle image d'un jeu) : sans elles, les bords scintilleraient quand la caméra bouge. Les fichiers eux-mêmes ne sont pas modifiés. Les PNG d'OpenMoji sont à palette de couleurs : le journal doit donner pour eux un dessin plus petit que le fichier (par exemple « fichier de 618 x 618, dessin de 396 x 458 » pour la boîte) ; un dessin de 618 x 618 voudrait dire que le jeu n'a pas lu leur transparence.
+
 ## Jouer ensemble : ce qui est garanti
 
 Vérifié dans Reactor 2.5.1-ci.435 et MiraAPI 0.6.1 : à la connexion, Reactor compare l'identifiant et le numéro des mods ; MiraAPI numérote les modificateurs dans l'ordre des classes de la DLL. Donc :
@@ -115,7 +118,7 @@ Les tests `EditionsDllTests` lisent les deux DLL compilées et comparent : nom, 
 - **Empreintes dans le sens de la marche** (note de `docs/remplacement-images.md`) : ce serait un indice de plus. À faire dans les deux versions ou dans aucune ; **à trancher par l'utilisateur**, rien n'est changé (elles restent tournées au hasard).
 - **Crédits visibles en jeu** : les crédits sont dans `Resources\Artistes\CREDITS.md` ; la forme en jeu est à choisir par l'utilisateur.
 - **Auteurs à relever** dans `CREDITS.md` (collection « badges » de game-icons.net, trois émojis d'OpenMoji, piège de Better Other Roles).
-- **Netteté** : les images de 256 points sont réduites à l'affichage sans versions intermédiaires ; à regarder en jeu sur un petit écran (katana, traits fins).
+- **Netteté** : à regarder en jeu sur un petit écran (katana, traits fins).
 
 ## Pour un outil qui compile le mod lui-même
 

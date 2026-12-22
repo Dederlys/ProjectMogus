@@ -126,16 +126,19 @@ internal sealed class FittedImage : LoadableAsset<Sprite>
                 for (var x = fromX; x < toX; x++) canvas[target + x] = points[source + x];
             }
 
-            var texture = new Texture2D(fit.CanvasWidth, fit.CanvasHeight, TextureFormat.RGBA32, false)
+            // Avec ses réductions (calculées par le moteur du jeu à l'affichage, comme pour toute
+            // image d'un jeu) : un fichier de 256 ou de 618 points est montré trois à six fois plus
+            // petit, et sans elles ses bords scintilleraient quand la caméra bouge.
+            var texture = new Texture2D(fit.CanvasWidth, fit.CanvasHeight, TextureFormat.RGBA32, true)
             {
                 name = _resource,
-                filterMode = FilterMode.Bilinear,
+                filterMode = FilterMode.Trilinear,
                 wrapMode = TextureWrapMode.Clamp,
                 // Sans cela, le jeu décharge l'image au changement de scène.
                 hideFlags = HideFlags.HideAndDontSave,
             };
             texture.SetPixels32(canvas);
-            texture.Apply(false, true);
+            texture.Apply(true, true);
 
             var sprite = Sprite.Create(
                 texture,
