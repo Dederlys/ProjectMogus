@@ -33,6 +33,11 @@ internal static class GhostSoul
     private static readonly Color ShadeColor = new(0.66f, 0.71f, 0.91f);
     private static readonly Color VisorColor = new(0.85f, 0.93f, 1f);
 
+    // Part de la hauteur de l'image du fantôme que prend son corps : le reste est l'ombre dessinée
+    // sous lui. Mesuré sur une capture de l'utilisateur du 22 décembre 2026 (corps de 62 points
+    // dans une image de 72) : sans cela, l'âme était plus petite d'un sixième que celle d'origine.
+    private const float GhostBodyShare = 0.86f;
+
     private static bool _logged;
     private static bool _animatedFailed;
     private static int _ship;
@@ -147,7 +152,7 @@ internal static class GhostSoul
 
         var still = StillSprite(model, name);
         Dress(renderer, alpha);
-        Place(holder.transform, still != null ? still : renderer.sprite);
+        Place(holder.transform, still != null ? still : renderer.sprite, GhostBodyShare);
 
         copy.SetActive(true);
         holder.SetActive(true);
@@ -173,6 +178,7 @@ internal static class GhostSoul
         Sprite? still = null;
         Material? material = null;
         var from = string.Empty;
+        var bodyShare = GhostBodyShare;
         foreach (var (name, model) in Models())
         {
             still = StillSprite(model, name);
@@ -195,6 +201,8 @@ internal static class GhostSoul
             }
 
             from = $"image « {still.name} » du bouton « Hanter »";
+            // Cette image-là n'a pas d'ombre sous le fantôme.
+            bodyShare = 1f;
         }
 
         var holder = new GameObject("Fantome") { layer = soul.layer };
@@ -204,7 +212,7 @@ internal static class GhostSoul
         if (material != null) image.sharedMaterial = material;
 
         Dress(image, alpha);
-        Place(holder.transform, still);
+        Place(holder.transform, still, bodyShare);
 
         if (!_logged)
         {
@@ -329,13 +337,17 @@ internal static class GhostSoul
     }
 
     // Dans l'objet de l'âme, l'image d'origine avait un corps haut de SoulDrawnHeight, dont le
-    // milieu était SoulBodyBelowCenter sous le centre : le fantôme prend cette hauteur et cette place.
-    private static void Place(Transform holder, Sprite? reference)
+    // milieu était SoulBodyBelowCenter sous le centre : le corps du fantôme prend cette hauteur et
+    // cette place. Son ombre, au bas de l'image, dépasse dessous comme l'auréole dépassait dessus.
+    private static void Place(Transform holder, Sprite? reference, float bodyShare)
     {
         var bounds = reference != null ? reference.bounds : new Bounds(Vector3.zero, Vector3.one);
-        var scale = bounds.size.y > 0f ? MediumRules.SoulDrawnHeight / bounds.size.y : 1f;
+        var body = bounds.size.y * bodyShare;
+        var scale = body > 0f ? MediumRules.SoulDrawnHeight / body : 1f;
         holder.localScale = new Vector3(scale, scale, 1f);
+        // Milieu du corps : au-dessus du milieu de l'image, de la moitié de la place de l'ombre.
+        var bodyCenter = bounds.center.y + (bounds.size.y * (1f - bodyShare) / 2f);
         // L'image est retournée (Dress) : son centre est de l'autre côté de son point d'attache.
-        holder.localPosition = new Vector3(bounds.center.x * scale, -MediumRules.SoulBodyBelowCenter - (bounds.center.y * scale), 0f);
+        holder.localPosition = new Vector3(bounds.center.x * scale, -MediumRules.SoulBodyBelowCenter - (bodyCenter * scale), 0f);
     }
 }
