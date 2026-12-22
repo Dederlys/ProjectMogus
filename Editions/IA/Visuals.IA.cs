@@ -68,6 +68,12 @@ public static partial class Visuals
     public static Sprite? Arrow() => ArrowImage.LoadAsset();
 
     /// <summary>
+    /// Image d'une flèche de bord d'écran montrée sans teinte (celle du Ninja) : la même image,
+    /// noire à bord blanc quand rien ne la teinte.
+    /// </summary>
+    public static Sprite? DarkArrow() => ArrowImage.LoadAsset();
+
+    /// <summary>
     /// Symbole d'un évent sur la carte quand l'image de l'évent du jeu manque, à cette couleur ;
     /// nul si cette version n'en a pas (il n'y a alors rien à montrer pour l'instant).
     /// </summary>

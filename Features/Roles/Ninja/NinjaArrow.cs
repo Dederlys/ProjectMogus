@@ -10,7 +10,7 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// Flèche noire qui guide le Ninja vers le joueur qu'il a marqué, ou vers son corps s'il est
 /// mort entre-temps. Elle n'existe que chez le Ninja, derrière le réglage « Flèche vers le
 /// joueur marqué ». C'est la flèche du jeu (celle des sabotages), avec l'image de flèche du mod
-/// (<see cref="Visuals.Arrow"/>).
+/// montrée sans teinte (<see cref="Visuals.DarkArrow"/>) : noire à bord clair dans les deux versions.
 /// </summary>
 [HarmonyPatch]
 public static class NinjaArrow
@@ -111,7 +111,7 @@ public static class NinjaArrow
         // L'image peut ne pas être prête à la création de la flèche : redemandée tant qu'elle manque.
         if (!_hasImage && _renderer != null)
         {
-            var image = Visuals.Arrow();
+            var image = Visuals.DarkArrow();
             if (image != null)
             {
                 _renderer.sprite = image;

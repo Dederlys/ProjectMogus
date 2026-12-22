@@ -77,7 +77,8 @@ Les tests signalent un fichier absent de la version IA, un fichier inutilisé, e
 | Boutons « Tirer » (Shérif) et « Voler » (Voleur) | `TirSherif`, `Voler` | image du bouton Tuer du jeu |
 | Bouton et icône du Médium | `Interroger` | fantôme du jeu en image fixe : l'image du bouton « Hanter » |
 | Image de secours de l'âme (si le fantôme animé manque) | `Ame`, l'image fixe d'origine | fantôme du bouton « Hanter » |
-| Flèches (Traqueur, Vautour, Ninja) | `Fleche` | flèche de tâche du jeu, copiée en gris pour prendre la teinte de chaque rôle |
+| Flèches (Traqueur, Vautour, Chasseur de primes) | `Fleche` : noire, bord à la couleur du rôle | flèche de tâche du jeu, copiée en gris : corps à la couleur du rôle, bord sombre |
+| Flèche du Ninja (sans teinte) | `Fleche` : noire à bord blanc | flèche de tâche du jeu, copiée en gris inversé : noire à bord clair (blanche le 22 décembre, corrigé) |
 | Bouton du Ninja | une image pour les deux états | `Ninja` (Marquer) et `NinjaAssassiner` |
 | Médecin | `Bouclier` partout | `Bouclier` au bouton, `IconeBouclier` au menu |
 | Boîtes du Farceur sur sa carte | image de la boîte posée | image du bouton (`Boite`) |

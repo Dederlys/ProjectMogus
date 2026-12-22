@@ -21,6 +21,7 @@ internal static class GameImages
 
     private static Sprite? _empty;
     private static Sprite? _arrow;
+    private static Sprite? _darkArrow;
     private static Sprite? _menuGhost;
     private static bool _killLogged;
     private static bool _ghostLogged;
@@ -129,9 +130,23 @@ internal static class GameImages
     /// teintée en violet sort brune). En gris, le clair prend la teinte et le bord sombre reste
     /// sombre, comme sur la flèche d'origine du mod. Elle est aussi ramenée à sa taille.
     /// </remarks>
-    public static Sprite? Arrow()
+    public static Sprite? Arrow() =>
+        MakeArrow(ref _arrow, ToGrey, "Grise", "copiée en gris pour prendre la teinte de chaque rôle");
+
+    /// <summary>
+    /// La même flèche en noir à bord clair, pour une flèche montrée sans teinte (celle du Ninja,
+    /// noire dans la version d'origine) ; nul tant qu'elle n'est pas disponible.
+    /// </summary>
+    /// <remarks>
+    /// Copie en gris inversé : le corps clair de la flèche du jeu devient noir, son bord sombre
+    /// devient clair. C'est le dessin de la flèche d'origine du mod, noire à bord blanc.
+    /// </remarks>
+    public static Sprite? DarkArrow() =>
+        MakeArrow(ref _darkArrow, ToInvertedGrey, "Noire", "copiée en noir à bord clair pour la flèche du Ninja");
+
+    private static Sprite? MakeArrow(ref Sprite? made, Func<Color32, Color32> change, string suffix, string purpose)
     {
-        if (_arrow != null) return _arrow;
+        if (made != null) return made;
 
         try
         {
@@ -150,19 +165,19 @@ internal static class GameImages
             var size = source.bounds.size;
             var side = Mathf.Max(size.x, size.y);
             float? density = side > 0f ? source.pixelsPerUnit * side / ArrowDrawnSide : null;
-            _arrow = GameSpriteCopy.Make(source, ToGrey, "Grise", out var changed, out var packed, density);
-            if (_arrow == null)
+            made = GameSpriteCopy.Make(source, change, suffix, out var changed, out var packed, density);
+            if (made == null)
             {
                 // Mieux qu'aucune flèche : celle du jeu telle quelle, à sa taille et à sa couleur.
-                _arrow = source;
+                made = source;
                 ProjetMogusPlugin.Logger.LogWarning(
-                    $"Images du jeu : flèche « {source.name} » non recopiée ({(packed ? "rangée serrée dans sa planche" : "illisible")}) ; montrée telle quelle ({Size(source)}), sa couleur se mêlera à la teinte des rôles.");
-                return _arrow;
+                    $"Images du jeu : flèche « {source.name} » non recopiée ({(packed ? "rangée serrée dans sa planche" : "illisible")}) ; montrée telle quelle ({Size(source)}), à sa couleur.");
+                return made;
             }
 
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Images du jeu : flèches du mod avec la flèche de tâche « {source.name} » du jeu, copiée en gris ({changed} points) pour prendre la teinte de chaque rôle, ramenée de {Size(source)} à {Size(_arrow)}.");
-            return _arrow;
+                $"Images du jeu : flèche de tâche « {source.name} » du jeu {purpose} ({changed} points), ramenée de {Size(source)} à {Size(made)}.");
+            return made;
         }
         catch (Exception exception)
         {
@@ -194,6 +209,13 @@ internal static class GameImages
     private static Color32 ToGrey(Color32 point)
     {
         var grey = Math.Max(point.r, Math.Max(point.g, point.b));
+        return new Color32(grey, grey, grey, point.a);
+    }
+
+    // L'inverse : le jaune vif de la flèche devient noir, son bord noir devient blanc.
+    private static Color32 ToInvertedGrey(Color32 point)
+    {
+        var grey = (byte)(255 - Math.Max(point.r, Math.Max(point.g, point.b)));
         return new Color32(grey, grey, grey, point.a);
     }
 

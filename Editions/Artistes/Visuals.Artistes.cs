@@ -77,6 +77,12 @@ public static partial class Visuals
     public static Sprite? Arrow() => GameImages.Arrow();
 
     /// <summary>
+    /// Image d'une flèche de bord d'écran montrée sans teinte (celle du Ninja) : la flèche de
+    /// tâche du jeu en noir à bord clair, comme la flèche d'origine. Nul tant qu'elle n'est pas disponible.
+    /// </summary>
+    public static Sprite? DarkArrow() => GameImages.DarkArrow();
+
+    /// <summary>
     /// Symbole d'un évent sur la carte quand l'image de l'évent du jeu manque : cette version
     /// n'en a pas (il serait dessiné par le code du mod), il n'y a rien à montrer pour l'instant.
     /// </summary>
