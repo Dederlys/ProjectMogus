@@ -43,7 +43,8 @@ public static class MiraAdminRulesTests
         tests.Add(("Table de MIRA HQ : juste avant un capteur dans le Y, juste après dans l'aile", SensorIsTheLimit));
         tests.Add(("Table de MIRA HQ : dans une salle, le nom de la salle l'emporte sur la place", RoomWinsOverPlace));
         tests.Add(("Table de MIRA HQ : chaque salle prend la couleur de son aile, coins compris", RoomsTakeWingColor));
-        tests.Add(("Table de MIRA HQ : les trois branches du Y prennent la couleur de leur capteur", BranchesTakeSensorColor));
+        tests.Add(("Table de MIRA HQ : le Y reste gris entre ses capteurs, la couleur de l'aile commence au capteur", YStaysGrey));
+        tests.Add(("Table de MIRA HQ : le bord d'une salle, juste hors de sa zone, garde la couleur de la salle", RoomEdgeKeepsColor));
         tests.Add(("Table de MIRA HQ : milieu d'une aile au centre de ses compteurs", MiddleOfWing));
         tests.Add(("Table de MIRA HQ : trois couleurs distinctes, le vert du jeu à l'ouest", ThreeColors));
         tests.Add(("Table de MIRA HQ : résumé des totaux pour le journal", TotalsText));
@@ -186,14 +187,41 @@ public static class MiraAdminRulesTests
         }
     }
 
-    private static void BranchesTakeSensorColor()
+    private static void YStaysGrey()
     {
         var sensors = Sensors();
         var rectangles = Rectangles();
-        Check.Equal(MiraWing.North, MiraAdminRules.ColorWing(17.84f, 14f, rectangles, sensors), "Tige du Y");
-        Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(15.5f, 9.3f, rectangles, sensors), "Jambe sud-ouest");
-        Check.Equal(MiraWing.East, MiraAdminRules.ColorWing(20.2f, 9.3f, rectangles, sensors), "Jambe sud-est");
+        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(sensors.Fork.X, sensors.Fork.Y, rectangles, sensors), "Carrefour");
+        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(17.84f, 14f, rectangles, sensors), "Tige du Y, sous le capteur du nord");
+        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(15.5f, 9.3f, rectangles, sensors), "Jambe sud-ouest");
+        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(20.2f, 9.3f, rectangles, sensors), "Jambe sud-est");
+
+        Check.Equal(MiraWing.North, MiraAdminRules.ColorWing(17.84f, 15.9f, rectangles, sensors), "Juste au-dessus du capteur du nord");
+        Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(13.1f, 6.92f, rectangles, sensors), "Juste après le capteur du sud-ouest");
+        Check.Equal(MiraWing.East, MiraAdminRules.ColorWing(22.56f, 6.92f, rectangles, sensors), "Juste après le capteur du sud-est");
         Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(12.39f, 1.68f, rectangles, sensors), "Couloir des Vestiaires");
+
+        // La couleur et le compte s'arrêtent au même endroit.
+        foreach (var (x, y) in new[] { (17.84f, 14f), (17.84f, 17.5f), (15.5f, 9.3f), (12.39f, 1.68f), (23.5f, 6.4f), (20.2f, 9.3f) })
+        {
+            Check.Equal(MiraAdminRules.WingOfCorridor(x, y, sensors), MiraAdminRules.ColorWing(x, y, rectangles, sensors), $"Couloir en ({x} ; {y}) : même aile pour la couleur et pour le compte");
+        }
+
+        var grey = MiraAdminRules.Color(MiraWing.None);
+        Check.True(Math.Abs(grey.R - grey.G) < 0.001f && Math.Abs(grey.G - grey.B) < 0.001f, "Le Y est gris");
+        Check.Equal(4, MiraAdminRules.ColorParts.Length, "Quatre morceaux : trois ailes et le Y");
+    }
+
+    private static void RoomEdgeKeepsColor()
+    {
+        var sensors = Sensors();
+        var rectangles = Rectangles();
+        // Bord droit du Laboratoire, à la hauteur du Y : sans la marge, il prenait la couleur du couloir
+        // (liseré bleu vu sur la capture du 23 décembre 2026).
+        Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(12.45f, 14.8f, rectangles, sensors), "Bord droit du Laboratoire");
+        Check.Equal(MiraWing.North, MiraAdminRules.ColorWing(12.55f, 18f, rectangles, sensors), "Bord gauche du Bureau");
+        // Au-delà de la marge, la règle des couloirs reprend.
+        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(12.27f + MiraAdminRules.RoomMargin + 0.3f, 12.5f, rectangles, sensors), "Plus loin que la marge, à droite du Laboratoire");
     }
 
     private static void MiddleOfWing()

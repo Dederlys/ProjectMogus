@@ -20,9 +20,10 @@ namespace ProjetMogus.Features.Maps.Layout;
 /// capteurs, n'est pas montré (<see cref="MiraAdminRules"/>). Le jeu continue de compter salle
 /// par salle ; juste après lui, ses treize compteurs sont vidés, sauf un par aile, déplacé au
 /// milieu de l'aile, qui montre le total avec les personnages du jeu.
-/// La couleur : l'image de la carte du jeu est découpée chez le joueur en trois copies, une par
-/// aile, montrées à la place de l'image d'origine et teintées chacune à la couleur de son
-/// capteur. Aucun fichier d'image n'est créé ni distribué. Pendant un sabotage des
+/// La couleur : l'image de la carte du jeu est découpée chez le joueur en quatre copies, une par
+/// aile et une pour le couloir en Y, montrées à la place de l'image d'origine. Chaque aile est
+/// teintée à la couleur de son capteur, à partir de ce capteur ; le Y reste gris. Aucun fichier
+/// d'image n'est créé ni distribué. Pendant un sabotage des
 /// communications, l'image d'origine revient : le brouillage du jeu reste tel quel.
 /// En cas d'échec, la table du jeu est gardée et le journal dit pourquoi.
 /// </remarks>
@@ -294,7 +295,7 @@ public static class MiraAdminView
         }
 
         var key = $"{sprite.name} {sprite.rect.width}x{sprite.rect.height}";
-        if (_sprites == null || _spritesOf != key || Array.Exists(_sprites, made => made == null))
+        if (_sprites == null || _sprites.Length != MiraAdminRules.ColorParts.Length || _spritesOf != key || Array.Exists(_sprites, made => made == null))
         {
             var made = Cut(map, ship, background, sprite);
             if (made == null) return;
@@ -304,7 +305,7 @@ public static class MiraAdminView
         }
 
         _background = background;
-        for (var index = 0; index < MiraAdminRules.Wings.Length; index++)
+        for (var index = 0; index < MiraAdminRules.ColorParts.Length; index++)
         {
             var part = new GameObject(PartName + (index + 1)) { layer = background.gameObject.layer };
             part.transform.SetParent(background.transform.parent, false);
@@ -321,11 +322,11 @@ public static class MiraAdminView
             renderer.flipY = background.flipY;
             renderer.maskInteraction = background.maskInteraction;
             part.SetActive(false);
-            Parts[MiraAdminRules.Wings[index]] = renderer;
+            Parts[MiraAdminRules.ColorParts[index]] = renderer;
         }
     }
 
-    /// <summary>Découpe l'image de la carte en une copie par aile ; nul si elle ne se laisse pas copier.</summary>
+    /// <summary>Découpe l'image de la carte en une copie par aile, plus une pour le couloir en Y ; nul si elle ne se laisse pas copier.</summary>
     private static Sprite[]? Cut(MapBehaviour map, ShipStatus ship, SpriteRenderer background, Sprite sprite)
     {
         // Un point de l'image → sa place sur la carte (repère de « vous êtes ici ») → sa place
@@ -353,7 +354,7 @@ public static class MiraAdminView
         }
 
         var sensors = _sensors;
-        var wings = MiraAdminRules.Wings;
+        var wings = MiraAdminRules.ColorParts;
         var watch = Stopwatch.StartNew();
         var made = GameSpriteCopy.Split(
             sprite,
@@ -378,13 +379,13 @@ public static class MiraAdminView
         }
 
         ProjetMogusPlugin.Logger.LogInfo(
-            $"Table d'administration de MIRA HQ par ailes : image de la carte « {sprite.name} » ({sprite.rect.width:0} x {sprite.rect.height:0} points) découpée en trois copies en {watch.ElapsedMilliseconds} ms, " +
-            $"chez le joueur, sans fichier : nord {counts[0]} points (bleu), ouest {counts[1]} (vert), est {counts[2]} (orange) ; " +
-            $"{rooms.Count} salle(s) par leur rectangle, le reste par la branche du Y la plus proche.");
+            $"Table d'administration de MIRA HQ par ailes : image de la carte « {sprite.name} » ({sprite.rect.width:0} x {sprite.rect.height:0} points) découpée en quatre copies en {watch.ElapsedMilliseconds} ms, " +
+            $"chez le joueur, sans fichier : nord {counts[0]} points (bleu), ouest {counts[1]} (vert), est {counts[2]} (orange), couloir en Y {counts[3]} (gris) ; " +
+            $"{rooms.Count} salle(s) par leur rectangle élargi de {MiraAdminRules.RoomMargin:0.0}, les couloirs par leur branche : la couleur d'une aile commence à son capteur.");
         return made;
     }
 
-    /// <summary>Montre les trois copies teintées à la place de l'image d'origine, ou l'inverse.</summary>
+    /// <summary>Montre les copies teintées (trois ailes et le Y gris) à la place de l'image d'origine, ou l'inverse.</summary>
     private static void ShowParts(bool show)
     {
         if (_background == null || Parts.Count == 0) return;

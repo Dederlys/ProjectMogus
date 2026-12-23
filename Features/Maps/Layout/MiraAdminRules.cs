@@ -57,11 +57,21 @@ public readonly struct MiraSensors
 /// au lieu d'un compteur par salle, un groupe de personnages par aile, au milieu de l'aile, et la
 /// carte du jeu recolorée par aile aux couleurs du journal des portes. Une aile, ce sont toutes
 /// ses salles et tous ses couloirs ; seul le couloir en Y, entre ses trois capteurs, n'est pas
-/// montré. Règles pures, couvertes par les tests ; l'affichage est dans MiraAdminView.
+/// montré et reste gris. Règles pures, couvertes par les tests ; l'affichage est dans MiraAdminView.
 /// </summary>
 public static class MiraAdminRules
 {
     public static readonly MiraWing[] Wings = { MiraWing.North, MiraWing.West, MiraWing.East };
+
+    /// <summary>Morceaux de la carte recolorée : les trois ailes, puis le couloir en Y, laissé gris.</summary>
+    public static readonly MiraWing[] ColorParts = { MiraWing.North, MiraWing.West, MiraWing.East, MiraWing.None };
+
+    /// <summary>
+    /// Marge autour du rectangle d'une salle, dans le monde : le dessin d'une salle sur la carte
+    /// déborde un peu de sa zone de jeu, et ce bord doit garder la couleur de la salle. Petite,
+    /// pour ne pas mordre sur les jambes du Y qui passent près des Communications et du Stockage.
+    /// </summary>
+    public const float RoomMargin = 0.2f;
 
     // Noms des salles tels que le jeu les nomme (SystemTypes). Confirmé par l'utilisateur le
     // 23 décembre 2026, capture de la table à l'appui : Communications et Infirmerie à l'ouest.
@@ -148,19 +158,30 @@ public static class MiraAdminRules
 
     /// <summary>
     /// Aile dont un point de la carte prend la couleur : celle de la salle dont le rectangle le
-    /// contient, sinon celle de sa branche. Le Y lui-même est coloré : chaque branche prend la
-    /// couleur de son capteur jusqu'au carrefour.
+    /// contient, ou le borde de près ; sinon celle de son couloir. Les couleurs s'arrêtent donc
+    /// aux capteurs, comme le compte : le couloir en Y, entre ses trois capteurs, n'a pas d'aile
+    /// et reste gris (demande de l'utilisateur, 23 décembre 2026).
     /// </summary>
     public static MiraWing ColorWing(
         float x, float y, IReadOnlyList<(MiraWing Wing, float MinX, float MinY, float MaxX, float MaxY)> rooms, MiraSensors sensors)
     {
+        var nearest = MiraWing.None;
+        var gap = RoomMargin;
         for (var index = 0; index < rooms.Count; index++)
         {
             var room = rooms[index];
-            if (x >= room.MinX && x <= room.MaxX && y >= room.MinY && y <= room.MaxY) return room.Wing;
+            var dx = Math.Max(0f, Math.Max(room.MinX - x, x - room.MaxX));
+            var dy = Math.Max(0f, Math.Max(room.MinY - y, y - room.MaxY));
+            if (dx <= 0f && dy <= 0f) return room.Wing;
+
+            var distance = (float)Math.Sqrt((dx * dx) + (dy * dy));
+            if (distance >= gap) continue;
+
+            gap = distance;
+            nearest = room.Wing;
         }
 
-        return Branch(x, y, sensors, out _);
+        return nearest != MiraWing.None ? nearest : WingOfCorridor(x, y, sensors);
     }
 
     /// <summary>Milieu d'une aile sur la carte : centre du rectangle qui entoure ses compteurs de salle.</summary>
@@ -190,7 +211,9 @@ public static class MiraAdminRules
         MiraWing.North => (0.2f, 0.5f, 1f),
         MiraWing.West => (0f, 1f, 0f),
         MiraWing.East => (1f, 0.55f, 0f),
-        _ => (1f, 1f, 1f),
+
+        // Couloir en Y : gris, aucune aile.
+        _ => (0.65f, 0.65f, 0.65f),
     };
 
     /// <summary>Nom d'une aile, pour le journal.</summary>
