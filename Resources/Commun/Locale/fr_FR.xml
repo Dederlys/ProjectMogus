@@ -89,6 +89,9 @@
 
     <string name="ProjetMogus.Skeld.BetterVents">Réseau d'évents étendu</string>
 
+    <!-- Modifications de MIRA HQ elle-même -->
+    <string name="ProjetMogus.Mira.AdminByWings">Table d'administration par ailes</string>
+
     <!-- Ce que la carte du jeu affiche -->
     <string name="ProjetMogus.MapDisplay">Affichage de la carte</string>
     <string name="ProjetMogus.MapDisplay.Vents">Évents sur la carte</string>

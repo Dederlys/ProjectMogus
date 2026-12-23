@@ -9,4 +9,7 @@ internal static class MapKind
 {
     /// <summary>Vrai sur The Skeld et sa variante inversée, faux sur toutes les autres cartes.</summary>
     public static bool IsSkeld(ShipStatus? ship) => ship != null && ship.TryCast<SkeldShipStatus>() != null;
+
+    /// <summary>Vrai sur MIRA HQ seulement.</summary>
+    public static bool IsMira(ShipStatus? ship) => ship != null && ship.TryCast<MiraShipStatus>() != null;
 }

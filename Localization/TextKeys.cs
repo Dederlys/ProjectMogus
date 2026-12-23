@@ -59,6 +59,8 @@ public static class TextKeys
 
     public const string SkeldBetterVents = "ProjetMogus.Skeld.BetterVents";
 
+    public const string MiraAdminByWings = "ProjetMogus.Mira.AdminByWings";
+
     public const string MapDisplay = "ProjetMogus.MapDisplay";
     public const string MapDisplayVents = "ProjetMogus.MapDisplay.Vents";
     public const string MapDisplayVentsHidden = "ProjetMogus.MapDisplay.Vents.Hidden";

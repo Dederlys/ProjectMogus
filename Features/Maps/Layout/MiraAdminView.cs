@@ -1,0 +1,426 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Text;
+using HarmonyLib;
+using MiraAPI.GameOptions;
+using ProjetMogus.Features.Maps.Settings;
+using ProjetMogus.Ui;
+using UnityEngine;
+
+namespace ProjetMogus.Features.Maps.Layout;
+
+/// <summary>
+/// Table d'administration de MIRA HQ par ailes (réglage « Table d'administration par ailes »,
+/// coché par défaut). Tout se passe chez le joueur qui regarde la table : aucun message réseau.
+/// </summary>
+/// <remarks>
+/// Le compte : chaque joueur vivant (et chaque cadavre, si le jeu les compte) est rangé dans une
+/// aile d'après sa place, salles et couloirs compris ; seul le couloir en Y, entre ses trois
+/// capteurs, n'est pas montré (<see cref="MiraAdminRules"/>). Le jeu continue de compter salle
+/// par salle ; juste après lui, ses treize compteurs sont vidés, sauf un par aile, déplacé au
+/// milieu de l'aile, qui montre le total avec les personnages du jeu.
+/// La couleur : l'image de la carte du jeu est découpée chez le joueur en trois copies, une par
+/// aile, montrées à la place de l'image d'origine et teintées chacune à la couleur de son
+/// capteur. Aucun fichier d'image n'est créé ni distribué. Pendant un sabotage des
+/// communications, l'image d'origine revient : le brouillage du jeu reste tel quel.
+/// En cas d'échec, la table du jeu est gardée et le journal dit pourquoi.
+/// </remarks>
+[HarmonyPatch]
+public static class MiraAdminView
+{
+    private const float CountEvery = 0.1f;
+    private const string PartName = "ProjetMogusAile";
+
+    private static readonly Dictionary<MiraWing, CounterArea> Hosts = new();
+    private static readonly Dictionary<IntPtr, MiraWing> HostWings = new();
+    private static readonly Dictionary<MiraWing, Vector3> HostHomes = new();
+    private static readonly List<(PlainShipRoom Room, string Name)> Zones = new();
+    private static readonly Dictionary<MiraWing, int> Totals = new();
+    private static readonly Dictionary<MiraWing, SpriteRenderer> Parts = new();
+
+    private static IntPtr _map;
+    private static bool _ready;
+    private static bool _failed;
+    private static MiraSensors _sensors;
+    private static float _nextCount;
+    private static bool _logOpening;
+    private static SpriteRenderer? _background;
+
+    // Les copies de l'image servent d'une partie à l'autre : la carte du jeu ne change pas.
+    private static Sprite[]? _sprites;
+    private static string _spritesOf = string.Empty;
+
+    /// <summary>Vrai sur MIRA HQ quand le réglage est coché.</summary>
+    public static bool IsActive =>
+        MapKind.IsMira(ShipStatus.Instance) && OptionGroupSingleton<MiraSettings>.Instance.AdminByWings;
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(MapBehaviour), nameof(MapBehaviour.Show))]
+    public static void AfterShow(MapBehaviour __instance, MapOptions opts)
+    {
+        try
+        {
+            var table = opts != null && opts.Mode == MapOptions.Modes.CountOverlay;
+            if (!table || !IsActive)
+            {
+                // Carte normale ou de sabotage : l'image d'origine, à la couleur que le jeu lui donne.
+                if (__instance.Pointer == _map) ShowParts(false);
+                return;
+            }
+
+            Prepare(__instance);
+            _logOpening = true;
+            _nextCount = 0f;
+        }
+        catch (Exception exception)
+        {
+            Fail($"erreur à l'ouverture : {exception}");
+        }
+    }
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(MapCountOverlay), nameof(MapCountOverlay.Update))]
+    public static void AfterCount(MapCountOverlay __instance)
+    {
+        if (!_ready || _failed) return;
+
+        try
+        {
+            var map = MapBehaviour.Instance;
+            if (map == null || map.Pointer != _map || map.countOverlay == null || map.countOverlay.Pointer != __instance.Pointer) return;
+            if (!IsActive) return;
+
+            // Sabotage des communications : le jeu a vidé ses compteurs et brouille l'écran.
+            var sabotaged = __instance.isSab;
+            ShowParts(!sabotaged);
+            if (sabotaged) return;
+
+            if (Time.time >= _nextCount)
+            {
+                _nextCount = Time.time + CountEvery;
+                Count(__instance);
+            }
+
+            var areas = __instance.CountAreas;
+            if (areas == null) return;
+
+            foreach (var area in areas)
+            {
+                if (area == null) continue;
+
+                var wanted = HostWings.TryGetValue(area.Pointer, out var wing) && Totals.TryGetValue(wing, out var total) ? total : 0;
+                if (area.myIcons == null || area.myIcons.Count != wanted) area.UpdateCount(wanted);
+            }
+        }
+        catch (Exception exception)
+        {
+            Fail($"erreur pendant le compte : {exception}");
+        }
+    }
+
+    // ---- Mise en place, une fois par partie ---------------------------------------------------
+
+    private static void Prepare(MapBehaviour map)
+    {
+        if (map.Pointer == _map && (_ready || _failed)) return;
+
+        _map = map.Pointer;
+        _ready = false;
+        _failed = false;
+        _background = null;
+        Hosts.Clear();
+        HostWings.Clear();
+        HostHomes.Clear();
+        Zones.Clear();
+        Parts.Clear();
+        Totals.Clear();
+
+        var ship = ShipStatus.Instance;
+        var overlay = map.countOverlay;
+        if (ship == null || overlay == null || overlay.CountAreas == null)
+        {
+            Fail("compteurs de la table introuvables");
+            return;
+        }
+
+        var found = new List<(float X, float Y)>();
+        foreach (var logger in ship.GetComponentsInChildren<SecurityLogger>(true))
+        {
+            if (logger != null) found.Add((logger.transform.position.x, logger.transform.position.y));
+        }
+
+        if (!MiraAdminRules.TrySensors(found, out _sensors))
+        {
+            Fail($"{found.Count} capteur(s) du journal des portes trouvé(s) au lieu de 3");
+            return;
+        }
+
+        if (ship.AllRooms != null)
+        {
+            foreach (var room in ship.AllRooms)
+            {
+                if (room != null && room.roomArea != null) Zones.Add((room, room.RoomId.ToString()));
+            }
+        }
+
+        // Un compteur du jeu par aile sert au groupe de l'aile ; il va au milieu de ses compteurs.
+        var places = new Dictionary<MiraWing, List<(float X, float Y)>>();
+        foreach (var area in overlay.CountAreas)
+        {
+            if (area == null) continue;
+
+            var wing = MiraAdminRules.WingOfRoom(area.RoomType.ToString());
+            if (wing == MiraWing.None) continue;
+
+            if (!places.TryGetValue(wing, out var list)) places[wing] = list = new List<(float X, float Y)>();
+            list.Add((area.transform.position.x, area.transform.position.y));
+
+            // Le premier compteur de l'aile à cinq personnages par rangée (l'Infirmerie n'en a que trois).
+            if (!Hosts.ContainsKey(wing) || (Hosts[wing].MaxWidth < 5 && area.MaxWidth >= 5)) Hosts[wing] = area;
+        }
+
+        var moved = new StringBuilder();
+        foreach (var wing in MiraAdminRules.Wings)
+        {
+            if (!Hosts.TryGetValue(wing, out var host))
+            {
+                Fail($"aucun compteur du jeu pour l'aile {MiraAdminRules.Name(wing)}");
+                return;
+            }
+
+            var middle = MiraAdminRules.Middle(places[wing]);
+            var home = host.transform.position;
+            HostHomes[wing] = home;
+            HostWings[host.Pointer] = wing;
+            host.transform.position = new Vector3(middle.X, middle.Y, home.z);
+            moved.Append($" {MiraAdminRules.Name(wing)} : compteur « {host.name} » ({places[wing].Count} salle(s)) ;");
+        }
+
+        _ready = true;
+        ProjetMogusPlugin.Logger.LogInfo(
+            "Table d'administration de MIRA HQ par ailes : un groupe par aile, au milieu de ses salles ;" + moved +
+            $" capteurs nord ({_sensors.North.X:0.00} ; {_sensors.North.Y:0.00}), sud-ouest ({_sensors.West.X:0.00} ; {_sensors.West.Y:0.00}), " +
+            $"sud-est ({_sensors.East.X:0.00} ; {_sensors.East.Y:0.00}), carrefour du Y ({_sensors.Fork.X:0.00} ; {_sensors.Fork.Y:0.00}) ; " +
+            $"{Zones.Count} zone(s) de salle. Couloirs des ailes comptés, couloir en Y non montré.");
+
+        try
+        {
+            PrepareColors(map, ship);
+        }
+        catch (Exception exception)
+        {
+            Parts.Clear();
+            ProjetMogusPlugin.Logger.LogWarning($"Table d'administration de MIRA HQ par ailes : carte non recolorée, elle garde la couleur du jeu ; les groupes par aile restent : {exception}");
+        }
+    }
+
+    // ---- Compte -------------------------------------------------------------------------------
+
+    private static void Count(MapCountOverlay overlay)
+    {
+        Totals[MiraWing.None] = 0;
+        foreach (var wing in MiraAdminRules.Wings) Totals[wing] = 0;
+
+        var detail = _logOpening ? new StringBuilder() : null;
+
+        foreach (var player in PlayerControl.AllPlayerControls)
+        {
+            if (player == null || player.Data == null || player.Data.Disconnected || player.Data.IsDead) continue;
+
+            Add(player.GetTruePosition(), player.Data.PlayerName, detail);
+        }
+
+        // Même règle que la table du jeu pour les cadavres.
+        var bodies = overlay.includeDeadBodies;
+        if (bodies)
+        {
+            foreach (var body in UnityEngine.Object.FindObjectsOfType<DeadBody>())
+            {
+                if (body != null) Add(body.transform.position, "cadavre", detail);
+            }
+        }
+
+        if (detail == null) return;
+
+        _logOpening = false;
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Table d'administration de MIRA HQ par ailes, à l'ouverture : {MiraAdminRules.Describe(Totals)} ; " +
+            $"cadavres comptés : {(bodies ? "oui" : "non")}, comme la table du jeu. Détail :{detail}");
+    }
+
+    private static void Add(Vector2 position, string who, StringBuilder? detail)
+    {
+        // Une salle comptée l'emporte sur un couloir dont la zone la recouvrirait.
+        string? room = null;
+        string? other = null;
+        foreach (var (zone, name) in Zones)
+        {
+            if (zone == null || zone.roomArea == null || !zone.roomArea.OverlapPoint(position)) continue;
+
+            if (MiraAdminRules.WingOfRoom(name) != MiraWing.None)
+            {
+                room = name;
+                break;
+            }
+
+            other ??= name;
+        }
+
+        var wing = MiraAdminRules.WingOf(room, position.x, position.y, _sensors);
+        Totals[wing] = (Totals.TryGetValue(wing, out var count) ? count : 0) + 1;
+
+        detail?.Append(
+            $" {who} en ({position.x:0.0} ; {position.y:0.0}), {(room != null ? $"salle {room}" : other != null ? $"couloir ({other})" : "hors de toute zone")} : " +
+            $"{(wing == MiraWing.None ? "dans le Y, pas montré" : MiraAdminRules.Name(wing))} ;");
+    }
+
+    // ---- Couleurs -----------------------------------------------------------------------------
+
+    private static void PrepareColors(MapBehaviour map, ShipStatus ship)
+    {
+        var control = map.ColorControl;
+        var background = control != null ? control.GetComponent<SpriteRenderer>() : null;
+        var sprite = background != null ? background.sprite : null;
+        if (background == null || sprite == null)
+        {
+            ProjetMogusPlugin.Logger.LogWarning(
+                "Table d'administration de MIRA HQ par ailes : l'image de la carte n'est pas une image simple (aucune image sous la teinte de la carte) ; " +
+                "elle garde la couleur du jeu, les groupes par aile restent. Le relevé de la carte, partie 8 bis, dit de quoi elle est faite.");
+            return;
+        }
+
+        var key = $"{sprite.name} {sprite.rect.width}x{sprite.rect.height}";
+        if (_sprites == null || _spritesOf != key || Array.Exists(_sprites, made => made == null))
+        {
+            var made = Cut(map, ship, background, sprite);
+            if (made == null) return;
+
+            _sprites = made;
+            _spritesOf = key;
+        }
+
+        _background = background;
+        for (var index = 0; index < MiraAdminRules.Wings.Length; index++)
+        {
+            var part = new GameObject(PartName + (index + 1)) { layer = background.gameObject.layer };
+            part.transform.SetParent(background.transform.parent, false);
+            part.transform.localPosition = background.transform.localPosition;
+            part.transform.localRotation = background.transform.localRotation;
+            part.transform.localScale = background.transform.localScale;
+
+            var renderer = part.AddComponent<SpriteRenderer>();
+            renderer.sprite = _sprites[index];
+            renderer.sharedMaterial = background.sharedMaterial;
+            renderer.sortingLayerID = background.sortingLayerID;
+            renderer.sortingOrder = background.sortingOrder;
+            renderer.flipX = background.flipX;
+            renderer.flipY = background.flipY;
+            renderer.maskInteraction = background.maskInteraction;
+            part.SetActive(false);
+            Parts[MiraAdminRules.Wings[index]] = renderer;
+        }
+    }
+
+    /// <summary>Découpe l'image de la carte en une copie par aile ; nul si elle ne se laisse pas copier.</summary>
+    private static Sprite[]? Cut(MapBehaviour map, ShipStatus ship, SpriteRenderer background, Sprite sprite)
+    {
+        // Un point de l'image → sa place sur la carte (repère de « vous êtes ici ») → sa place
+        // dans le monde, par la même échelle que le jeu (MapScale).
+        var frame = map.HerePoint != null ? map.HerePoint.transform.parent : map.transform;
+        var density = sprite.pixelsPerUnit;
+        var offset = sprite.textureRectOffset;
+        var pivot = sprite.pivot;
+        Vector3 OnMap(float column, float line) => frame.InverseTransformPoint(background.transform.TransformPoint(
+            new Vector3((column + offset.x - pivot.x) / density, (line + offset.y - pivot.y) / density, 0f)));
+
+        var origin = OnMap(0.5f, 0.5f);
+        var stepX = OnMap(1.5f, 0.5f) - origin;
+        var stepY = OnMap(0.5f, 1.5f) - origin;
+        var scale = ship.MapScale;
+
+        var rooms = new List<(MiraWing Wing, float MinX, float MinY, float MaxX, float MaxY)>();
+        foreach (var (zone, name) in Zones)
+        {
+            var wing = MiraAdminRules.WingOfRoom(name);
+            if (wing == MiraWing.None || zone == null || zone.roomArea == null) continue;
+
+            var bounds = zone.roomArea.bounds;
+            rooms.Add((wing, bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y));
+        }
+
+        var sensors = _sensors;
+        var wings = MiraAdminRules.Wings;
+        var watch = Stopwatch.StartNew();
+        var made = GameSpriteCopy.Split(
+            sprite,
+            wings.Length,
+            (column, line) =>
+            {
+                var x = (origin.x + (column * stepX.x) + (line * stepY.x)) * scale;
+                var y = (origin.y + (column * stepX.y) + (line * stepY.y)) * scale;
+                return Array.IndexOf(wings, MiraAdminRules.ColorWing(x, y, rooms, sensors));
+            },
+            "Aile",
+            out var counts,
+            out var packed);
+        watch.Stop();
+
+        if (made == null)
+        {
+            ProjetMogusPlugin.Logger.LogWarning(
+                $"Table d'administration de MIRA HQ par ailes : image de la carte « {sprite.name} » non copiée ({(packed ? "rangée serrée dans sa planche" : "illisible")}) ; " +
+                "elle garde la couleur du jeu, les groupes par aile restent.");
+            return null;
+        }
+
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Table d'administration de MIRA HQ par ailes : image de la carte « {sprite.name} » ({sprite.rect.width:0} x {sprite.rect.height:0} points) découpée en trois copies en {watch.ElapsedMilliseconds} ms, " +
+            $"chez le joueur, sans fichier : nord {counts[0]} points (bleu), ouest {counts[1]} (vert), est {counts[2]} (orange) ; " +
+            $"{rooms.Count} salle(s) par leur rectangle, le reste par la branche du Y la plus proche.");
+        return made;
+    }
+
+    /// <summary>Montre les trois copies teintées à la place de l'image d'origine, ou l'inverse.</summary>
+    private static void ShowParts(bool show)
+    {
+        if (_background == null || Parts.Count == 0) return;
+
+        if (_background.enabled == show) _background.enabled = !show;
+
+        // Le jeu fait battre l'opacité de l'image d'origine : les copies la suivent.
+        var opacity = _background.color.a;
+        foreach (var (wing, part) in Parts)
+        {
+            if (part == null) continue;
+
+            if (part.gameObject.activeSelf != show) part.gameObject.SetActive(show);
+            if (!show) continue;
+
+            var color = MiraAdminRules.Color(wing);
+            part.color = new Color(color.R, color.G, color.B, opacity);
+        }
+    }
+
+    // ---- Échec : retour à la table du jeu -----------------------------------------------------
+
+    private static void Fail(string why)
+    {
+        _failed = true;
+        _ready = false;
+        try
+        {
+            ShowParts(false);
+            foreach (var (wing, host) in Hosts)
+            {
+                if (host != null && HostHomes.TryGetValue(wing, out var home)) host.transform.position = home;
+            }
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogWarning($"Table d'administration de MIRA HQ par ailes : remise en place incomplète : {exception.Message}");
+        }
+
+        ProjetMogusPlugin.Logger.LogError($"Table d'administration de MIRA HQ par ailes : abandonnée pour cette partie, la table du jeu est gardée : {why}");
+    }
+}

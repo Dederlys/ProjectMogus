@@ -90,6 +90,9 @@
 
     <string name="ProjetMogus.Skeld.BetterVents">Extended vent network</string>
 
+    <!-- Changes to MIRA HQ itself -->
+    <string name="ProjetMogus.Mira.AdminByWings">Admin table by wings</string>
+
     <!-- What the in-game map shows -->
     <string name="ProjetMogus.MapDisplay">Map display</string>
     <string name="ProjetMogus.MapDisplay.Vents">Vents on the map</string>

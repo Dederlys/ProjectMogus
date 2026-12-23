@@ -76,6 +76,7 @@ public static class Program
         LeafHeapRulesTests.Register(tests);
         GroundMarkRulesTests.Register(tests);
         KillButtonSlotRulesTests.Register(tests);
+        MiraAdminRulesTests.Register(tests);
         RoleLineColorRulesTests.Register(tests);
         VisualsTests.Register(tests);
         EditionsDllTests.Register(tests);
