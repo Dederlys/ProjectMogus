@@ -4,6 +4,14 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.15] - 23 décembre 2026
+
+### Ajouté
+- **MIRA HQ, table d'administration par ailes** : la table montre un groupe de joueurs par aile au lieu d'un compteur par salle. La carte prend les couleurs du journal des portes : aile nord en bleu, aile sud-ouest en vert, aile sud-est en orange. Les couloirs d'une aile comptent dans l'aile. Le couloir en Y, entre les trois capteurs, reste gris, et les joueurs qui s'y trouvent ne sont pas montrés. Réglage « Table d'administration par ailes » dans les réglages de MIRA HQ, coché par défaut ; décoché, la table du jeu revient.
+
+### Modifié
+- **Shérif et Voleur** : les boutons « Tirer » et « Voler » sont au-dessus du bouton Utiliser, à la place qu'a le bouton Tuer d'un imposteur. À confirmer en jeu.
+
 ## [0.1.14] - 23 décembre 2026
 
 ### Ajouté

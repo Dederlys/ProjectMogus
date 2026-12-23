@@ -4,6 +4,14 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.15] - 2026-12-23
+
+### Added
+- **MIRA HQ, admin table by wings**: the table shows one group of players per wing instead of one counter per room. The map takes the colours of the door log: north wing in blue, south-west wing in green, south-east wing in orange. The corridors of a wing count as part of the wing. The Y-shaped corridor, between the three sensors, stays grey, and players standing in it are not shown. "Admin table by wings" setting in the MIRA HQ settings, on by default; when off, the game's own table is back.
+
+### Changed
+- **Sheriff and Thief**: the "Shoot" and "Steal" buttons sit above the Use button, where an impostor's Kill button is. To be confirmed in game.
+
 ## [0.1.14] - 2026-12-23
 
 ### Added
