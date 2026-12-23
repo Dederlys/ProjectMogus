@@ -75,6 +75,7 @@ public static class Program
         ImageFitRulesTests.Register(tests);
         LeafHeapRulesTests.Register(tests);
         GroundMarkRulesTests.Register(tests);
+        KillButtonSlotRulesTests.Register(tests);
         RoleLineColorRulesTests.Register(tests);
         VisualsTests.Register(tests);
         EditionsDllTests.Register(tests);

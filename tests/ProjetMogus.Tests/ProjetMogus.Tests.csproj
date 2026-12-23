@@ -84,6 +84,7 @@
     <Compile Include="..\..\Ui\Visuals\ImageFrame.cs" Link="Mod\ImageFrame.cs" />
     <Compile Include="..\..\Features\Roles\Ninja\LeafHeapRules.cs" Link="Mod\LeafHeapRules.cs" />
     <Compile Include="..\..\Features\Roles\GroundMarkRules.cs" Link="Mod\GroundMarkRules.cs" />
+    <Compile Include="..\..\Features\Roles\KillButtonSlotRules.cs" Link="Mod\KillButtonSlotRules.cs" />
     <!-- Mesures de la version artistes : testées quelle que soit la version compilée. -->
     <Compile Include="..\..\Editions\Artistes\OriginalFrames.cs" Link="Mod\OriginalFrames.cs" />
     <Compile Include="..\..\Editions\Artistes\RoleLineColorRules.cs" Link="Mod\RoleLineColorRules.cs" />
