@@ -89,6 +89,7 @@ public static class MapDump
             Section(text, "6. Évents", () => WriteVents(text, ship));
             Section(text, "7. Hiérarchie de la carte (deux premiers niveaux)", () => WriteHierarchy(text, ship));
             Section(text, "8. Carte du joueur et table d'administration (compteurs par salle)", () => WriteAdminMap(text, ship));
+            Section(text, "8 bis. Images de la carte du joueur (de quoi elle est faite, lisible ou non)", () => WriteMapImages(text, ship));
             Section(text, "9. Jumelles (The Fungle)", () => WriteBinoculars(text, ship));
 
             var path = Path.Combine(BepInEx.Paths.ConfigPath, MapDumpRules.FileName(mapName, ship.name));
@@ -550,6 +551,86 @@ public static class MapDump
             text.Append($"  salles avec une zone mais sans compteur sur la carte : {(missing.Count > 0 ? string.Join(", ", missing) : "aucune")}\n");
         }
     }
+
+    // ---- 8 bis. Images de la carte du joueur ------------------------------------------------
+
+    // Sert à savoir si la carte peut être recolorée par le code (table d'administration de
+    // MIRA HQ par ailes, 23 décembre 2026) : une image ou plusieurs, et si le mod peut les lire.
+    private const int MaxMapImages = 80;
+
+    private static void WriteMapImages(StringBuilder text, ShipStatus ship)
+    {
+        var opened = MapBehaviour.Instance != null;
+        var map = opened ? MapBehaviour.Instance : ship.MapPrefab;
+        if (map == null)
+        {
+            text.Append("  carte du joueur : aucune (MapPrefab vide)\n");
+            return;
+        }
+
+        text.Append(
+            $"  carte « {map.name} » ({(opened ? "celle de la partie, déjà ouverte" : "modèle, jamais ouvert : couleurs et états d'origine")}), " +
+            $"échelle à l'écran {Format(map.transform.lossyScale)}\n");
+
+        var control = map.ColorControl;
+        text.Append($"  teinte de la carte (ColorControl) : {(control != null ? $"« {control.name} », chemin « {PathOf(control.transform, map.transform)} »" : "aucune")}\n");
+
+        var images = map.GetComponentsInChildren<SpriteRenderer>(true);
+        text.Append($"  images (SpriteRenderer) : {images.Length}\n");
+        var written = 0;
+        foreach (var image in images)
+        {
+            if (image == null) continue;
+            if (written++ >= MaxMapImages)
+            {
+                text.Append("    … liste coupée\n");
+                break;
+            }
+
+            var sprite = image.sprite;
+            var texture = sprite != null ? sprite.texture : null;
+            text.Append(
+                $"    « {PathOf(image.transform, map.transform)} » : actif {YesNo(image.gameObject.activeInHierarchy)}, dessiné {YesNo(image.enabled)}, " +
+                $"position {Format(image.transform.localPosition)}, échelle {Format(image.transform.localScale)}, couleur {FormatColor(image.color)}, ordre {image.sortingOrder}, " +
+                (sprite != null
+                    ? $"image « {sprite.name} » de {Format(sprite.rect.width)} x {Format(sprite.rect.height)} points à {Format(sprite.pixelsPerUnit)} par unité, soit {Format(sprite.bounds.size)}, "
+                    : "sans image, ") +
+                (texture != null
+                    ? $"texture « {texture.name} » de {texture.width} x {texture.height}, format {texture.format}, lisible {YesNo(texture.isReadable)}, "
+                    : "sans texture, ") +
+                $"{MaterialOf(image)}\n");
+        }
+
+        // Une carte peut aussi être un maillage ; les noms de salle en sont (texte du jeu).
+        var meshes = map.GetComponentsInChildren<MeshRenderer>(true);
+        text.Append($"  maillages (MeshRenderer, textes compris) : {meshes.Length}\n");
+        written = 0;
+        foreach (var mesh in meshes)
+        {
+            if (mesh == null) continue;
+            if (written++ >= MaxMapImages)
+            {
+                text.Append("    … liste coupée\n");
+                break;
+            }
+
+            var label = mesh.GetComponent<TMPro.TMP_Text>();
+            text.Append(
+                $"    « {PathOf(mesh.transform, map.transform)} » : actif {YesNo(mesh.gameObject.activeInHierarchy)}, position {Format(mesh.transform.localPosition)}, ordre {mesh.sortingOrder}, " +
+                $"{(label != null ? $"texte « {label.text} », " : string.Empty)}{MaterialOf(mesh)}\n");
+        }
+    }
+
+    private static string MaterialOf(Renderer renderer)
+    {
+        var material = renderer.sharedMaterial;
+        if (material == null) return "sans matériau";
+
+        return $"matériau « {material.name} », shader « {(material.shader != null ? material.shader.name : "aucun")} »";
+    }
+
+    private static string FormatColor(Color color) =>
+        $"(rouge {Format(color.r)}, vert {Format(color.g)}, bleu {Format(color.b)}, opacité {Format(color.a)})";
 
     // ---- 9. Jumelles -----------------------------------------------------------------------
 
