@@ -92,11 +92,11 @@ public static class GameSpriteCopy
     /// sa propre teinte. Nul si l'image ne peut pas être relue.
     /// </summary>
     /// <param name="parts">Nombre de copies.</param>
-    /// <param name="partOf">Copie d'un point, d'après sa colonne et sa ligne dans la zone dessinée (ligne 0 en bas).</param>
+    /// <param name="partsOf">Copie de chaque point, rangés ligne par ligne (ligne 0 en bas), d'après la largeur, la hauteur et les points dessinés (non transparents) de l'image.</param>
     /// <param name="counts">Nombre de points visibles de chaque copie.</param>
     /// <param name="packed">Vrai si l'image n'a pas été copiée parce qu'elle est rangée serrée ou tournée dans une planche.</param>
     public static Sprite[]? Split(
-        Sprite source, int parts, Func<int, int, int> partOf, string nameSuffix, out int[] counts, out bool packed)
+        Sprite source, int parts, Func<int, int, bool[], int[]> partsOf, string nameSuffix, out int[] counts, out bool packed)
     {
         counts = new int[Math.Max(parts, 0)];
         packed = false;
@@ -136,12 +136,18 @@ public static class GameSpriteCopy
         var made = new Color32[parts][];
         for (var part = 0; part < parts; part++) made[part] = new Color32[points.Length];
 
+        var drawn = new bool[points.Length];
+        for (var index = 0; index < points.Length; index++) drawn[index] = points[index].a != 0;
+
+        var chosen = partsOf(width, height, drawn);
+        if (chosen == null || chosen.Length != points.Length) return null;
+
         for (var index = 0; index < points.Length; index++)
         {
             var point = points[index];
             if (point.a == 0) continue;
 
-            var part = partOf(index % width, index / width);
+            var part = chosen[index];
             if (part < 0 || part >= parts) continue;
 
             made[part][index] = point;

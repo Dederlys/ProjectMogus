@@ -22,8 +22,9 @@ namespace ProjetMogus.Features.Maps.Layout;
 /// milieu de l'aile, qui montre le total avec les personnages du jeu.
 /// La couleur : l'image de la carte du jeu est découpée chez le joueur en quatre copies, une par
 /// aile et une pour le couloir en Y, montrées à la place de l'image d'origine. Chaque aile est
-/// teintée à la couleur de son capteur, à partir de ce capteur ; le Y reste gris. Aucun fichier
-/// d'image n'est créé ni distribué. Pendant un sabotage des
+/// teintée à la couleur de son capteur ; le Y reste gris entre ses limites dessinées (le bas
+/// d'Office et d'Admin, et le coin d'entrée de chaque jambe). Aucun fichier d'image n'est créé
+/// ni distribué. Pendant un sabotage des
 /// communications, l'image d'origine revient : le brouillage du jeu reste tel quel.
 /// En cas d'échec, la table du jeu est gardée et le journal dit pourquoi.
 /// </remarks>
@@ -35,8 +36,11 @@ public static class MiraAdminView
 
     private static readonly Dictionary<MiraWing, CounterArea> Hosts = new();
     private static readonly Dictionary<IntPtr, MiraWing> HostWings = new();
+    // Places gardées dans le repère du parent des compteurs, jamais dans le monde : la carte suit
+    // la caméra, une place gardée dans le monde devient fausse dès que le joueur a bougé (groupes
+    // du nord et de l'est décalés vers le bas, vu le 23 décembre 2026).
     private static readonly Dictionary<MiraWing, Vector3> HostHomes = new();
-    private static readonly Dictionary<MiraWing, Vector3> HostMiddles = new();
+    private static readonly Dictionary<MiraWing, Vector3> HostPlaces = new();
     private static readonly List<(PlainShipRoom Room, string Name)> Zones = new();
     private static readonly Dictionary<MiraWing, int> Totals = new();
     private static readonly Dictionary<MiraWing, SpriteRenderer> Parts = new();
@@ -113,16 +117,29 @@ public static class MiraAdminView
 
                 var host = HostWings.TryGetValue(area.Pointer, out var wing);
                 var wanted = host && Totals.TryGetValue(wing, out var total) ? total : 0;
-                if (area.myIcons != null && area.myIcons.Count == wanted) continue;
 
                 // Le jeu pose la première rangée sur le compteur et empile les suivantes au-dessus :
-                // le compteur descend d'autant pour que le groupe reste centré sur le milieu de l'aile.
-                if (host && HostMiddles.TryGetValue(wing, out var middle))
+                // le compteur descend d'autant pour que le groupe reste centré sur sa place. Le jeu
+                // range aussi ce compteur lui-même, avec son propre compte de salle : les personnages
+                // déjà posés suivent donc le compteur quand il bouge.
+                if (host && HostPlaces.TryGetValue(wing, out var place) && area.transform.parent != null)
                 {
-                    area.transform.position = middle - new Vector3(0f, MiraAdminRules.GroupDrop(wanted, area.MaxWidth, area.YOffset), 0f);
+                    var target = area.transform.parent.TransformPoint(place) - new Vector3(0f, MiraAdminRules.GroupDrop(wanted, area.MaxWidth, area.YOffset), 0f);
+                    var shift = target - area.transform.position;
+                    if (shift.sqrMagnitude > 0.000001f)
+                    {
+                        area.transform.position = target;
+                        if (area.myIcons != null)
+                        {
+                            foreach (var icon in area.myIcons)
+                            {
+                                if (icon != null) icon.transform.position += shift;
+                            }
+                        }
+                    }
                 }
 
-                area.UpdateCount(wanted);
+                if (area.myIcons == null || area.myIcons.Count != wanted) area.UpdateCount(wanted);
             }
         }
         catch (Exception exception)
@@ -147,7 +164,7 @@ public static class MiraAdminView
         Hosts.Clear();
         HostWings.Clear();
         HostHomes.Clear();
-        HostMiddles.Clear();
+        HostPlaces.Clear();
         Zones.Clear();
         Parts.Clear();
         Totals.Clear();
@@ -192,22 +209,14 @@ public static class MiraAdminView
             if (!Hosts.ContainsKey(wing) || (Hosts[wing].MaxWidth < 5 && area.MaxWidth >= 5)) Hosts[wing] = area;
         }
 
-        // Milieu de chaque aile : centre de ce que couvrent les zones de ses salles, dans le monde.
-        var corners = new Dictionary<MiraWing, List<(float X, float Y)>>();
-        foreach (var (zone, name) in Zones)
-        {
-            var wing = MiraAdminRules.WingOfRoom(name);
-            if (wing == MiraWing.None) continue;
-
-            if (!corners.TryGetValue(wing, out var list)) corners[wing] = list = new List<(float X, float Y)>();
-            var bounds = zone.roomArea.bounds;
-            list.Add((bounds.min.x, bounds.min.y));
-            list.Add((bounds.max.x, bounds.max.y));
-        }
-
         // Du monde à la carte : le repère de « vous êtes ici », à l'échelle du jeu (MapScale).
         var frame = map.HerePoint != null ? map.HerePoint.transform.parent : map.transform;
         var scale = ship.MapScale;
+        if (scale <= 0f)
+        {
+            Fail("échelle de la carte nulle");
+            return;
+        }
 
         var moved = new StringBuilder();
         foreach (var wing in MiraAdminRules.Wings)
@@ -218,25 +227,26 @@ public static class MiraAdminView
                 return;
             }
 
-            if (!corners.TryGetValue(wing, out var points) || scale <= 0f)
+            var parent = host.transform.parent;
+            if (parent == null)
             {
-                Fail($"aucune zone de salle pour l'aile {MiraAdminRules.Name(wing)}");
+                Fail($"compteur « {host.name} » sans parent");
                 return;
             }
 
-            var middle = MiraAdminRules.Middle(points);
-            var onMap = frame.TransformPoint(new Vector3(middle.X / scale, middle.Y / scale, 0f));
-            var home = host.transform.position;
-            HostHomes[wing] = home;
+            var spot = MiraAdminRules.GroupPlace(wing);
+            var place = parent.InverseTransformPoint(frame.TransformPoint(new Vector3(spot.X / scale, spot.Y / scale, 0f)));
+            place.z = host.transform.localPosition.z;
+            HostHomes[wing] = host.transform.localPosition;
             HostWings[host.Pointer] = wing;
-            HostMiddles[wing] = new Vector3(onMap.x, onMap.y, home.z);
-            host.transform.position = HostMiddles[wing];
-            moved.Append($" {MiraAdminRules.Name(wing)} : compteur « {host.name} », milieu de {points.Count / 2} salle(s) en ({middle.X:0.0} ; {middle.Y:0.0}) dans le monde ;");
+            HostPlaces[wing] = place;
+            host.transform.localPosition = place;
+            moved.Append($" {MiraAdminRules.Name(wing)} : compteur « {host.name} », en ({spot.X:0.0} ; {spot.Y:0.0}) dans le monde ;");
         }
 
         _ready = true;
         ProjetMogusPlugin.Logger.LogInfo(
-            "Table d'administration de MIRA HQ par ailes : un groupe par aile, au milieu de ce que couvrent ses salles, centré en hauteur quel que soit son nombre de rangées ;" + moved +
+            "Table d'administration de MIRA HQ par ailes : un groupe par aile, à sa place mesurée sur le dessin de la carte, centré en hauteur quel que soit son nombre de rangées ;" + moved +
             $" capteurs nord ({_sensors.North.X:0.00} ; {_sensors.North.Y:0.00}), sud-ouest ({_sensors.West.X:0.00} ; {_sensors.West.Y:0.00}), " +
             $"sud-est ({_sensors.East.X:0.00} ; {_sensors.East.Y:0.00}), carrefour du Y ({_sensors.Fork.X:0.00} ; {_sensors.Fork.Y:0.00}) ; " +
             $"{Zones.Count} zone(s) de salle. Couloirs des ailes comptés, couloir en Y non montré.");
@@ -386,17 +396,33 @@ public static class MiraAdminView
             rooms.Add((wing, bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y));
         }
 
-        var sensors = _sensors;
         var wings = MiraAdminRules.ColorParts;
+        var seeds = 0;
+        var spread = (ByDrawing: 0, ByDistance: 0);
         var watch = Stopwatch.StartNew();
         var made = GameSpriteCopy.Split(
             sprite,
             wings.Length,
-            (column, line) =>
+            (width, height, drawn) =>
             {
-                var x = (origin.x + (column * stepX.x) + (line * stepY.x)) * scale;
-                var y = (origin.y + (column * stepX.y) + (line * stepY.y)) * scale;
-                return Array.IndexOf(wings, MiraAdminRules.ColorWing(x, y, rooms, sensors));
+                // D'abord ce qui est certain : le Y dessiné et l'intérieur des salles.
+                var labels = new int[drawn.Length];
+                for (var index = 0; index < labels.Length; index++)
+                {
+                    labels[index] = MiraAdminRules.Unlabelled;
+                    if (!drawn[index]) continue;
+
+                    var column = index % width;
+                    var line = index / width;
+                    var x = (origin.x + (column * stepX.x) + (line * stepY.x)) * scale;
+                    var y = (origin.y + (column * stepX.y) + (line * stepY.y)) * scale;
+                    labels[index] = MiraAdminRules.Seed(x, y, rooms);
+                    if (labels[index] != MiraAdminRules.Unlabelled) seeds++;
+                }
+
+                // Puis le reste, de proche en proche : couloirs et contours.
+                spread = MiraAdminRules.Spread(width, height, labels, drawn);
+                return labels;
             },
             "Aile",
             out var counts,
@@ -411,10 +437,16 @@ public static class MiraAdminView
             return null;
         }
 
+        var fork = MiraAdminRules.DrawnFork;
+        var north = MiraAdminRules.DrawnNorthEnd;
+        var west = MiraAdminRules.DrawnWestEnd;
+        var east = MiraAdminRules.DrawnEastEnd;
         ProjetMogusPlugin.Logger.LogInfo(
             $"Table d'administration de MIRA HQ par ailes : image de la carte « {sprite.name} » ({sprite.rect.width:0} x {sprite.rect.height:0} points) découpée en quatre copies en {watch.ElapsedMilliseconds} ms, " +
-            $"chez le joueur, sans fichier : nord {counts[0]} points (bleu), ouest {counts[1]} (vert), est {counts[2]} (orange), couloir en Y {counts[3]} (gris) ; " +
-            $"{rooms.Count} salle(s) par leur rectangle élargi de {MiraAdminRules.RoomMargin:0.0}, les couloirs par leur branche : la couleur d'une aile commence à son capteur.");
+            $"chez le joueur, sans fichier : nord {counts[0]} points (bleu), ouest {counts[1]} (vert), est {counts[2]} (orange), couloir en Y {counts[3]} (gris). " +
+            $"Y dessiné : carrefour ({fork.X:0.00} ; {fork.Y:0.00}), bouts nord ({north.X:0.00} ; {north.Y:0.00}), sud-ouest ({west.X:0.00} ; {west.Y:0.00}), sud-est ({east.X:0.00} ; {east.Y:0.00}), demi-largeur {MiraAdminRules.DrawnHalfWidth:0.0}. " +
+            $"{seeds} points certains (Y et intérieur de {rooms.Count} salle(s), en retrait de {MiraAdminRules.SeedInset:0.0}) ; " +
+            $"{spread.ByDrawing} points colorés de proche en proche en suivant le dessin (couloirs, contours) ; {spread.ByDistance} autres au plus proche (dessin isolé ou points transparents).");
         return made;
     }
 
@@ -450,7 +482,7 @@ public static class MiraAdminView
             ShowParts(false);
             foreach (var (wing, host) in Hosts)
             {
-                if (host != null && HostHomes.TryGetValue(wing, out var home)) host.transform.position = home;
+                if (host != null && HostHomes.TryGetValue(wing, out var home)) host.transform.localPosition = home;
             }
         }
         catch (Exception exception)

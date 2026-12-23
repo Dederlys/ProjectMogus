@@ -57,7 +57,9 @@ public readonly struct MiraSensors
 /// au lieu d'un compteur par salle, un groupe de personnages par aile, au milieu de l'aile, et la
 /// carte du jeu recolorée par aile aux couleurs du journal des portes. Une aile, ce sont toutes
 /// ses salles et tous ses couloirs ; seul le couloir en Y, entre ses trois capteurs, n'est pas
-/// montré et reste gris. Règles pures, couvertes par les tests ; l'affichage est dans MiraAdminView.
+/// montré et reste gris. Le compte suit les capteurs du jeu ; la couleur suit le dessin de la
+/// carte, qui est un schéma et ne tombe pas exactement sur les capteurs.
+/// Règles pures, couvertes par les tests ; l'affichage est dans MiraAdminView.
 /// </summary>
 public static class MiraAdminRules
 {
@@ -66,12 +68,45 @@ public static class MiraAdminRules
     /// <summary>Morceaux de la carte recolorée : les trois ailes, puis le couloir en Y, laissé gris.</summary>
     public static readonly MiraWing[] ColorParts = { MiraWing.North, MiraWing.West, MiraWing.East, MiraWing.None };
 
+    /// <summary>Rang, dans <see cref="ColorParts"/>, du couloir en Y.</summary>
+    public const int YPart = 3;
+
+    /// <summary>Point de l'image dont le morceau n'est pas encore connu.</summary>
+    public const int Unlabelled = -1;
+
+    // Le couloir en Y tel qu'il est DESSINÉ sur la carte du jeu, en coordonnées du monde (celles
+    // qu'un joueur aurait pour apparaître à cet endroit de la carte). Mesuré sur la capture de
+    // l'utilisateur du 23 décembre 2026, au pixel près : le dessin est un schéma, décalé d'environ
+    // 0,5 vers la droite par rapport aux salles du jeu, et ses coins ne tombent pas sur les capteurs.
+    // Limites choisies par l'utilisateur : au nord, le bas d'Office et d'Admin ; au sud-ouest et au
+    // sud-est, le coin où la jambe du Y rejoint le couloir de l'aile (les deux à la même distance
+    // du carrefour ; celle du sud-est tombe sur son capteur).
+
+    /// <summary>Carrefour du Y dessiné.</summary>
+    public static readonly (float X, float Y) DrawnFork = (18.26f, 11.94f);
+
+    /// <summary>Bout nord du Y dessiné : le bas d'Office et d'Admin.</summary>
+    public static readonly (float X, float Y) DrawnNorthEnd = (18.26f, 16.65f);
+
+    /// <summary>Bout sud-ouest du Y dessiné : le coin d'entrée de la jambe.</summary>
+    public static readonly (float X, float Y) DrawnWestEnd = (13.80f, 7.48f);
+
+    /// <summary>Bout sud-est du Y dessiné : le coin d'entrée de la jambe.</summary>
+    public static readonly (float X, float Y) DrawnEastEnd = (22.72f, 7.48f);
+
     /// <summary>
-    /// Marge autour du rectangle d'une salle, dans le monde : le dessin d'une salle sur la carte
-    /// déborde un peu de sa zone de jeu, et ce bord doit garder la couleur de la salle. Petite,
-    /// pour ne pas mordre sur les jambes du Y qui passent près des Communications et du Stockage.
+    /// Demi-largeur des trois bandes du Y. Plus large que le couloir dessiné (1,3 avec son
+    /// contour), pour que le contour soit gris lui aussi ; rien d'autre n'est dessiné à cette
+    /// distance entre le carrefour et les trois bouts.
     /// </summary>
-    public const float RoomMargin = 0.2f;
+    public const float DrawnHalfWidth = 1.6f;
+
+    /// <summary>
+    /// Retrait, dans le monde, du rectangle d'une salle avant d'en colorer l'intérieur : le dessin
+    /// d'une salle ne tombe pas exactement sur sa zone de jeu, et le bord d'une zone peut recouvrir
+    /// le contour de la salle voisine (Communications et Stockage sont à 0,8 l'un de l'autre).
+    /// </summary>
+    public const float SeedInset = 0.6f;
 
     // Noms des salles tels que le jeu les nomme (SystemTypes). Confirmé par l'utilisateur le
     // 23 décembre 2026, capture de la table à l'appui : Communications et Infirmerie à l'ouest.
@@ -156,55 +191,121 @@ public static class MiraAdminRules
         return wing != MiraWing.None ? wing : WingOfCorridor(x, y, sensors);
     }
 
-    /// <summary>
-    /// Aile dont un point de la carte prend la couleur : celle de la salle dont le rectangle le
-    /// contient, ou le borde de près ; sinon celle de son couloir. Les couleurs s'arrêtent donc
-    /// aux capteurs, comme le compte : le couloir en Y, entre ses trois capteurs, n'a pas d'aile
-    /// et reste gris (demande de l'utilisateur, 23 décembre 2026).
-    /// </summary>
-    public static MiraWing ColorWing(
-        float x, float y, IReadOnlyList<(MiraWing Wing, float MinX, float MinY, float MaxX, float MaxY)> rooms, MiraSensors sensors)
+    /// <summary>Vrai si ce point de la carte est dans le couloir en Y dessiné, entre ses trois bouts.</summary>
+    public static bool InDrawnY(float x, float y) =>
+        InBand(x, y, DrawnFork, DrawnNorthEnd) || InBand(x, y, DrawnFork, DrawnWestEnd) || InBand(x, y, DrawnFork, DrawnEastEnd);
+
+    /// <summary>Bande droite du carrefour à un bout, coupée net aux deux extrémités.</summary>
+    private static bool InBand(float x, float y, (float X, float Y) from, (float X, float Y) to)
     {
-        var nearest = MiraWing.None;
-        var gap = RoomMargin;
+        var dx = to.X - from.X;
+        var dy = to.Y - from.Y;
+        var length = (float)Math.Sqrt((dx * dx) + (dy * dy));
+        if (length <= 0f) return false;
+
+        var along = (((x - from.X) * dx) + ((y - from.Y) * dy)) / length;
+        var aside = Math.Abs((((x - from.X) * dy) - ((y - from.Y) * dx)) / length);
+        return along >= 0f && along <= length && aside <= DrawnHalfWidth;
+    }
+
+    /// <summary>
+    /// Morceau certain d'un point de la carte, avant la coloration de proche en proche : le Y s'il
+    /// est dans le couloir en Y dessiné ; l'aile d'une salle s'il est bien à l'intérieur de sa zone
+    /// (à plus de <see cref="SeedInset"/> de son bord) ; sinon inconnu. Le Y passe avant les salles :
+    /// la zone d'Admin descend un peu sous le bas du dessin d'Admin, sur la tige du Y.
+    /// </summary>
+    public static int Seed(float x, float y, IReadOnlyList<(MiraWing Wing, float MinX, float MinY, float MaxX, float MaxY)> rooms)
+    {
+        if (InDrawnY(x, y)) return YPart;
+
         for (var index = 0; index < rooms.Count; index++)
         {
             var room = rooms[index];
-            var dx = Math.Max(0f, Math.Max(room.MinX - x, x - room.MaxX));
-            var dy = Math.Max(0f, Math.Max(room.MinY - y, y - room.MaxY));
-            if (dx <= 0f && dy <= 0f) return room.Wing;
+            if (x < room.MinX + SeedInset || x > room.MaxX - SeedInset || y < room.MinY + SeedInset || y > room.MaxY - SeedInset) continue;
 
-            var distance = (float)Math.Sqrt((dx * dx) + (dy * dy));
-            if (distance >= gap) continue;
-
-            gap = distance;
-            nearest = room.Wing;
+            return Array.IndexOf(ColorParts, room.Wing);
         }
 
-        return nearest != MiraWing.None ? nearest : WingOfCorridor(x, y, sensors);
+        return Unlabelled;
     }
 
     /// <summary>
-    /// Milieu d'une aile : centre du rectangle qui entoure ces points. Les points sont les coins
-    /// des zones de ses salles, pour que le groupe tombe au milieu de ce qui est dessiné (les
-    /// compteurs du jeu, eux, ne sont pas au centre de leur salle : le groupe de l'aile est en
-    /// était décalé, vu le 23 décembre 2026).
+    /// Colore de proche en proche ce qui n'a pas encore de morceau. Chaque point dessiné prend la
+    /// couleur de l'aile la plus proche en ne passant que par des points dessinés : un couloir prend
+    /// la couleur de la salle où il mène, le contour d'une salle celle de sa salle, et rien ne
+    /// saute le vide entre deux ailes voisines. Le Y ne s'étend pas : il s'arrête à ses limites.
+    /// Les points restés seuls (dessin isolé, points transparents) prennent ensuite le morceau le
+    /// plus proche, à vol d'oiseau, pour que l'image entière soit répartie.
     /// </summary>
-    public static (float X, float Y) Middle(IReadOnlyList<(float X, float Y)> points)
+    /// <param name="width">Largeur de l'image, en points.</param>
+    /// <param name="height">Hauteur de l'image, en points.</param>
+    /// <param name="labels">Morceau de chaque point, ou <see cref="Unlabelled"/> ; complété sur place.</param>
+    /// <param name="drawn">Vrai pour un point dessiné (non transparent).</param>
+    /// <returns>Points colorés en passant par le dessin, puis points colorés à vol d'oiseau.</returns>
+    public static (int ByDrawing, int ByDistance) Spread(int width, int height, int[] labels, bool[] drawn)
     {
-        if (points == null || points.Count == 0) return (0f, 0f);
-
-        float minX = points[0].X, maxX = points[0].X, minY = points[0].Y, maxY = points[0].Y;
-        for (var index = 1; index < points.Count; index++)
+        var queue = new int[labels.Length];
+        var head = 0;
+        var tail = 0;
+        for (var index = 0; index < labels.Length; index++)
         {
-            minX = Math.Min(minX, points[index].X);
-            maxX = Math.Max(maxX, points[index].X);
-            minY = Math.Min(minY, points[index].Y);
-            maxY = Math.Max(maxY, points[index].Y);
+            if (labels[index] != Unlabelled && labels[index] != YPart) queue[tail++] = index;
         }
 
-        return ((minX + maxX) / 2f, (minY + maxY) / 2f);
+        var byDrawing = Flood(width, height, labels, drawn, queue, ref head, ref tail);
+
+        // Deuxième passe : tout ce qui a un morceau, Y compris, s'étend à ce qui reste.
+        head = 0;
+        tail = 0;
+        for (var index = 0; index < labels.Length; index++)
+        {
+            if (labels[index] != Unlabelled) queue[tail++] = index;
+        }
+
+        var byDistance = Flood(width, height, labels, null, queue, ref head, ref tail);
+        return (byDrawing, byDistance);
     }
+
+    private static int Flood(int width, int height, int[] labels, bool[]? only, int[] queue, ref int head, ref int tail)
+    {
+        var filled = 0;
+        while (head < tail)
+        {
+            var index = queue[head++];
+            var label = labels[index];
+            var column = index % width;
+            var line = index / width;
+            for (var side = 0; side < 4; side++)
+            {
+                var c = column + (side == 0 ? -1 : side == 1 ? 1 : 0);
+                var l = line + (side == 2 ? -1 : side == 3 ? 1 : 0);
+                if (c < 0 || c >= width || l < 0 || l >= height) continue;
+
+                var next = (l * width) + c;
+                if (labels[next] != Unlabelled || (only != null && !only[next])) continue;
+
+                labels[next] = label;
+                queue[tail++] = next;
+                filled++;
+            }
+        }
+
+        return filled;
+    }
+
+    /// <summary>
+    /// Place du groupe d'une aile sur la carte, en coordonnées du monde. Mesurées sur les captures
+    /// de l'utilisateur du 23 décembre 2026 : au nord, dans le couloir entre Office et Admin ; à
+    /// l'ouest, au centre de ce que couvrent les salles de l'aile (les deux validées telles
+    /// quelles) ; à l'est, au centre de la partie orange du dessin.
+    /// </summary>
+    public static (float X, float Y) GroupPlace(MiraWing wing) => wing switch
+    {
+        MiraWing.North => (18.26f, 19.18f),
+        MiraWing.West => (2.77f, 7.27f),
+        MiraWing.East => (24.17f, 1.23f),
+        _ => DrawnFork,
+    };
 
     /// <summary>
     /// De combien descendre le point d'attache d'un groupe pour qu'il reste centré en hauteur :

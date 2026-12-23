@@ -42,10 +42,14 @@ public static class MiraAdminRulesTests
         tests.Add(("Table de MIRA HQ : un joueur dans le Y, entre les capteurs, n'est pas montré", YIsHidden));
         tests.Add(("Table de MIRA HQ : juste avant un capteur dans le Y, juste après dans l'aile", SensorIsTheLimit));
         tests.Add(("Table de MIRA HQ : dans une salle, le nom de la salle l'emporte sur la place", RoomWinsOverPlace));
-        tests.Add(("Table de MIRA HQ : chaque salle prend la couleur de son aile, coins compris", RoomsTakeWingColor));
-        tests.Add(("Table de MIRA HQ : le Y reste gris entre ses capteurs, la couleur de l'aile commence au capteur", YStaysGrey));
-        tests.Add(("Table de MIRA HQ : le bord d'une salle, juste hors de sa zone, garde la couleur de la salle", RoomEdgeKeepsColor));
-        tests.Add(("Table de MIRA HQ : milieu d'une aile au centre de ce que couvrent ses salles", MiddleOfWing));
+        tests.Add(("Table de MIRA HQ : l'intérieur de chaque salle prend la couleur de son aile, son bord attend", RoomInsideIsCertain));
+        tests.Add(("Table de MIRA HQ : le Y gris va du bas d'Office et d'Admin au coin d'entrée de chaque jambe", DrawnYLimits));
+        tests.Add(("Table de MIRA HQ : loin du Y, rien n'est gris (bords de salle, couloir entre Réacteur et Laboratoire)", NoGreyAwayFromY));
+        tests.Add(("Table de MIRA HQ : sur la tige du Y, le gris passe avant la zone d'Admin", YWinsOverRoomZone));
+        tests.Add(("Table de MIRA HQ : un couloir prend la couleur de la salle où il mène, sans sauter le vide", SpreadFollowsDrawing));
+        tests.Add(("Table de MIRA HQ : le gris du Y ne déborde pas sur les couloirs", YDoesNotSpread));
+        tests.Add(("Table de MIRA HQ : un bout de dessin isolé prend la couleur la plus proche", IslandsTakeNearest));
+        tests.Add(("Table de MIRA HQ : chaque groupe est à sa place, hors du Y", GroupPlaces));
         tests.Add(("Table de MIRA HQ : un groupe de plusieurs rangées reste centré en hauteur", GroupStaysCentered));
         tests.Add(("Table de MIRA HQ : trois couleurs distinctes, le vert du jeu à l'ouest", ThreeColors));
         tests.Add(("Table de MIRA HQ : résumé des totaux pour le journal", TotalsText));
@@ -170,95 +174,159 @@ public static class MiraAdminRulesTests
         Check.Equal(MiraWing.West, MiraAdminRules.WingOf("Reactor", 2.45f, 13.21f, sensors), "Réacteur");
     }
 
-    private static void RoomsTakeWingColor()
+    private static void RoomInsideIsCertain()
     {
-        var sensors = Sensors();
         var rectangles = Rectangles();
         foreach (var zone in Zones)
         {
             var wing = MiraAdminRules.WingOfRoom(zone.Room);
-            var halfWidth = (zone.Width / 2f) - 0.05f;
-            var halfHeight = (zone.Height / 2f) - 0.05f;
-            foreach (var (dx, dy) in new[] { (0f, 0f), (-1f, -1f), (-1f, 1f), (1f, -1f), (1f, 1f) })
+            Check.Equal(Array.IndexOf(MiraAdminRules.ColorParts, wing), MiraAdminRules.Seed(zone.X, zone.Y, rectangles), $"Centre de {zone.Room}");
+        }
+
+        // Bord droit des Communications : sa zone s'arrête à 17,16, celle du Stockage commence à 17,82
+        // et le dessin est décalé ; ni l'un ni l'autre n'est certain, la coloration de proche en proche décide.
+        Check.Equal(MiraAdminRules.Unlabelled, MiraAdminRules.Seed(17.0f, 4f, rectangles), "Bord droit des Communications");
+        Check.Equal(MiraAdminRules.Unlabelled, MiraAdminRules.Seed(17.5f, 4f, rectangles), "Entre Communications et Stockage");
+        Check.Equal(MiraAdminRules.Unlabelled, MiraAdminRules.Seed(18.0f, 4f, rectangles), "Bord gauche du Stockage");
+        Check.Equal(MiraAdminRules.Unlabelled, MiraAdminRules.Seed(12.39f, 1.68f, rectangles), "Couloir des Vestiaires");
+    }
+
+    private static void DrawnYLimits()
+    {
+        var fork = MiraAdminRules.DrawnFork;
+        Check.True(MiraAdminRules.InDrawnY(fork.X, fork.Y), "Carrefour");
+        Check.True(MiraAdminRules.InDrawnY(18.26f, 14f), "Tige");
+        Check.True(MiraAdminRules.InDrawnY(16f, 9.7f), "Jambe sud-ouest");
+        Check.True(MiraAdminRules.InDrawnY(20.5f, 9.7f), "Jambe sud-est");
+        Check.True(MiraAdminRules.InDrawnY(18.26f, 10.5f), "Entre les deux jambes, sous le carrefour");
+
+        // Nord : le bas d'Office et d'Admin, 0,9 plus haut que le capteur (15,75).
+        Check.True(MiraAdminRules.InDrawnY(18.26f, 16.6f), "Juste sous le bas d'Office et d'Admin");
+        Check.True(!MiraAdminRules.InDrawnY(18.26f, 16.7f), "Juste au-dessus : couloir de l'aile nord");
+        Check.True(MiraAdminRules.InDrawnY(18.26f, 15.9f), "Au-dessus du capteur du nord, encore gris sur le dessin");
+
+        // Sud-ouest et sud-est : le coin d'entrée de la jambe, à la même distance du carrefour.
+        Check.True(MiraAdminRules.InDrawnY(14.0f, 7.68f), "Juste avant le coin du sud-ouest");
+        Check.True(!MiraAdminRules.InDrawnY(13.6f, 7.28f), "Juste après le coin du sud-ouest");
+        Check.True(MiraAdminRules.InDrawnY(22.52f, 7.68f), "Juste avant le coin du sud-est");
+        Check.True(!MiraAdminRules.InDrawnY(22.92f, 7.28f), "Juste après le coin du sud-est");
+
+        var west = MiraAdminRules.DrawnWestEnd;
+        var east = MiraAdminRules.DrawnEastEnd;
+        Check.Near(fork.X - west.X, east.X - fork.X, 0.02f, "Les deux jambes ont la même longueur, en x");
+        Check.Near(west.Y, east.Y, 0.001f, "Les deux jambes s'arrêtent à la même hauteur");
+        Check.Near(fork.X - west.X, fork.Y - west.Y, 0.02f, "Jambes à 45 degrés");
+
+        // La limite du sud-est est celle que l'utilisateur a validée : elle passe par le capteur.
+        var sensors = Sensors();
+        Check.Near(sensors.East.X - sensors.East.Y, east.X - east.Y, 0.05f, "Limite du sud-est sur son capteur");
+    }
+
+    private static void NoGreyAwayFromY()
+    {
+        // Les défauts vus sur la capture du 23 décembre 2026 : du gris loin du Y.
+        Check.True(!MiraAdminRules.InDrawnY(17.6f, 4f), "Bord droit des Communications");
+        Check.True(!MiraAdminRules.InDrawnY(17.6f, 0.5f), "Bord droit de l'Infirmerie");
+        Check.True(!MiraAdminRules.InDrawnY(19.5f, 5.9f), "Haut du Stockage");
+        Check.True(!MiraAdminRules.InDrawnY(12.5f, 13f), "Bord droit du Laboratoire");
+        Check.True(!MiraAdminRules.InDrawnY(6f, 14f), "Couloir entre Réacteur et Laboratoire");
+        Check.True(!MiraAdminRules.InDrawnY(14.2f, 5.9f), "Coin haut gauche des Communications");
+        Check.True(!MiraAdminRules.InDrawnY(16.0f, 16.6f), "Bas d'Office, à gauche de la tige");
+        Check.True(!MiraAdminRules.InDrawnY(20.5f, 16.6f), "Bas d'Admin, à droite de la tige");
+        Check.True(!MiraAdminRules.InDrawnY(18.26f, 19f), "Couloir entre Office et Admin");
+    }
+
+    private static void YWinsOverRoomZone()
+    {
+        // La zone d'Admin commence à x = 19,13 et y = 15,97 : elle recouvre le bord droit de la tige.
+        Check.Equal(MiraAdminRules.YPart, MiraAdminRules.Seed(19.4f, 16.2f, Rectangles()), "Tige du Y sous Admin");
+        Check.Equal(MiraAdminRules.YPart, Array.IndexOf(MiraAdminRules.ColorParts, MiraWing.None), "Rang du Y parmi les morceaux");
+    }
+
+    // Petite image d'essai : une ligne par chaîne, de haut en bas. « . » transparent, « - » dessiné
+    // sans morceau, « N », « O », « E » intérieur d'une salle du nord, de l'ouest, de l'est, « Y » le Y.
+    private static (int Width, int Height, int[] Labels, bool[] Drawn) Picture(params string[] lines)
+    {
+        var width = lines[0].Length;
+        var labels = new int[width * lines.Length];
+        var drawn = new bool[labels.Length];
+        for (var line = 0; line < lines.Length; line++)
+        {
+            Check.Equal(width, lines[line].Length, $"Largeur de la ligne {line}");
+            for (var column = 0; column < width; column++)
             {
-                var x = zone.X + (dx * halfWidth);
-                var y = zone.Y + (dy * halfHeight);
-                Check.Equal(wing, MiraAdminRules.ColorWing(x, y, rectangles, sensors), $"Couleur de {zone.Room} en ({x} ; {y})");
+                var sign = lines[line][column];
+                var index = (line * width) + column;
+                drawn[index] = sign != '.';
+                labels[index] = sign switch { 'N' => 0, 'O' => 1, 'E' => 2, 'Y' => MiraAdminRules.YPart, _ => MiraAdminRules.Unlabelled };
             }
         }
+
+        return (width, lines.Length, labels, drawn);
     }
 
-    private static void YStaysGrey()
+    private static string Painted(int width, int[] labels, bool[] drawn)
     {
-        var sensors = Sensors();
-        var rectangles = Rectangles();
-        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(sensors.Fork.X, sensors.Fork.Y, rectangles, sensors), "Carrefour");
-        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(17.84f, 14f, rectangles, sensors), "Tige du Y, sous le capteur du nord");
-        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(15.5f, 9.3f, rectangles, sensors), "Jambe sud-ouest");
-        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(20.2f, 9.3f, rectangles, sensors), "Jambe sud-est");
-
-        Check.Equal(MiraWing.North, MiraAdminRules.ColorWing(17.84f, 15.9f, rectangles, sensors), "Juste au-dessus du capteur du nord");
-        Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(13.1f, 6.92f, rectangles, sensors), "Juste après le capteur du sud-ouest");
-        Check.Equal(MiraWing.East, MiraAdminRules.ColorWing(22.56f, 6.92f, rectangles, sensors), "Juste après le capteur du sud-est");
-        Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(12.39f, 1.68f, rectangles, sensors), "Couloir des Vestiaires");
-
-        // La couleur et le compte s'arrêtent au même endroit.
-        foreach (var (x, y) in new[] { (17.84f, 14f), (17.84f, 17.5f), (15.5f, 9.3f), (12.39f, 1.68f), (23.5f, 6.4f), (20.2f, 9.3f) })
+        var text = new System.Text.StringBuilder();
+        for (var index = 0; index < labels.Length; index++)
         {
-            Check.Equal(MiraAdminRules.WingOfCorridor(x, y, sensors), MiraAdminRules.ColorWing(x, y, rectangles, sensors), $"Couloir en ({x} ; {y}) : même aile pour la couleur et pour le compte");
+            if (index > 0 && index % width == 0) text.Append('/');
+            text.Append(!drawn[index] ? '.' : labels[index] switch { 0 => 'N', 1 => 'O', 2 => 'E', MiraAdminRules.YPart => 'Y', _ => '?' });
         }
 
-        var grey = MiraAdminRules.Color(MiraWing.None);
-        Check.True(Math.Abs(grey.R - grey.G) < 0.001f && Math.Abs(grey.G - grey.B) < 0.001f, "Le Y est gris");
-        Check.Equal(4, MiraAdminRules.ColorParts.Length, "Quatre morceaux : trois ailes et le Y");
+        return text.ToString();
     }
 
-    private static void RoomEdgeKeepsColor()
+    private static void SpreadFollowsDrawing()
+    {
+        // Le contour droit de la salle de l'ouest touche presque la salle de l'est, mais un vide les sépare :
+        // il reste à l'ouest. Le couloir du bas relie les deux salles : chacune en colore la moitié.
+        var (width, height, labels, drawn) = Picture(
+            "OO--.-EE",
+            "OO--.-EE",
+            "--------");
+        var (byDrawing, _) = MiraAdminRules.Spread(width, height, labels, drawn);
+        Check.Equal("OOOO.EEE/OOOO.EEE/OOOOEEEE", Painted(width, labels, drawn), "Image colorée");
+        Check.Equal(14, byDrawing, "Points colorés en suivant le dessin");
+    }
+
+    private static void YDoesNotSpread()
+    {
+        // Un couloir entre le Y et une salle : il prend la couleur de la salle, même plus loin que le Y.
+        var (width, height, labels, drawn) = Picture("N----YYY----E");
+        MiraAdminRules.Spread(width, height, labels, drawn);
+        Check.Equal("NNNNNYYYEEEEE", Painted(width, labels, drawn), "Le Y garde ses limites");
+    }
+
+    private static void IslandsTakeNearest()
+    {
+        // Un bout de dessin que rien ne relie à une salle : il prend le morceau le plus proche.
+        var (width, height, labels, drawn) = Picture("OO.-...E", "OO.....E");
+        var (byDrawing, byDistance) = MiraAdminRules.Spread(width, height, labels, drawn);
+        Check.Equal("OO.O...E/OO.....E", Painted(width, labels, drawn), "Bout isolé");
+        Check.Equal(0, byDrawing, "Rien à colorer en suivant le dessin");
+        Check.Equal(10, byDistance, "Tout le reste est réparti, points transparents compris");
+        Check.True(Array.TrueForAll(labels, label => label != MiraAdminRules.Unlabelled), "Aucun point sans morceau");
+    }
+
+    private static void GroupPlaces()
     {
         var sensors = Sensors();
-        var rectangles = Rectangles();
-        // Bord droit du Laboratoire, à la hauteur du Y : sans la marge, il prenait la couleur du couloir
-        // (liseré bleu vu sur la capture du 23 décembre 2026).
-        Check.Equal(MiraWing.West, MiraAdminRules.ColorWing(12.45f, 14.8f, rectangles, sensors), "Bord droit du Laboratoire");
-        Check.Equal(MiraWing.North, MiraAdminRules.ColorWing(12.55f, 18f, rectangles, sensors), "Bord gauche du Bureau");
-        // Au-delà de la marge, la règle des couloirs reprend.
-        Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(12.27f + MiraAdminRules.RoomMargin + 0.3f, 12.5f, rectangles, sensors), "Plus loin que la marge, à droite du Laboratoire");
-    }
-
-    private static (float X, float Y) MiddleOf(MiraWing wing)
-    {
-        var corners = new List<(float X, float Y)>();
-        foreach (var room in Rectangles())
+        foreach (var wing in MiraAdminRules.Wings)
         {
-            if (room.Wing != wing) continue;
-
-            corners.Add((room.MinX, room.MinY));
-            corners.Add((room.MaxX, room.MaxY));
+            var place = MiraAdminRules.GroupPlace(wing);
+            Check.True(!MiraAdminRules.InDrawnY(place.X, place.Y), $"Groupe {wing} hors du Y dessiné");
+            Check.Equal(wing, MiraAdminRules.WingOfCorridor(place.X, place.Y, sensors), $"Groupe {wing} du bon côté de son capteur");
         }
 
-        return MiraAdminRules.Middle(corners);
-    }
+        // Nord : dans le couloir entre Office et Admin, sur l'axe du Y dessiné.
+        var north = MiraAdminRules.GroupPlace(MiraWing.North);
+        Check.Near(MiraAdminRules.DrawnFork.X, north.X, 0.001f, "Groupe du nord sur l'axe du Y");
+        Check.True(north.Y > MiraAdminRules.DrawnNorthEnd.Y + 1f, "Groupe du nord au-dessus de la limite du Y");
 
-    private static void MiddleOfWing()
-    {
-        // Aile est : du bord gauche du Stockage au bord droit de la Cafétéria, du bas du Balcon au haut du Stockage.
-        var east = MiddleOf(MiraWing.East);
-        Check.Near(23.60f, east.X, 0.02f, "Milieu de l'est, en x");
-        Check.Near(1.005f, east.Y, 0.02f, "Milieu de l'est, en y");
-
-        // Aile nord : entre le Bureau et l'Administration, à la hauteur du bas de la Serre.
-        var north = MiddleOf(MiraWing.North);
-        Check.True(north.X > 16.38f && north.X < 19.13f, $"Milieu du nord entre le Bureau et l'Administration : {north.X}");
-        Check.Near(20.85f, north.Y, 0.05f, "Milieu du nord, en y");
-
-        // Aile ouest : de l'Aire de lancement à l'Infirmerie, du bas de l'Infirmerie au haut du Réacteur.
-        var west = MiddleOf(MiraWing.West);
-        Check.Near(2.77f, west.X, 0.05f, "Milieu de l'ouest, en x");
-        Check.Near(7.27f, west.Y, 0.05f, "Milieu de l'ouest, en y");
-
-        var alone = MiraAdminRules.Middle(new[] { (1.5f, -2f) });
-        Check.Near(1.5f, alone.X, 0.001f, "Un seul compteur, en x");
-        Check.Near(-2f, alone.Y, 0.001f, "Un seul compteur, en y");
+        // Est : remonté et recentré (il était en (24,0 ; -0,6) sur la capture, « un peu bas »).
+        var east = MiraAdminRules.GroupPlace(MiraWing.East);
+        Check.True(east.Y > 0.5f && east.Y < 2f, $"Groupe de l'est au milieu de la partie orange : {east.Y}");
     }
 
     private static void GroupStaysCentered()
