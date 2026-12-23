@@ -69,7 +69,7 @@ public static class MiraAdminView
                 return;
             }
 
-            Prepare(__instance);
+            SetUp(__instance);
             _logOpening = true;
             _nextCount = 0f;
         }
@@ -121,7 +121,10 @@ public static class MiraAdminView
 
     // ---- Mise en place, une fois par partie ---------------------------------------------------
 
-    private static void Prepare(MapBehaviour map)
+    // Pas « Prepare » : dans une classe de patchs, Harmony appelle lui-même toute méthode de ce
+    // nom au chargement du mod, et une erreur dedans empêche le mod entier de se charger
+    // (vu le 23 décembre 2026 ; un test garde ce nom et « Cleanup » hors des classes de patchs).
+    private static void SetUp(MapBehaviour map)
     {
         if (map.Pointer == _map && (_ready || _failed)) return;
 

@@ -77,6 +77,7 @@ public static class Program
         GroundMarkRulesTests.Register(tests);
         KillButtonSlotRulesTests.Register(tests);
         MiraAdminRulesTests.Register(tests);
+        HarmonyNamesTests.Register(tests);
         RoleLineColorRulesTests.Register(tests);
         VisualsTests.Register(tests);
         EditionsDllTests.Register(tests);
