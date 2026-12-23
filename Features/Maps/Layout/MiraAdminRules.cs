@@ -184,21 +184,42 @@ public static class MiraAdminRules
         return nearest != MiraWing.None ? nearest : WingOfCorridor(x, y, sensors);
     }
 
-    /// <summary>Milieu d'une aile sur la carte : centre du rectangle qui entoure ses compteurs de salle.</summary>
-    public static (float X, float Y) Middle(IReadOnlyList<(float X, float Y)> counters)
+    /// <summary>
+    /// Milieu d'une aile : centre du rectangle qui entoure ces points. Les points sont les coins
+    /// des zones de ses salles, pour que le groupe tombe au milieu de ce qui est dessiné (les
+    /// compteurs du jeu, eux, ne sont pas au centre de leur salle : le groupe de l'aile est en
+    /// était décalé, vu le 23 décembre 2026).
+    /// </summary>
+    public static (float X, float Y) Middle(IReadOnlyList<(float X, float Y)> points)
     {
-        if (counters == null || counters.Count == 0) return (0f, 0f);
+        if (points == null || points.Count == 0) return (0f, 0f);
 
-        float minX = counters[0].X, maxX = counters[0].X, minY = counters[0].Y, maxY = counters[0].Y;
-        for (var index = 1; index < counters.Count; index++)
+        float minX = points[0].X, maxX = points[0].X, minY = points[0].Y, maxY = points[0].Y;
+        for (var index = 1; index < points.Count; index++)
         {
-            minX = Math.Min(minX, counters[index].X);
-            maxX = Math.Max(maxX, counters[index].X);
-            minY = Math.Min(minY, counters[index].Y);
-            maxY = Math.Max(maxY, counters[index].Y);
+            minX = Math.Min(minX, points[index].X);
+            maxX = Math.Max(maxX, points[index].X);
+            minY = Math.Min(minY, points[index].Y);
+            maxY = Math.Max(maxY, points[index].Y);
         }
 
         return ((minX + maxX) / 2f, (minY + maxY) / 2f);
+    }
+
+    /// <summary>
+    /// De combien descendre le point d'attache d'un groupe pour qu'il reste centré en hauteur :
+    /// le jeu pose la première rangée de personnages sur ce point et empile les suivantes
+    /// au-dessus. Une rangée : rien ; deux : une demi-rangée ; trois : une rangée.
+    /// </summary>
+    /// <param name="count">Personnages du groupe.</param>
+    /// <param name="perRow">Personnages par rangée.</param>
+    /// <param name="rowHeight">Écart entre deux rangées.</param>
+    public static float GroupDrop(int count, int perRow, float rowHeight)
+    {
+        if (count <= 0 || perRow <= 0) return 0f;
+
+        var rows = ((count - 1) / perRow) + 1;
+        return (rows - 1) * rowHeight / 2f;
     }
 
     /// <summary>

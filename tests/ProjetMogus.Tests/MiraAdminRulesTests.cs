@@ -45,7 +45,8 @@ public static class MiraAdminRulesTests
         tests.Add(("Table de MIRA HQ : chaque salle prend la couleur de son aile, coins compris", RoomsTakeWingColor));
         tests.Add(("Table de MIRA HQ : le Y reste gris entre ses capteurs, la couleur de l'aile commence au capteur", YStaysGrey));
         tests.Add(("Table de MIRA HQ : le bord d'une salle, juste hors de sa zone, garde la couleur de la salle", RoomEdgeKeepsColor));
-        tests.Add(("Table de MIRA HQ : milieu d'une aile au centre de ses compteurs", MiddleOfWing));
+        tests.Add(("Table de MIRA HQ : milieu d'une aile au centre de ce que couvrent ses salles", MiddleOfWing));
+        tests.Add(("Table de MIRA HQ : un groupe de plusieurs rangées reste centré en hauteur", GroupStaysCentered));
         tests.Add(("Table de MIRA HQ : trois couleurs distinctes, le vert du jeu à l'ouest", ThreeColors));
         tests.Add(("Table de MIRA HQ : résumé des totaux pour le journal", TotalsText));
     }
@@ -224,16 +225,51 @@ public static class MiraAdminRulesTests
         Check.Equal(MiraWing.None, MiraAdminRules.ColorWing(12.27f + MiraAdminRules.RoomMargin + 0.3f, 12.5f, rectangles, sensors), "Plus loin que la marge, à droite du Laboratoire");
     }
 
+    private static (float X, float Y) MiddleOf(MiraWing wing)
+    {
+        var corners = new List<(float X, float Y)>();
+        foreach (var room in Rectangles())
+        {
+            if (room.Wing != wing) continue;
+
+            corners.Add((room.MinX, room.MinY));
+            corners.Add((room.MaxX, room.MaxY));
+        }
+
+        return MiraAdminRules.Middle(corners);
+    }
+
     private static void MiddleOfWing()
     {
-        // Compteurs du nord sur la carte : Bureau, Serre, Administration.
-        var middle = MiraAdminRules.Middle(new[] { (2.71f, 3.60f), (3.32f, 4.34f), (3.91f, 3.51f) });
-        Check.Near(3.31f, middle.X, 0.001f, "Milieu du nord, en x");
-        Check.Near(3.925f, middle.Y, 0.001f, "Milieu du nord, en y");
+        // Aile est : du bord gauche du Stockage au bord droit de la Cafétéria, du bas du Balcon au haut du Stockage.
+        var east = MiddleOf(MiraWing.East);
+        Check.Near(23.60f, east.X, 0.02f, "Milieu de l'est, en x");
+        Check.Near(1.005f, east.Y, 0.02f, "Milieu de l'est, en y");
+
+        // Aile nord : entre le Bureau et l'Administration, à la hauteur du bas de la Serre.
+        var north = MiddleOf(MiraWing.North);
+        Check.True(north.X > 16.38f && north.X < 19.13f, $"Milieu du nord entre le Bureau et l'Administration : {north.X}");
+        Check.Near(20.85f, north.Y, 0.05f, "Milieu du nord, en y");
+
+        // Aile ouest : de l'Aire de lancement à l'Infirmerie, du bas de l'Infirmerie au haut du Réacteur.
+        var west = MiddleOf(MiraWing.West);
+        Check.Near(2.77f, west.X, 0.05f, "Milieu de l'ouest, en x");
+        Check.Near(7.27f, west.Y, 0.05f, "Milieu de l'ouest, en y");
 
         var alone = MiraAdminRules.Middle(new[] { (1.5f, -2f) });
         Check.Near(1.5f, alone.X, 0.001f, "Un seul compteur, en x");
         Check.Near(-2f, alone.Y, 0.001f, "Un seul compteur, en y");
+    }
+
+    private static void GroupStaysCentered()
+    {
+        Check.Near(0f, MiraAdminRules.GroupDrop(1, 5, 0.3f), 0.0001f, "Un personnage");
+        Check.Near(0f, MiraAdminRules.GroupDrop(5, 5, 0.3f), 0.0001f, "Une rangée pleine");
+        Check.Near(0.15f, MiraAdminRules.GroupDrop(6, 5, 0.3f), 0.0001f, "Deux rangées : une demi-rangée plus bas");
+        Check.Near(0.15f, MiraAdminRules.GroupDrop(9, 5, 0.3f), 0.0001f, "Neuf personnages, deux rangées");
+        Check.Near(0.3f, MiraAdminRules.GroupDrop(11, 5, 0.3f), 0.0001f, "Trois rangées : une rangée plus bas");
+        Check.Near(0f, MiraAdminRules.GroupDrop(0, 5, 0.3f), 0.0001f, "Personne");
+        Check.Near(0f, MiraAdminRules.GroupDrop(4, 0, 0.3f), 0.0001f, "Rangées sans largeur");
     }
 
     private static void ThreeColors()
