@@ -4,6 +4,19 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.14] - 23 décembre 2026
+
+### Ajouté
+- **Deux éditions du mod** : « OG », avec les images et la mélodie d'origine, et « Starlight », avec des images d'artistes et des images du jeu, sans image ni son fait par IA. Les deux se jouent ensemble dans la même partie : mêmes rôles, mêmes réglages, mêmes règles. Sur la page d'accueil, le nom de l'édition suit celui du mod.
+
+### Modifié
+- **Ninja** : la trace laissée par un assassinat est un tas de feuilles, tiré parmi deux dispositions. Taille, couleurs et durée ne changent pas.
+- **Médium** : l'âme est le fantôme animé du jeu, pâle et le même pour toutes les âmes, à la taille de l'ancienne âme.
+- **Édition Starlight** : les boutons « Tirer », « Voler » et « Interroger » et les flèches de bord d'écran reprennent des images du jeu. Sur l'écran des rôles, les lignes sont un peu plus sombres que la couleur du rôle et le texte presque blanc, pour que les icônes se détachent.
+
+### Corrigé
+- **Sanglant et Ninja** : sur Polus, le sang et la trace du Ninja ne se voyaient pas sur la rampe de la Navette. Correction à confirmer en jeu.
+
 ## [0.1.13] - 20 décembre 2026
 
 ### Modifié

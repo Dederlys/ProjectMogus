@@ -133,6 +133,7 @@ foreach ($ps in Get-ChildItem "$source\scripts\*.ps1") {
 }
 $lisezmoi = [IO.File]::ReadAllText("$source\LISEZMOI.txt").
     Replace('{VERSION}', $version).Replace('{JEU}', $versionJeu).
+    Replace('{EDITION}', $(if ($Version -eq 'Artistes') { 'Starlight' } else { 'OG' })).
     Replace('{TAILLE}', $tailleGo).
     Replace('{BEPINEX}', $versionBepInEx).Replace('{REACTOR}', $versionReactor).Replace('{MIRAAPI}', $versionMira)
 [IO.File]::WriteAllText((Join-Path $dossier 'LISEZMOI.txt'), $lisezmoi, $utf8Bom)

@@ -1,5 +1,5 @@
-ProjetMogus — version de test {VERSION} (PC, Steam)
-=====================================================
+ProjetMogus — version de test {VERSION}, édition {EDITION} (PC, Steam)
+=======================================================================
 
 Le jeu installé par Steam n'est PAS modifié. L'installation en fait une copie à part,
 où elle met le mod. Vous gardez donc les deux :
@@ -76,4 +76,4 @@ Où sont les fichiers ?
 - Historique des décisions (cartes, rôles) : %LOCALAPPDATA%\ProjetMogus\Among Us\BepInEx\config\ProjetMogus-decisions.log
 - Journal Unity du jeu : %USERPROFILE%\AppData\LocalLow\Innersloth\Among Us\Player.log
 
-Contenu : BepInEx {BEPINEX} (64 bits), Reactor {REACTOR}, MiraAPI {MIRAAPI}, ProjetMogus {VERSION}.
+Contenu : BepInEx {BEPINEX} (64 bits), Reactor {REACTOR}, MiraAPI {MIRAAPI}, ProjetMogus {VERSION} (édition {EDITION}).

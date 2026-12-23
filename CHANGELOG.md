@@ -4,6 +4,19 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.14] - 2026-12-23
+
+### Added
+- **Two editions of the mod**: "OG", with the original artwork and melody, and "Starlight", with artwork by artists and images from the game, and no AI-made image or sound. Both play together in the same game: same roles, same settings, same rules. On the main menu, the edition name follows the mod name.
+
+### Changed
+- **Ninja**: the trace left by an assassination is a heap of leaves, drawn from two layouts. Size, colours and duration are unchanged.
+- **Medium**: the soul is the game's animated ghost, pale and the same for every soul, at the size of the former soul.
+- **Starlight edition**: the Shoot, Steal and Question buttons and the screen-edge arrows use images from the game. On the roles screen, each line is slightly darker than the role colour and the text is almost white, so the icons stand out.
+
+### Fixed
+- **Bloody and Ninja**: on Polus, the blood and the Ninja's trace could not be seen on the Dropship ramp. Fix to be confirmed in game.
+
 ## [0.1.13] - 2026-12-20
 
 ### Changed
