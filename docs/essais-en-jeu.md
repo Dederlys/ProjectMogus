@@ -66,6 +66,25 @@ Installer la version voulue, jeu fermé : `lancer.ps1 -SansLancer` (IA) ou `lanc
 - [ ] **V8 (D56). Partie mêlée, à plusieurs** : un joueur en version IA, un autre en version artistes (PC ou téléphone sous Starlight).
   Regarder : les deux entrent dans le même salon sans refus ; rôles, modificateurs et réglages identiques chez les deux (comparer l'écran de rôle et le résumé de fin) ; une trace du Ninja, du sang, des empreintes, une âme : au même endroit et aussi longtemps chez les deux ; deux joueurs en version artistes voient **le même** tas de feuilles (comparer deux captures).
 
+### Réglage « Surprise » (version 0.1.16 ; départ, meurtres et fin vus en jeu le 24 décembre 2026)
+
+Tout le monde est imposteur, chacun peut tuer n'importe qui, le dernier survivant gagne ; personne ne voit les autres comme imposteurs. **C'est une surprise pour les testeurs : ne pas en parler, ne pas le mettre dans la procédure.**
+
+Réglages : groupe « Divers », « Surprise » coché ; 5 joueurs de test ; laisser exprès des rôles du mod, des modificateurs, les Amoureux, le bouclier de début de partie et un « Rôle de l'hôte » forcé, pour voir qu'ils sont annulés.
+
+- [ ] Salon : le réglage s'appelle « Surprise », sans autre explication, dans l'onglet du mod et dans le résumé des réglages.
+- [x] (vu le 24 décembre, 20 h 40, MIRA HQ, 3 joueurs de test ; l'utilisateur : « Ça fonctionne correctement », puis « Ça fonctionne » ; dans la 0.1.16) Départ : l'introduction montre « Imposteur » avec l'hôte **seul** ; la partie ne s'arrête pas tout de suite.
+  Regarder au journal : « Surprise : réglage coché, pas de tirage des rôles. 6 joueur(s), tous Imposteurs », « Rôles forcés en partie de test : ignorés », « Tirage des modificateurs : pas fait », « Surprise : introduction, 6 imposteur(s) dans l'équipe du jeu, réduite à ce joueur seul », « Surprise : fin de partie du jeu retenue ».
+- [ ] En partie : seul le pseudo de l'hôte est rouge, ceux des joueurs de test sont blancs, en jeu comme en réunion ; aucun modificateur, aucun cœur d'Amoureux, pas de bouclier arc-en-ciel.
+- [x] (24 décembre : trois joueurs de test tués par l'hôte, au journal) Bouton Tuer : il s'allume sur un joueur de test (imposteur lui aussi) et le tue ; le délai de meurtre repart.
+- [ ] Réunion : signaler un corps, voter contre un joueur de test ; la partie continue après l'élimination tant qu'il reste deux vivants.
+- [ ] Sabotage critique (réacteur ou oxygène) laissé aller au bout : la partie ne s'arrête pas.
+- [x] (24 décembre, au journal : « il ne reste que Dederlys en vie ; il gagne », « gagnants (0 d'après les rôles) fixés à : Dederlys » ; une erreur du jeu sans effet, « Could not find StatID … GameResult_9_Wins » : il ne tient pas de statistique pour cette fin) Fin : tuer tout le monde ; au dernier mort, écran de fin « Victoire », bandeau rouge, « Dernier survivant », l'hôte seul à l'écran.
+  Regarder au journal : « Surprise : hôte, il ne reste que … en vie ; il gagne », « Surprise : fin de partie annoncée », « Surprise : écran de fin, gagnants (…) fixés à : … ».
+- [x] (24 décembre, 20 h 39, première partie à 10 : arrêtée par « Fin » avec neuf vivants, au journal Unity « Endgame for ImpostorDisconnect ») Bouton « Fin » de test en pleine partie « Surprise » : la partie s'arrête quand même.
+- [ ] Réglage décoché, partie suivante : rôles, modificateurs et fin de partie habituels (rien ne reste du mode).
+- [ ] Cartes : avec « Surprise » coché, la rotation des cartes, les aménagements (The Skeld, Polus…) et les réglages par carte s'appliquent toujours.
+
 ### Tirage des rôles par camp (il sert à chaque partie)
 
 Le mod tire désormais lui-même les rôles à la place de MiraAPI. Garder « Rôle de l'hôte » sur Aléatoire et la case « Forcer le rôle d'un joueur de test » décochée, sauf au dernier essai ; 9 joueurs de test, 2 imposteurs.
@@ -615,6 +634,13 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 3. A Poseur de bombe, B qui désamorce ou appelle une réunion au moment de l'explosion ; puis A Croque-mort, B Vautour, Shérif, Voleur, Adjoint.
 4. The Fungle à deux : section « Jumelles de The Fungle » (A et B tour à tour occupant et demandeur).
 5. Partie libre à plusieurs avec Caméléon, Sanglant, Appât, Amoureux, Trappeur, Adjoint, Échangeur, Devin, Pyromane, Médium, Traqueur, Détective réglés : cocher ce qui se voit.
+
+### Réglage « Surprise » à plusieurs
+
+- [ ] Chaque joueur se voit seul imposteur à l'introduction, et voit les autres en blanc (demander à chacun après la partie).
+- [ ] Un joueur qui n'est pas l'hôte tue un autre joueur ; deux joueurs se tuent presque en même temps (au pire : « Aucun survivant », bandeau gris, tout le monde en « Défaite »).
+- [ ] Le dernier survivant voit « Victoire », les autres « Défaite » ; un joueur qui quitte la partie ne compte plus parmi les vivants.
+- [ ] Élimination par vote avec « Confirmer les éjections » : le texte du jeu donne le nombre d'imposteurs restants, ce qui évente la surprise ; à décider si on le cache.
 
 ---
 

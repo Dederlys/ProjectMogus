@@ -124,6 +124,10 @@ public static class LoversState
             if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
 
             _drawn = true;
+
+            // Réglage « Surprise » : pas de couple ; « tiré » pour que la reprise de manche ne retire pas.
+            if (Surprise.SurpriseMode.IsOn()) return;
+
             var host = PlayerControl.LocalPlayer;
             var crew = new List<int>();
             var impostors = new List<int>();

@@ -86,6 +86,7 @@
     <Compile Include="..\..\Features\Roles\GroundMarkRules.cs" Link="Mod\GroundMarkRules.cs" />
     <Compile Include="..\..\Features\Roles\KillButtonSlotRules.cs" Link="Mod\KillButtonSlotRules.cs" />
     <Compile Include="..\..\Features\Maps\Layout\MiraAdminRules.cs" Link="Mod\MiraAdminRules.cs" />
+    <Compile Include="..\..\Features\Surprise\SurpriseRules.cs" Link="Mod\SurpriseRules.cs" />
     <!-- Mesures de la version artistes : testées quelle que soit la version compilée. -->
     <Compile Include="..\..\Editions\Artistes\OriginalFrames.cs" Link="Mod\OriginalFrames.cs" />
     <Compile Include="..\..\Editions\Artistes\RoleLineColorRules.cs" Link="Mod\RoleLineColorRules.cs" />

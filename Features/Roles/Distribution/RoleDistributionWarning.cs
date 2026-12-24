@@ -136,6 +136,8 @@ public static class RoleDistributionWarning
         journal = "";
         if (GameData.Instance == null || RoleManager.Instance == null || GameOptionsManager.Instance == null) return null;
         if (!RoleDistributionPatches.IsClassicMode()) return null;
+        // Réglage « Surprise » : pas de tirage par camp, donc rien à signaler.
+        if (Surprise.SurpriseMode.IsOn()) return null;
 
         var players = 0;
         foreach (var info in GameData.Instance.AllPlayers)

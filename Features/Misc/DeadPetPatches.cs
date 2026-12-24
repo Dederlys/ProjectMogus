@@ -72,7 +72,8 @@ public static class DeadPetPatches
         var viewer = PlayerControl.LocalPlayer;
         if (viewer == null || viewer.Data == null || ShipStatus.Instance == null) return;
 
-        var option = OptionGroupSingleton<MiscOptions>.Instance.HideDeadPets;
+        // Réglage « Surprise » : il annule celui-ci, les familiers restent montrés comme dans le jeu.
+        var option = OptionGroupSingleton<MiscOptions>.Instance.HideDeadPets && !Surprise.SurpriseMode.IsOn();
         var viewerDead = viewer.Data.IsDead;
         var hidden = new List<string>();
         var shown = new List<string>();

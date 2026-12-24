@@ -30,6 +30,9 @@ public static class TextKeys
     public const string TasksScanRandomSpot = "ProjetMogus.Tasks.ScanRandomSpot";
 
     public const string Misc = "ProjetMogus.Misc";
+    public const string MiscSurprise = "ProjetMogus.Misc.Surprise";
+    public const string SurpriseLastSurvivor = "ProjetMogus.Surprise.LastSurvivor";
+    public const string SurpriseNobodyLeft = "ProjetMogus.Surprise.NobodyLeft";
     public const string MiscHideDeadPets = "ProjetMogus.Misc.HideDeadPets";
     public const string MiscGhostZoom = "ProjetMogus.Misc.GhostZoom";
     public const string GhostZoomOut = "ProjetMogus.GhostZoom.Out";

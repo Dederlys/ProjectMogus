@@ -112,7 +112,8 @@ public static class LocalizationTests
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (relative.StartsWith("tests/") || relative.StartsWith("obj/") || relative.StartsWith("bin/")) continue;
+            // « .claude/ » : copies de travail du dépôt (worktrees), qui compteraient tout en double.
+            if (relative.StartsWith("tests/") || relative.StartsWith("obj/") || relative.StartsWith("bin/") || relative.StartsWith(".claude/")) continue;
 
             foreach (Match match in KeyLiteral.Matches(File.ReadAllText(file)))
             {

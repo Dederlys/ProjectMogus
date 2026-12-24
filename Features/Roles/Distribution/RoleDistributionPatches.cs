@@ -74,6 +74,13 @@ public static class RoleDistributionPatches
                 return true;
             }
 
+            // Réglage « Surprise » : pas de tirage, tout le monde est imposteur.
+            if (Surprise.SurpriseMode.IsOn())
+            {
+                Surprise.SurpriseMode.GiveEveryoneImpostor();
+                return false;
+            }
+
             plan = Plan();
         }
         catch (Exception exception)

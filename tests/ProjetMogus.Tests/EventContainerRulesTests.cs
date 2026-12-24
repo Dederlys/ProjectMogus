@@ -30,7 +30,7 @@ public static class EventContainerRulesTests
         tests.Add(("Évènements : une classe sans gestionnaire n'est ni comptée ni signalée", ClassWithoutHandlerIsIgnored));
         tests.Add(("Évènements : la lecture des sources reconnaît une classe mixte et une classe imbriquée", ScannerReadsSample));
         tests.Add(("Évènements : aucune classe du mod ne mêle évènements et patchs Harmony", NoMixedClassInSources));
-        tests.Add(("Évènements : le mod garde ses 25 classes et 47 gestionnaires", SourcesKeepAllHandlers));
+        tests.Add(("Évènements : le mod garde ses 26 classes et 49 gestionnaires", SourcesKeepAllHandlers));
     }
 
     private static void HealthyContainerIsCounted()
@@ -136,8 +136,8 @@ public static class EventContainerRulesTests
         // À mettre à jour quand un évènement est ajouté ou retiré : un écart non voulu signale
         // un gestionnaire perdu en route. Le mod écrit les deux mêmes nombres à son chargement.
         var (containers, handlers, _) = EventContainerRules.Check(ScanMod());
-        Check.Equal(25, containers, "Classes d'évènements du mod");
-        Check.Equal(47, handlers, "Gestionnaires d'évènements du mod");
+        Check.Equal(26, containers, "Classes d'évènements du mod");
+        Check.Equal(49, handlers, "Gestionnaires d'évènements du mod");
     }
 
     private static IEnumerable<(string Name, bool IsContainer, bool HasHarmony, int Handlers)> ScanMod()
@@ -146,7 +146,8 @@ public static class EventContainerRulesTests
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (relative.StartsWith("tests/") || relative.StartsWith("obj/") || relative.StartsWith("bin/")) continue;
+            // « .claude/ » : copies de travail du dépôt (worktrees), qui compteraient tout en double.
+            if (relative.StartsWith("tests/") || relative.StartsWith("obj/") || relative.StartsWith("bin/") || relative.StartsWith(".claude/")) continue;
             if (relative.Contains("/obj/") || relative.Contains("/bin/")) continue;
 
             foreach (var type in Scan(relative, File.ReadAllText(file)))

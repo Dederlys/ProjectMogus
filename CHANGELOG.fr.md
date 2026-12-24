@@ -4,6 +4,11 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.16] - 24 décembre 2026
+
+### Ajouté
+- **Surprise** : un nouveau réglage « Surprise » dans le groupe « Divers ». À découvrir en jeu.
+
 ## [0.1.15] - 23 décembre 2026
 
 ### Ajouté
@@ -229,6 +234,10 @@ Corrections de la première soirée à quatre.
 
 Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai.
 
+[0.1.16]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.15...v0.1.16
+[0.1.15]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.14...v0.1.15
+[0.1.14]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.13...v0.1.14
+[0.1.13]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10

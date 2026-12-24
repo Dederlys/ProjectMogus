@@ -254,7 +254,8 @@ public static class FirstShieldState
             try
             {
                 var options = OptionGroupSingleton<MiscOptions>.Instance;
-                var mode = options.FirstShield;
+                // Réglage « Surprise » : il annule celui-ci, personne n'est protégé.
+                var mode = Surprise.SurpriseMode.IsOn() ? FirstShieldMode.Nobody : options.FirstShield;
                 var seconds = options.FirstShieldDuration;
                 var host = PlayerControl.LocalPlayer;
                 if (host == null) return;

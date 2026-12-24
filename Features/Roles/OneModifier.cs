@@ -61,6 +61,13 @@ public static class OneModifier
 
         LoversState.DrawCouple();
 
+        // Réglage « Surprise » : ni couple (refusé dans DrawCouple), ni modificateurs.
+        if (Surprise.SurpriseMode.IsOn())
+        {
+            DecisionJournal.Record("Tirage des modificateurs : pas fait, le réglage « Surprise » est coché (aucun modificateur, aucun couple d'Amoureux).");
+            return;
+        }
+
         // Mêmes joueurs que MiraAPI : vivants et connectés.
         var players = new List<PlayerControl>();
         foreach (var player in PlayerControl.AllPlayerControls)

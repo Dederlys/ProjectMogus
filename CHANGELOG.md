@@ -4,6 +4,11 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.16] - 2026-12-24
+
+### Added
+- **Surprise**: a new "Surprise" setting in the "Miscellaneous" group. Find out in game.
+
 ## [0.1.15] - 2026-12-23
 
 ### Added
@@ -229,6 +234,10 @@ Fixes after the first evening with four players.
 
 First version sent to testers: 24 roles, 4 modifiers and the Lovers, random map selection, per-map settings, test tools and test presets.
 
+[0.1.16]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.15...v0.1.16
+[0.1.15]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.14...v0.1.15
+[0.1.14]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.13...v0.1.14
+[0.1.13]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.9...v0.1.10

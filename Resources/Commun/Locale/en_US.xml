@@ -24,6 +24,9 @@
 
     <!-- Miscellaneous rules -->
     <string name="ProjetMogus.Misc">Miscellaneous</string>
+    <string name="ProjetMogus.Misc.Surprise">Surprise</string>
+    <string name="ProjetMogus.Surprise.LastSurvivor">Last one standing</string>
+    <string name="ProjetMogus.Surprise.NobodyLeft">No survivors</string>
     <string name="ProjetMogus.Misc.HideDeadPets">Hide dead players' pets from the living</string>
     <string name="ProjetMogus.Misc.GhostZoom">Ghost zoom out (crewmates and neutrals)</string>
     <string name="ProjetMogus.GhostZoom.Out">Zoom out</string>

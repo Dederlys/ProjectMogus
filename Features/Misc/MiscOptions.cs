@@ -16,6 +16,15 @@ public class MiscOptions : AbstractOptionGroup
     public override uint GroupPriority => 3;
 
     /// <summary>
+    /// « Surprise » : tout le monde est imposteur, chacun peut tuer n'importe qui, le dernier
+    /// survivant gagne (voir Features/Surprise). Le titre ne dit rien de plus, exprès : c'est
+    /// une surprise pour les joueurs. Coché, il annule les autres réglages du mod, sauf ceux des
+    /// cartes.
+    /// </summary>
+    [ModdedToggleOption(TextKeys.MiscSurprise)]
+    public bool Surprise { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = false;
+
+    /// <summary>
     /// Le familier d'un joueur mort n'est plus affiché chez les joueurs vivants ; les fantômes
     /// continuent de le voir (voir DeadPetPatches).
     /// </summary>

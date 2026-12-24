@@ -23,6 +23,9 @@
 
     <!-- Règles diverses -->
     <string name="ProjetMogus.Misc">Divers</string>
+    <string name="ProjetMogus.Misc.Surprise">Surprise</string>
+    <string name="ProjetMogus.Surprise.LastSurvivor">Dernier survivant</string>
+    <string name="ProjetMogus.Surprise.NobodyLeft">Aucun survivant</string>
     <string name="ProjetMogus.Misc.HideDeadPets">Familiers des morts cachés aux vivants</string>
     <string name="ProjetMogus.Misc.GhostZoom">Dézoom des fantômes (équipiers et neutres)</string>
     <string name="ProjetMogus.GhostZoom.Out">Dézoom</string>

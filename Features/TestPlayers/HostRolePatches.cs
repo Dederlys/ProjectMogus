@@ -62,6 +62,13 @@ public static class HostRolePatches
         {
             if (!TestPlayerSpawner.IsLocalHost || !TestPlayerSpawner.HasTestPlayers()) return;
 
+            // Réglage « Surprise » : tout le monde est imposteur, aucun rôle n'est forcé.
+            if (Surprise.SurpriseMode.IsOn())
+            {
+                ProjetMogusPlugin.Logger.LogInfo("Rôles forcés en partie de test : ignorés, le réglage « Surprise » est coché.");
+                return;
+            }
+
             var options = OptionGroupSingleton<TestPlayerOptions>.Instance;
             var requests = new List<(ForcedRoleRequest Request, HostTestRole Wanted)>();
 

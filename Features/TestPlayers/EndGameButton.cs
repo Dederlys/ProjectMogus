@@ -17,6 +17,12 @@ public sealed class EndGameButton : CustomActionButton
 {
     private readonly TopRightButtonSlot _slot = new("Fin");
 
+    /// <summary>
+    /// Vrai le temps que ce bouton demande la fin de partie : ce qui retient les fins de partie du
+    /// jeu (réglage « Surprise ») laisse passer celle-ci.
+    /// </summary>
+    public static bool Ending { get; private set; }
+
     // Clé de traduction : MiraAPI affiche « END » ou « FIN » selon la langue du jeu.
     public override string Name => TextKeys.DevEndButton;
 
@@ -59,6 +65,14 @@ public sealed class EndGameButton : CustomActionButton
             : GameOverReason.ImpostorDisconnect;
 
         ProjetMogusPlugin.Logger.LogInfo("Partie de test terminée par l'hôte.");
-        GameManager.Instance.RpcEndGame(reason, false);
+        Ending = true;
+        try
+        {
+            GameManager.Instance.RpcEndGame(reason, false);
+        }
+        finally
+        {
+            Ending = false;
+        }
     }
 }
