@@ -1,6 +1,7 @@
 using AmongUs.GameOptions;
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
+using ProjetMogus.Features.Roles;
 using ProjetMogus.Localization;
 using ProjetMogus.Ui;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace ProjetMogus.Features.TestPlayers;
 /// qu'un raccourci clavier, pour rester utilisable au tactile sur Android.
 /// </summary>
 /// <remarks>MiraAPI enregistre seul les classes qui dérivent de CustomActionButton.</remarks>
-public sealed class EndGameButton : CustomActionButton
+public sealed class EndGameButton : CustomActionButton, IOwnFirstCooldown
 {
     private readonly TopRightButtonSlot _slot = new("Fin");
 

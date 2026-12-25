@@ -21,11 +21,11 @@ public sealed partial class PolusSettings : AbstractOptionGroup, IMapSettings
     [ModdedOptionChanged]
     public bool OwnVision { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = false;
 
-    [ModdedNumberOption(T.CrewVision, T.VisionMin, T.VisionMax, T.QuarterStep, MiraNumberSuffixes.Multiplier, T.MultiplierFormat)]
+    [ModdedNumberOption(T.CrewVision, T.VisionMin, T.VisionMax, T.VisionStep, MiraNumberSuffixes.Multiplier, T.VisionFormat)]
     [ModdedOptionVisibility(nameof(OwnVision))]
     public float CrewVision { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 1f;
 
-    [ModdedNumberOption(T.ImpostorVision, T.VisionMin, T.VisionMax, T.QuarterStep, MiraNumberSuffixes.Multiplier, T.MultiplierFormat)]
+    [ModdedNumberOption(T.ImpostorVision, T.VisionMin, T.VisionMax, T.VisionStep, MiraNumberSuffixes.Multiplier, T.VisionFormat)]
     [ModdedOptionVisibility(nameof(OwnVision))]
     public float ImpostorVision { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 1.5f;
 

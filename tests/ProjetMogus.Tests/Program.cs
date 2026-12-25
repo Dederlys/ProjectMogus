@@ -21,6 +21,8 @@ public static class Program
         LocalizationTests.Register(tests);
         ForcedRolesTests.Register(tests);
         VentGroupsTests.Register(tests);
+        VentMapRulesTests.Register(tests);
+        VisionStepsTests.Register(tests);
         ScanAndPetTests.Register(tests);
         SheriffShotTests.Register(tests);
         TestVoteRuleTests.Register(tests);

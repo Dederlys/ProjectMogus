@@ -19,6 +19,10 @@ namespace ProjetMogus.Features.Maps.Layout;
 /// Tant que l'image de l'évent n'a pas pu être lue dans le jeu, la carte montre le symbole de
 /// secours de <see cref="Visuals.VentSymbol"/> ; s'il n'y en a pas, elle ne montre rien et
 /// réessaie jusqu'à ce que l'image arrive.
+/// Le réglage vaut aussi pour la table d'administration des cartes qui en ont une (demande de
+/// l'utilisateur du 25 décembre 2026) : c'est la même carte, ouverte en mode comptage. Les évents
+/// y restent derrière les personnages comptés. Qui les voit, où et à quelle profondeur :
+/// <see cref="VentMapRules"/>.
 /// </summary>
 [HarmonyPatch(typeof(MapBehaviour), nameof(MapBehaviour.Show))]
 public static class VentMapMarkers
@@ -71,11 +75,13 @@ public static class VentMapMarkers
         if (ship == null || !__instance.IsOpen) return;
 
         var setting = OptionGroupSingleton<MapDisplayOptions>.Instance.VentsOnMap;
-        var mode = opts != null ? opts.Mode : MapOptions.Modes.Normal;
-        var reason = WhyHidden(setting, mode);
+        var view = ViewOf(opts != null ? opts.Mode : MapOptions.Modes.Normal);
+        var player = PlayerControl.LocalPlayer;
+        var impostor = player != null && player.Data != null && player.Data.Role != null && player.Data.Role.IsImpostor;
+        var reason = VentMapRules.WhyHidden(setting, view, impostor);
         if (reason != null)
         {
-            Journal($"Évents sur la carte : non affichés ({reason}).");
+            Journal($"Évents sur la carte : non affichés sur la {VentMapRules.Name(view)} ({reason}).");
             return;
         }
 
@@ -106,6 +112,10 @@ public static class VentMapMarkers
         _container = new GameObject("ProjetMogusEvents") { layer = here.gameObject.layer };
         _container.transform.SetParent(here.transform.parent, false);
 
+        // Sur la table d'administration, les évents passent derrière les personnages comptés.
+        var icons = view == VentMapView.AdminTable ? FarthestIconDepth(__instance, here.transform.parent) : null;
+        var depth = VentMapRules.Depth(view, icons);
+
         // Même conversion que le jeu pour le repère « vous êtes ici » (MapBehaviour.FixedUpdate).
         var mirror = Mathf.Sign(ship.transform.localScale.x);
         for (var i = 0; i < vents.Count; i++)
@@ -114,7 +124,7 @@ public static class VentMapMarkers
             var marker = new GameObject("Event " + vents[i].name) { layer = here.gameObject.layer };
             marker.transform.SetParent(_container.transform, false);
             // Juste derrière le repère du joueur (z = -1), devant le dessin de la carte.
-            marker.transform.localPosition = new Vector3(position.x * mirror, position.y, -0.9f);
+            marker.transform.localPosition = new Vector3(position.x * mirror, position.y, depth);
 
             // L'image du jeu se teinte ; le symbole de secours est déjà à la couleur du réseau.
             var sprite = gameSprite != null ? gameSprite : SpriteFor(groups[i]);
@@ -133,26 +143,53 @@ public static class VentMapMarkers
             ? $"image du jeu « {gameSprite.name} » teintée"
             : "symbole de secours du mod (image de The Skeld pas encore disponible)";
         if (boxes > 0) symbol += $" ; {boxes} boîte(s) du Farceur écartée(s), montrées au Farceur seul";
-        Journal(Describe(vents, groups, setting, mode, symbol));
+        if (view == VentMapView.AdminTable)
+        {
+            symbol += string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "\n  profondeur : évents à {0:0.00} ; {1}",
+                depth,
+                icons == null
+                    ? "aucun compteur trouvé sur cette table, profondeur habituelle gardée"
+                    : string.Format(
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        "personnages comptés à {0:0.00} au plus loin, donc devant les évents{1}",
+                        icons.Value,
+                        depth > VentMapRules.MarkerDepth ? " (évents reculés pour rester derrière eux)" : string.Empty));
+        }
+
+        Journal(Describe(vents, groups, setting, impostor, view, symbol));
     }
 
-    /// <summary>Raison de ne pas afficher les évents, ou null s'il faut les afficher.</summary>
-    private static string? WhyHidden(VentMapVisibility setting, MapOptions.Modes mode)
+    private static VentMapView ViewOf(MapOptions.Modes mode) => mode switch
     {
-        // La table d'administration et la carte du détective ont leur propre affichage.
-        if (mode != MapOptions.Modes.Normal && mode != MapOptions.Modes.Sabotage) return $"carte en mode {mode}";
+        MapOptions.Modes.Normal => VentMapView.Normal,
+        MapOptions.Modes.Sabotage => VentMapView.Sabotage,
+        MapOptions.Modes.CountOverlay => VentMapView.AdminTable,
+        _ => VentMapView.Other,
+    };
 
-        switch (setting)
+    /// <summary>
+    /// Profondeur, dans le repère des évents, du personnage compté le plus éloigné de l'œil que
+    /// la table peut montrer ; nul si la table n'a pas de compteur. Le jeu pose chaque personnage
+    /// une unité devant son compteur (CounterArea.UpdateCount).
+    /// </summary>
+    private static float? FarthestIconDepth(MapBehaviour map, Transform frame)
+    {
+        var overlay = map.countOverlay;
+        var areas = overlay != null ? overlay.CountAreas : null;
+        if (areas == null) return null;
+
+        float? farthest = null;
+        foreach (var area in areas)
         {
-            case VentMapVisibility.Everyone:
-                return null;
-            case VentMapVisibility.Impostors:
-                var player = PlayerControl.LocalPlayer;
-                var impostor = player != null && player.Data != null && player.Data.Role != null && player.Data.Role.IsImpostor;
-                return impostor ? null : "réglage « imposteurs seulement » et le joueur n'est pas imposteur";
-            default:
-                return "réglage « masqués »";
+            if (area == null) continue;
+
+            var icon = frame.InverseTransformPoint(area.transform.position + new Vector3(0f, 0f, -1f)).z;
+            if (farthest == null || icon > farthest.Value) farthest = icon;
         }
+
+        return farthest;
     }
 
     private static List<(int From, int To)> Links(List<Vent> vents)
@@ -207,9 +244,11 @@ public static class VentMapMarkers
         if (map != null && map.IsOpen) Postfix(map, opts!);
     }
 
-    private static string Describe(List<Vent> vents, int[] groups, VentMapVisibility setting, MapOptions.Modes mode, string symbol)
+    private static string Describe(List<Vent> vents, int[] groups, VentMapVisibility setting, bool impostor, VentMapView view, string symbol)
     {
-        var log = new StringBuilder($"Évents sur la carte : {vents.Count} évents affichés (réglage {setting}, carte en mode {mode}).\n  symbole : {symbol}\n");
+        var log = new StringBuilder(
+            $"Évents sur la carte : {vents.Count} évents affichés sur la {VentMapRules.Name(view)} " +
+            $"(réglage {setting}, joueur {(impostor ? "imposteur" : "pas imposteur")}).\n  symbole : {symbol}\n");
         foreach (var group in groups.Distinct().OrderBy(group => group == VentGroups.Alone ? int.MaxValue : group))
         {
             var names = Enumerable.Range(0, vents.Count).Where(i => groups[i] == group).Select(i => vents[i].name).ToList();

@@ -76,7 +76,7 @@ public static class MapSettingsDefaults
     private static string Describe(IMapSettings settings, MapFamily family) => family switch
     {
         MapFamily.Vision =>
-            $"vision {settings.CrewVision:0.##} / {settings.ImpostorVision:0.##}, vitesse {settings.PlayerSpeed:0.##}",
+            $"vision {VisionSteps.Show(settings.CrewVision)} / {VisionSteps.Show(settings.ImpostorVision)}, vitesse {settings.PlayerSpeed:0.##}",
         MapFamily.Kill => $"délai {settings.KillCooldown:0.#} s, distance {settings.KillDistance}",
         MapFamily.Tasks =>
             $"{settings.CommonTasks:0} communes, {settings.LongTasks:0} longues, {settings.ShortTasks:0} courtes, " +

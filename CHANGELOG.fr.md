@@ -4,6 +4,15 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.17] - 25 décembre 2026
+
+### Ajouté
+- **Évents sur la table d'administration** : le réglage « Évents sur la carte » vaut aussi pour la table d'administration, sur toutes les cartes qui en ont une. Mêmes valeurs qu'avant (masqués, imposteurs seulement, tout le monde), mêmes couleurs par réseau. Les évents passent derrière les personnages comptés.
+
+### Modifié
+- **Vision par crans de 0,125** : « Vision des équipiers » et « Vision des imposteurs » se règlent par 0,125 au lieu de 0,25, dans les réglages de chaque carte comme dans les réglages du jeu. Une valeur comme 0,375 s'affiche avec trois décimales. À confirmer en jeu.
+- **Délais au début de la partie** : les boutons des rôles sont prêts dix secondes après l'introduction, comme le bouton Tuer, au lieu d'attendre leur délai entier (souvent 30 secondes). C'est la règle de Better Other Roles. Le « premier délai » du Ninja et du Pyromane compte désormais l'introduction. À confirmer en jeu.
+
 ## [0.1.16] - 24 décembre 2026
 
 ### Ajouté
@@ -234,6 +243,7 @@ Corrections de la première soirée à quatre.
 
 Première version envoyée aux testeurs : 24 rôles, 4 modificateurs et les Amoureux, carte tirée au sort, réglages par carte, outils et presets d'essai.
 
+[0.1.17]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.16...v0.1.17
 [0.1.16]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.15...v0.1.16
 [0.1.15]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.14...v0.1.15
 [0.1.14]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.13...v0.1.14

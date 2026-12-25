@@ -4,6 +4,15 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.17] - 2026-12-25
+
+### Added
+- **Vents on the admin table**: the "Vents on the map" setting now also applies to the admin table, on every map that has one. Same values as before (hidden, impostors only, everyone), same colour per vent network. Vents are drawn behind the counted players.
+
+### Changed
+- **Vision in steps of 0.125**: "Crewmate vision" and "Impostor vision" now move in steps of 0.125 instead of 0.25, in each map's settings and in the game's own settings. A value such as 0.375 is shown with three decimals. To be confirmed in game.
+- **Cooldowns at the start of a game**: role buttons are ready ten seconds after the intro, like the Kill button, instead of waiting for their full cooldown (often 30 seconds). This is the Better Other Roles rule. The "first cooldown" of the Ninja and the Arsonist now includes the intro. To be confirmed in game.
+
 ## [0.1.16] - 2026-12-24
 
 ### Added
@@ -234,6 +243,7 @@ Fixes after the first evening with four players.
 
 First version sent to testers: 24 roles, 4 modifiers and the Lovers, random map selection, per-map settings, test tools and test presets.
 
+[0.1.17]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.16...v0.1.17
 [0.1.16]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.15...v0.1.16
 [0.1.15]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.14...v0.1.15
 [0.1.14]: https://github.com/Dederlys/ProjectMogus/compare/v0.1.13...v0.1.14

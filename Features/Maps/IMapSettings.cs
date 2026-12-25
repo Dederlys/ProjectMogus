@@ -75,6 +75,10 @@ public static class MapSettingsText
     public const float QuarterStep = 0.25f;
     public const string MultiplierFormat = "0.00";
 
+    // Vision par crans de 0,125 (demande du 25 décembre 2026), voir VisionSteps.
+    public const float VisionStep = VisionSteps.Step;
+    public const string VisionFormat = VisionSteps.Format;
+
     public const string OwnKill = "ProjetMogus.Map.OwnKill";
     public const string KillCooldown = "ProjetMogus.Map.KillCooldown";
     public const string KillDistance = "ProjetMogus.Map.KillDistance";

@@ -1,5 +1,6 @@
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
+using ProjetMogus.Features.Roles;
 using ProjetMogus.Features.TestPlayers;
 using ProjetMogus.Localization;
 using ProjetMogus.Ui;
@@ -13,7 +14,7 @@ namespace ProjetMogus.Features.Misc;
 /// paramètres), utilisable au tactile sur Android.
 /// </summary>
 /// <remarks>MiraAPI enregistre seul les classes qui dérivent de CustomActionButton.</remarks>
-public sealed class GhostZoomOutButton : CustomActionButton
+public sealed class GhostZoomOutButton : CustomActionButton, IOwnFirstCooldown
 {
     private readonly TopRightButtonSlot _slot = new("Dézoom");
 
@@ -45,7 +46,7 @@ public sealed class GhostZoomOutButton : CustomActionButton
 /// Bouton « + » des fantômes : rapproche la vue d'un niveau, jusqu'à la vue du jeu. Affiché
 /// seulement quand la vue est éloignée.
 /// </summary>
-public sealed class GhostZoomInButton : CustomActionButton
+public sealed class GhostZoomInButton : CustomActionButton, IOwnFirstCooldown
 {
     private readonly TopRightButtonSlot _slot = new("Zoom");
 

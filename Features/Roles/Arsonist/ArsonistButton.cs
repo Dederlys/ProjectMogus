@@ -20,7 +20,7 @@ namespace ProjetMogus.Features.Roles.Arsonist;
 /// relance le délai et appelle <see cref="OnEffectEnd"/>. Avec une durée de 0, il n'y a pas
 /// d'effet et l'arrosage se fait au clic.
 /// </remarks>
-public sealed class ArsonistButton : CustomActionButton<PlayerControl>
+public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirstCooldown
 {
     private PlayerControl? _dousing;
 

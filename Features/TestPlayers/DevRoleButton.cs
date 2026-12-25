@@ -1,6 +1,7 @@
 using System;
 using MiraAPI.Hud;
 using MiraAPI.Utilities.Assets;
+using ProjetMogus.Features.Roles;
 using ProjetMogus.Localization;
 using ProjetMogus.Ui;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace ProjetMogus.Features.TestPlayers;
 /// <see cref="DevRoleChanger"/>). Vivant ou mort, sans délai d'utilisation.
 /// </summary>
 /// <remarks>MiraAPI enregistre seul les classes qui dérivent de CustomActionButton.</remarks>
-public sealed class DevRoleButton : CustomActionButton
+public sealed class DevRoleButton : CustomActionButton, IOwnFirstCooldown
 {
     private readonly TopRightButtonSlot _slot = new("Rôle");
 

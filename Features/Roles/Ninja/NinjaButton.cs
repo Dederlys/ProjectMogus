@@ -20,7 +20,7 @@ namespace ProjetMogus.Features.Roles.Ninja;
 /// MiraAPI relance seul le délai après chaque clic, d'après <see cref="Cooldown"/> : 5 s après
 /// un marquage, le délai de marquage après une tentative d'assassinat.
 /// </remarks>
-public sealed class NinjaButton : CustomActionButton<PlayerControl>
+public sealed class NinjaButton : CustomActionButton<PlayerControl>, IOwnFirstCooldown
 {
     private static PlayerControl? _marked;
 

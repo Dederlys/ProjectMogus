@@ -110,7 +110,7 @@ public sealed class BomberBombButton : CustomActionButton
 /// cache seul un bouton dont <see cref="Enabled"/> devient faux, mais ne le remontre qu'au
 /// rafraîchissement de l'interface : <see cref="BomberState"/> le remontre quand il le faut.
 /// </remarks>
-public sealed class BomberDefuseButton : CustomActionButton
+public sealed class BomberDefuseButton : CustomActionButton, IOwnFirstCooldown
 {
     // Bombe en cours de désamorçage, ou nul.
     private int? _defusing;
@@ -121,6 +121,9 @@ public sealed class BomberDefuseButton : CustomActionButton
 
     // Un court délai, contre le double clic.
     public override float Cooldown => 0.5f;
+
+    // Prêt dès le début de la partie, comme dans Better Other Roles : une bombe peut être posée tôt.
+    public override float InitialCooldown => 0f;
     public override float EffectDuration => Options.DefuseTime;
     public override LoadableAsset<Sprite> Sprite => Visuals.Defuse;
 
