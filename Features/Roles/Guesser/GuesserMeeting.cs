@@ -327,6 +327,8 @@ public static class GuesserMeeting
     // À part de la mort elle-même : l'animation du jeu échoue parfois chez la victime (séance du
     // 19 décembre 2026 : 3 devinettes sur 5, et 2 meurtres ordinaires sur 29 passés par MiraAPI ;
     // déjà en 0.1.7). La mort est déjà appliquée ; l'erreur ne doit pas dire le contraire.
+    // Cause probable trouvée le 25 décembre 2026 et traitée dans Fixes/RoleKillAnimationsFix ;
+    // ce garde-fou reste tant que les essais ne l'ont pas confirmé.
     private static void ShowDeathAnimation(PlayerControl guesser, PlayerControl dying)
     {
         try
