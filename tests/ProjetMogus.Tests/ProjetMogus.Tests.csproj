@@ -49,6 +49,7 @@
     <Compile Include="..\..\Features\Roles\TieBreaker\TieBreakerRule.cs" Link="Mod\TieBreakerRule.cs" />
     <Compile Include="..\..\Features\Roles\Tracker\TrackerRules.cs" Link="Mod\TrackerRules.cs" />
     <Compile Include="..\..\Features\Roles\Vulture\VultureRules.cs" Link="Mod\VultureRules.cs" />
+    <Compile Include="..\..\Features\Roles\PendingWinRules.cs" Link="Mod\PendingWinRules.cs" />
     <Compile Include="..\..\Features\Roles\Detective\DetectiveRules.cs" Link="Mod\DetectiveRules.cs" />
     <Compile Include="..\..\Features\Roles\Swapper\SwapperRules.cs" Link="Mod\SwapperRules.cs" />
     <Compile Include="..\..\Features\Roles\Morphling\MorphlingRules.cs" Link="Mod\MorphlingRules.cs" />

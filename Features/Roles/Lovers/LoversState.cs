@@ -513,7 +513,10 @@ public static class LoversState
                 var second = PlayerById(_second.Value);
                 if (first == null || second == null) return;
 
-                var byNumbers = e.Reason == GameOverReason.ImpostorsByKill || e.Reason == GameOverReason.ImpostorsByVote;
+                // Quand c'est un départ qui amène l'égalité, le jeu donne la raison « CrewmateDisconnect »
+                // (lu dans LogicGameFlowNormal.CheckEndCriteria, 25 décembre 2026) : même victoire par le nombre.
+                var byNumbers = e.Reason == GameOverReason.ImpostorsByKill || e.Reason == GameOverReason.ImpostorsByVote
+                    || e.Reason == GameOverReason.CrewmateDisconnect;
                 var hasImpostor = IsImpostor(first) || IsImpostor(second);
                 if (!LoversRules.BlocksImpostorWin(byNumbers, hasImpostor, IsAlive(first) && IsAlive(second))) return;
 

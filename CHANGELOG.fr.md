@@ -4,6 +4,18 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.18] - 25 décembre 2026
+
+### Corrigé
+- **Jeu qui se ferme quand on est tué** : le jeu pouvait se fermer d'un coup au moment de l'animation de meurtre, quand le tueur avait un rôle du mod (deux fois dans la partie du 25 décembre). Sous sa forme légère, l'animation ne se jouait simplement pas chez la victime. À confirmer à plusieurs.
+- **Joueur qui quitte la partie en cours de route**, à confirmer à plusieurs :
+  - Échangeur : l'échange d'un Échangeur parti pendant la réunion est annulé, comme à sa mort.
+  - Maire : le vote d'un Maire parti pendant la réunion ne compte plus double.
+  - Amoureux : quand un départ met les imposteurs à égalité avec les équipiers, la partie continue si un imposteur amoureux est vivant avec son partenaire, comme après un meurtre ou un vote.
+  - Pyromane : l'arrosage d'une cible qui quitte la partie s'arrête tout de suite et le bouton est rendu.
+  - Appât : le tueur signale le corps même si l'Appât, déjà tué, quitte la partie pendant le délai.
+  - Vautour, Bouffon, Pyromane : leur victoire n'est plus perdue quand l'hôte quitte la partie à l'instant où elle est annoncée ; le nouvel hôte l'annonce à sa place.
+
 ## [0.1.17] - 25 décembre 2026
 
 ### Ajouté

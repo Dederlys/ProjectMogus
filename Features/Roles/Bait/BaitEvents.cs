@@ -61,7 +61,9 @@ public static class BaitEvents
                 (options.WarnKiller ? "éclair orange pour le prévenir." : "sans éclair (réglage coupé)."));
 
             if (options.WarnKiller) ScreenFlash.Show(BaitModifier.FlashColor);
-            Coroutines.Start(CoReport(killer, bait, delay));
+            // La fiche du joueur, pas son personnage : si l'Appât, déjà mort, quitte la partie
+            // pendant le délai, son personnage est détruit mais son corps reste à signaler.
+            Coroutines.Start(CoReport(killer, bait.Data, delay));
         }
         catch (Exception exception)
         {
@@ -69,19 +71,19 @@ public static class BaitEvents
         }
     }
 
-    private static IEnumerator CoReport(PlayerControl killer, PlayerControl bait, int delay)
+    private static IEnumerator CoReport(PlayerControl killer, NetworkedPlayerInfo bait, int delay)
     {
         if (delay > 0) yield return new WaitForSeconds(delay);
 
         try
         {
-            var gameOver = ShipStatus.Instance == null || killer == null || bait == null || bait.Data == null
+            var gameOver = ShipStatus.Instance == null || killer == null || bait == null
                 || (AmongUsClient.Instance != null && AmongUsClient.Instance.IsGameOver);
             var killerIsAlive = killer != null && killer.Data != null && !killer.Data.IsDead;
             var decision = BaitRule.Decide(killerIsAlive, MeetingHud.Instance != null, gameOver);
             ProjetMogusPlugin.Logger.LogInfo($"Appât : fin du délai de {delay} s, {BaitRule.Explain(decision)}.");
 
-            if (decision == BaitReportDecision.Report) killer!.CmdReportDeadBody(bait!.Data);
+            if (decision == BaitReportDecision.Report) killer!.CmdReportDeadBody(bait!);
         }
         catch (Exception exception)
         {

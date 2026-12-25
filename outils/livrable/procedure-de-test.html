@@ -109,6 +109,18 @@
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
     <tr>
+      <td><b>0.1.18</b></td>
+      <td>25 décembre 2026</td>
+      <td>Corrections après la partie à six du 25 décembre (0.1.17) : jeu qui se ferme quand on est tué, joueurs qui quittent la partie.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Corrigé</b> : le jeu pouvait se fermer d'un coup chez un joueur tué, au moment de l'animation de meurtre, quand le tueur avait un rôle du mod ; ou l'animation ne se jouait pas (<b>D58</b>).</li>
+          <li><b>Corrigé</b>, joueur qui quitte la partie : échange de l'Échangeur et vote double du Maire (<b>D59</b>), égalité avec un imposteur amoureux (<b>D60</b>), arrosage du Pyromane (<b>D61</b>), signalement forcé par l'Appât (<b>D62</b>).</li>
+          <li><b>Corrigé</b> : la victoire du Vautour, du Bouffon ou du Pyromane n'est plus perdue quand l'hôte quitte la partie à l'instant où elle est annoncée. À l'écran, rien ne change dans une partie ordinaire (<b>C25.1</b> à <b>C25.3</b>).</li>
+          <li>Restent ces huit repères, <b>C23.1</b> à <b>C23.3</b>, <b>C24.1</b>, <b>C24.2</b>, et les vérifications de la 0.1.15.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
       <td><b>0.1.17</b></td>
       <td>25 décembre 2026</td>
       <td>Évents sur la table d'administration, vision par crans de 0,125, délais de début de partie. Séance de Dederlys (25 décembre), en édition Starlight.
@@ -314,6 +326,8 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>À plusieurs</b>, 0.1.18</td><td><b>D58</b> (plus de jeu qui se ferme ni d'animation manquante quand on est tué). Joueur qui quitte la partie : <b>D59</b> (Échangeur, Maire), <b>D60</b> (Amoureux), <b>D61</b> (Pyromane), <b>D62</b> (Appât)</td></tr>
+    <tr><td><b>Seul</b>, 0.1.18</td><td>Victoire ordinaire, une seule fin de partie : <b>C25.1</b> (Vautour), <b>C25.2</b> (Bouffon), <b>C25.3</b> (Pyromane)</td></tr>
     <tr><td><b>Seul</b>, 0.1.17</td><td>Vision par crans de 0,125 : <b>C23.1</b> (réglages de la carte), <b>C23.2</b> (réglages du jeu), <b>C23.3</b> (la vue en partie). Délais de début de partie : <b>C24.1</b> (dix secondes après l'introduction), <b>C24.2</b> (premier délai du Ninja et du Pyromane)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.15</td><td><b>D57</b> : la table de MIRA HQ par ailes avec des joueurs qui marchent, et le même écran chez tous. Validée seul, jamais vue à plusieurs.</td></tr>
     <tr><td><b>Seul</b>, 0.1.15</td><td>Table de MIRA HQ par ailes : <b>C21.1</b> (réglage), <b>C21.5</b> (sabotage des communications), <b>C21.6</b> (carte normale et carte de sabotage), <b>C21.7</b> (réglage décoché, autres cartes). Modifié, à revoir : <b>C20.13</b> (« Tirer » et « Voler » au-dessus du bouton Utiliser)</td></tr>
@@ -937,6 +951,18 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
     <span class="verif">à la fin de l'introduction, le bouton du Ninja part d'environ 24 secondes et celui du Pyromane d'environ 6 secondes : le premier délai compte l'introduction.</span></li>
 </ul>
 </div>
+<div>
+<h3><span class="id">C25</span>Victoire du Vautour, du Bouffon et du Pyromane</h3>
+<p class="petit">Depuis la 0.1.18, dans les deux éditions. <b>Rien ne doit avoir changé à l'écran.</b> Ces trois victoires sont constatées chez tous les joueurs et annoncées par l'hôte ; elles ne se perdent plus quand l'hôte quitte la partie à cet instant, le nouvel hôte les annonce trois secondes après. Ce cas ne se provoque pas exprès : s'il arrive, le journal du nouvel hôte dit « Victoire en attente : … ».</p>
+<ul class="cases">
+  <li><span class="ref">C25.1</span><span class="etat change">Modifié en 0.1.18</span> <span class="opt">Corps à manger pour gagner</span> = <span class="val">2</span>. Hôte Imposteur : tuez 2 joueurs sans réunion, <span class="btn">Rôle</span> → Vautour, mangez-les.
+    <span class="verif">l'écran de victoire du Vautour s'affiche une seule fois, puis le retour au salon se fait comme avant. Aucune ligne « Victoire en attente » au journal.</span></li>
+  <li><span class="ref">C25.2</span><span class="etat change">Modifié en 0.1.18</span> <span class="opt">Rôle de l'hôte</span> = Bouffon. Ouvrez une réunion et faites-vous éliminer par le vote des joueurs de test.
+    <span class="verif">le Bouffon gagne après l'éjection, une seule fin de partie.</span></li>
+  <li><span class="ref">C25.3</span><span class="etat change">Modifié en 0.1.18</span> <span class="opt">Rôle de l'hôte</span> = Pyromane. Arrosez tous les joueurs vivants, puis <span class="btn">Allumer</span>.
+    <span class="verif">écran orange « Le Pyromane gagne », une seule fois.</span></li>
+</ul>
+</div>
 </div>
 
 <!-- ============ D : À PLUSIEURS ============ -->
@@ -1022,6 +1048,16 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
     <span class="verif">les deux entrent dans le même salon sans refus ; rôles, modificateurs et réglages sont les mêmes chez les deux (écran de rôle, résumé de fin) ; une trace du Ninja, du sang, des empreintes et une âme se voient au même endroit et aussi bien chez les deux.</span></li>
   <li><span class="ref">D57</span><span class="etat change">Nouveau en 0.1.15</span> <b>MIRA HQ, table d'administration par ailes.</b> Un joueur à la table, les autres marchent d'une aile à l'autre par le couloir en Y, puis par un évent.
     <span class="verif">un joueur compte dans son aile, salle ou couloir ; il disparaît de la table entre les trois capteurs du Y et reparaît dans l'aile suivante ; par un évent, il change d'aile sans ligne au journal des portes. Même écran chez deux joueurs qui regardent la table l'un après l'autre, PC et Android, édition OG et édition Starlight : mêmes couleurs, mêmes limites du gris, mêmes groupes au même endroit.</span></li>
+  <li><span class="ref">D58</span><span class="etat corrige">Corrigé en 0.1.18</span> <b>Jeu qui se ferme quand on est tué.</b> Plusieurs parties avec des tueurs au rôle du mod (Chasseur de primes, Morphling, Croque-mort, Ninja, Shérif…). Chaque joueur tué regarde son animation de mort.
+    <span class="verif">le jeu de la victime ne se ferme pas et l'animation se joue. Journal de la victime, à chaque mort : « Animation de meurtre : le tueur … » ; plus aucune ligne « Error with kill animation ». Si le jeu se ferme encore, envoyez les journaux tout de suite, avant de relancer.</span></li>
+  <li><span class="ref">D59</span><span class="etat corrige">Corrigé en 0.1.18</span> <b>Échangeur ou Maire qui quitte pendant la réunion.</b> L'Échangeur choisit ses deux joueurs puis quitte la partie avant la fin du vote. Dans une autre réunion, le Maire vote puis quitte la partie.
+    <span class="verif">l'échange n'est pas appliqué, les votes restent où ils ont été donnés ; le vote du Maire parti ne compte pas double.</span></li>
+  <li><span class="ref">D60</span><span class="etat corrige">Corrigé en 0.1.18</span> <b>Amoureux : un départ met les imposteurs à égalité.</b> Un couple fait d'un imposteur et d'un équipier, vivants tous les deux. Un autre équipier quitte la partie au moment où son départ laisse autant d'imposteurs que d'équipiers.
+    <span class="verif">la partie continue, comme après un meurtre ou un vote qui amène la même égalité ; les Amoureux peuvent encore gagner.</span></li>
+  <li><span class="ref">D61</span><span class="etat corrige">Corrigé en 0.1.18</span> <b>Pyromane : la cible quitte pendant l'arrosage.</b> Le Pyromane commence à arroser un joueur, qui quitte la partie avant la fin.
+    <span class="verif">l'arrosage s'arrête tout de suite et le bouton <span class="btn">Arroser</span> est de nouveau utilisable, sans délai. Journal du Pyromane : « arrosage de … annulé (la cible a quitté la partie) ».</span></li>
+  <li><span class="ref">D62</span><span class="etat corrige">Corrigé en 0.1.18</span> <b>Appât qui quitte après sa mort.</b> Un imposteur tue l'Appât, qui quitte la partie aussitôt, avant la fin du délai de signalement.
+    <span class="verif">le tueur signale quand même le corps à la fin du délai et la réunion s'ouvre.</span></li>
 </ul>
 
 <!-- ============ E : SIGNALER ============ -->
@@ -1078,16 +1114,17 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
 <h3>Classement au 25 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 25 décembre</span></td><td>216</td><td>57 + 1 à confirmer<br><span class="petit">dont 5 bloquants</span></td><td>+25 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">546</td></tr>
-  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10 et 19 décembre</span></td><td>91</td><td>24 + 2 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">236</td></tr>
-  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10 et 19 décembre</span></td><td>63</td><td>20 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">177</td></tr>
-  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7 et 19 décembre</span></td><td>33</td><td>18 + 1 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 à confirmer</td><td class="score">130</td></tr>
-  <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">première partie le 19 décembre</span></td><td>0</td><td>4 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">22</td></tr>
-  <tr><td class="rang">5</td><td><b>Agent N</b><br><span class="petit">première partie le 19 décembre</span></td><td>0</td><td>4 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">22</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 25 décembre</span></td><td>216</td><td>58 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">556</td></tr>
+  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19 et 25 décembre</span></td><td>91</td><td>25 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">246</td></tr>
+  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19 et 25 décembre</span></td><td>63</td><td>21 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">187</td></tr>
+  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19 et 25 décembre</span></td><td>33</td><td>19 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">140</td></tr>
+  <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">19 et 25 décembre</span></td><td>0</td><td>5 + 1 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 à confirmer</td><td class="score">32</td></tr>
+  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">première partie le 19 décembre</span></td><td>0</td><td>4 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">22</td></tr>
+  <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">première partie le 25 décembre, sur Android</span></td><td>0</td><td>1<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">10</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>310 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae et Agent N entrent au classement à <b>108 points</b> de Z-Storm.
-Il reste <b>52 vérifications</b> à faire dans la version {VERSION}, <b>dont 16 seul</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>310 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu entre au classement avec <b>10 points</b>.
+Il reste <b>60 vérifications</b> à faire dans la version {VERSION}, <b>dont 19 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -1110,24 +1147,31 @@ Il reste <b>52 vérifications</b> à faire dans la version {VERSION}, <b>dont 16
   <li><b>À confirmer (1)</b> : votes non affichés après un passage par le guide des rôles (D55).</li>
   <li>Non comptés : « (Départage) » à l'éjection et couple de deux équipiers (demandes) ; flèche du Vautour vers un corps signalé aussitôt (rien au journal, une ligne y est ajoutée) ; personnages rouges dans la discussion du salon et boutons de réglages par-dessus la discussion (défauts du jeu et de MiraAPI) ; trois défauts trouvés par Claude dans le code et les journaux.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae et Agent N — 22 points chacun</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Partie à six du 25 décembre (version 0.1.17) — 1 × 5 + 5 = 10 points pour chacun</b>
 <ul>
-  <li>Partie à six du 19 décembre.</li>
+  <li>Dederlys, Asthmatix, La Menace, Z-Storm, Kae et Mobictu (sur Android) : des parties de jeu, pas une séance d'essais. Aucune vérification à repère n'a été cochée.</li>
+  <li><b>Bug (1)</b> : le jeu se ferme d'un coup chez un joueur tué, au moment de l'animation de meurtre <i>(bloquant : deux fois chez Dederlys)</i> ; chez trois autres victimes, l'animation ne s'est pas jouée. Corrigé en 0.1.18 (D58).</li>
+  <li>Non comptés : le bouclier du Médecin après la fermeture du jeu (les journaux montrent qu'il n'a arrêté aucun meurtre) ; les corrections sur les joueurs qui quittent la partie (D59 à D62, C25), trouvées par Claude en relisant le code à la demande de Dederlys.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 22 = 177 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae — 22 + 10 = 32 points ; Agent N — 22 points ; Mobictu — 10 points</b>
+<ul>
+  <li>Kae : parties à six du 19 et du 25 décembre. Agent N : partie à six du 19 décembre. Mobictu : partie à six du 25 décembre.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 22 + 10 = 187 points</b>
 <ul>
   <li>Séance seul du 6 décembre au soir, version 0.1.1.</li>
   <li><b>Tests (13)</b> : B1.10, B3.2 à B3.5, B3.7 à B3.9, B4.2, B4.4, C1.1 à C1.3.</li>
   <li><b>Bug (1)</b> : « Lumières » ne remplace pas « Boîte » (C1.3). Les pseudos pas en rouge (B4.2) étaient déjà connus, trouvés par Asthmatix.</li>
   <li><b>Consigne (1)</b> : B3.9 faisait voter tout le monde contre l'hôte ; être éjecté était donc normal. Consigne refaite en 0.1.2.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 22 = 130 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 22 + 10 = 140 points</b>
 <ul>
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 = 546 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 = 556 points</b>
 <ul>
+  <li><b>Partie à six du 25 décembre</b> (version 0.1.17) : 10 points, voir plus haut.</li>
   <li><b>Séance seul du 25 décembre</b> (ce qui est devenu la 0.1.17, édition Starlight) : <b>Tests (3)</b> : C22.1 à C22.3, les évents sur la table d'administration des quatre cartes, sur la table de MIRA HQ par ailes, et le réglage « Imposteurs seulement ».</li>
   <li>Non comptés : évents sur la table d'administration et vision par crans de 0,125 (demandes) ; les délais de début de partie différents de Better Other Roles, relevés par Claude dans le code à la demande de Dederlys.</li>
   <li><b>Séance seul du 23 décembre</b> (0.1.14 en édition Starlight, puis ce qui est devenu la 0.1.15) : 6 + 3 × 5 + 5 = 26. <b>Tests (6)</b> : C20.1, C20.7, C20.8, C21.2 à C21.4 ; C20.5 et C20.9, revus et validés, étaient déjà comptés le 22 décembre. <b>Bugs (3)</b> : le mod entier ne se chargeait plus avec la table de MIRA HQ <i>(bloquant)</i> ; du gris au bord de plusieurs salles et dans un couloir, loin du couloir en Y (C21.2) ; groupes du nord et de l'est décalés vers le bas (C21.3).</li>
@@ -1168,8 +1212,9 @@ Il reste <b>52 vérifications</b> à faire dans la version {VERSION}, <b>dont 16
   <li><b>Consignes (2)</b> : B1.3 (le Voleur oublié) et B3.6 (les joueurs de test n'ont pas de tâches).</li>
   <li>Demandes de nouvelles fonctions : non comptées.</li>
 </ul></div>
-<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 22 = 236 points</b>
+<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 22 + 10 = 246 points</b>
 <ul>
+  <li><b>Partie à six du 25 décembre</b> : 10 points, voir plus haut.</li>
   <li><b>Partie à six du 19 décembre</b> : 22 points, voir plus haut.</li>
   <li><b>Séance seul du 10 décembre au soir</b> (version 0.1.6) : 8 + 5 = 13. <b>Tests (8)</b> : C10.1, C10.2, C13.1 à C13.3, C15.1 à C15.3. <b>Bug (1)</b> : l'Éclaireur voyait moins loin que les équipiers quand leur vision était réglée haut (C10.2). Le relevé de carte absent de l'envoi des journaux (C15.3), trouvé par Claude, ne compte pas.</li>
   <li>Avant la soirée : 33 + 4 × 5 + 2 + 5 + 3 × 2 = 66.</li>

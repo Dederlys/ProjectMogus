@@ -156,7 +156,14 @@ public static class VultureState
                 $"Vautour : {NameOf(vulture.PlayerId)} mange le corps de {NameOf(bodyOwnerId)}, qui disparaît ; {_eaten} corps sur {needed}" +
                 (won ? (host ? " : il gagne seul, hôte, annonce de la fin de partie." : " : il gagne seul, l'hôte annonce la fin de partie.") : "."));
 
-            if (won && host) CustomGameOver.Trigger<VultureGameOver>(new[] { vulture.Data! });
+            // L'hôte annonce ; les autres retiennent la victoire, au cas où l'hôte tomberait à cet instant.
+            if (won)
+            {
+                var winner = vulture.Data!;
+                PendingWin.Note(
+                    $"le Vautour {NameOf(vulture.PlayerId)} a mangé {_eaten} corps sur {needed}",
+                    () => CustomGameOver.Trigger<VultureGameOver>(new[] { winner }));
+            }
         }
         catch (Exception exception)
         {

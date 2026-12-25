@@ -4,6 +4,18 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.18] - 2026-12-25
+
+### Fixed
+- **Game closing when you are killed**: the game could close at once during the kill animation when the killer had one of the mod's roles (twice in the game of 25 December). In its mild form, the animation simply did not play for the victim. To be confirmed in multiplayer.
+- **A player leaving in the middle of a game**, to be confirmed in multiplayer:
+  - Swapper: the swap of a Swapper who left during the meeting is cancelled, as it is when they die.
+  - Mayor: the vote of a Mayor who left during the meeting no longer counts twice.
+  - Lovers: when a player leaving puts the impostors level with the crewmates, the game goes on if an impostor lover is alive with their partner, as it does after a kill or a vote.
+  - Arsonist: dousing a target who leaves the game stops at once and the button is given back.
+  - Bait: the killer reports the body even if the Bait, already killed, leaves the game during the delay.
+  - Vulture, Jester, Arsonist: their win is no longer lost when the host leaves the game at the moment it is announced; the new host announces it instead.
+
 ## [0.1.17] - 2026-12-25
 
 ### Added

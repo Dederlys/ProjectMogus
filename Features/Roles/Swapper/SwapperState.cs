@@ -292,11 +292,12 @@ public static class SwapperState
             if (!SwapperRules.IsComplete(_first, _second) || _swapper == SwapperRules.None) return;
 
             var swapper = InfoOf(_swapper);
-            var alive = swapper != null && !swapper.IsDead && SwapperRole.Is(swapper);
+            // Parti en pleine réunion : comme mort, son échange ne s'applique pas (le jeu ne le dit pas mort).
+            var alive = swapper != null && !swapper.IsDead && !swapper.Disconnected && SwapperRole.Is(swapper);
             if (!SwapperRules.IsValidSwap(alive, _first, _second, IsAlive(_first), IsAlive(_second)))
             {
                 ProjetMogusPlugin.Logger.LogInfo(
-                    $"Échangeur : échange confirmé de {NameOf(_first)} et {NameOf(_second)} non appliqué (Échangeur vivant : {alive}, " +
+                    $"Échangeur : échange confirmé de {NameOf(_first)} et {NameOf(_second)} non appliqué (Échangeur vivant et présent : {alive}, " +
                     $"cibles vivantes : {IsAlive(_first)} et {IsAlive(_second)}) ; l'échange reste dépensé.");
                 return;
             }

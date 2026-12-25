@@ -27,8 +27,12 @@ public static class MayorVoteEvents
             var votes = new List<(byte Voter, byte Suspect)>();
             foreach (var vote in e.Votes) votes.Add((vote.Voter, vote.Suspect));
 
+            // Un Maire parti pendant la réunion ne compte plus double, comme s'il était mort.
             var extra = MayorVoteRule.ExtraVotes(votes, voter =>
-                MayorVoteRule.WeightOf(MayorRole.Is(GameData.Instance != null ? GameData.Instance.GetPlayerById(voter) : null)));
+            {
+                var info = GameData.Instance != null ? GameData.Instance.GetPlayerById(voter) : null;
+                return MayorVoteRule.WeightOf(info != null && !info.Disconnected && MayorRole.Is(info));
+            });
 
             foreach (var (voter, suspect) in extra)
             {

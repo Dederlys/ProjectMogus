@@ -635,6 +635,16 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 - [x] (D38, validé à trois le 10 décembre) Connexion : la région « Modded EU (MEU) » est déjà choisie au premier lancement ; les amis entrent avec le code et restent dans le salon.
 - [x] (D47, validé à trois le 10 décembre, 0.1.7 ; corrigé depuis : la partie se lançait sans imposteur) Lancer à 3 joueurs avec 1 imposteur : le bouton « Commencer » est actif, la partie se lance chez les trois, avec un imposteur.
 
+### Corrections de la 0.1.18 (après la partie à six du 25 décembre)
+
+- [ ] (D58) Jeu fermé à l'animation de meurtre : plusieurs parties avec des tueurs au rôle du mod. Regarder : le jeu de la victime ne se ferme pas, l'animation se joue. Journal de la victime : « Animation de meurtre : le tueur … a un rôle du mod ; ses animations propres (aucune) sont remises… » ; une fois par séance « Rôles du mod : à chaque rôle donné… » ; plus de « Error with kill animation » de MiraAPI.
+- [ ] (D59) L'Échangeur choisit deux joueurs puis quitte avant la fin du vote : échange non appliqué (journal : l'Échangeur n'est plus « vivant et présent »). Le Maire vote puis quitte : son vote ne compte pas double.
+- [ ] (D60) Amoureux, couple imposteur et équipier vivants : un équipier quitte et son départ amène l'égalité. Regarder : la partie continue (raison `CrewmateDisconnect` retenue comme `ImpostorsByKill`).
+- [ ] (D61) Pyromane : la cible quitte pendant l'arrosage. Journal : « arrosage de … annulé (la cible a quitté la partie) ; le bouton est de nouveau utilisable ».
+- [ ] (D62) Appât tué qui quitte pendant le délai : le tueur signale quand même.
+- [ ] (C25.1 à C25.3, seul) Victoire ordinaire du Vautour, du Bouffon, du Pyromane : une seule fin de partie, aucune ligne « Victoire en attente ».
+- [ ] (sans repère, ne se provoque pas exprès) L'hôte quitte à l'instant d'une victoire du Vautour, du Bouffon ou du Pyromane : le nouvel hôte l'annonce 3 s après. Journal du nouvel hôte : « Victoire en attente : … L'hôte d'alors ne l'a pas annoncée… ».
+
 ### Parcours conseillé (partie 2)
 
 1. À deux, The Skeld : A Médecin, B Imposteur puis Shérif ; A Ingénieur dans un évent ; à chaque fin, résumé et ligne chez le non-hôte, puis B quitte la partie.

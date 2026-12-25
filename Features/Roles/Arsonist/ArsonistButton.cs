@@ -24,6 +24,9 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
 {
     private PlayerControl? _dousing;
 
+    // Pseudo de la cible, gardé pour le journal : il ne se lit plus sur un joueur parti.
+    private string _dousingName = "?";
+
     // État affiché : nul tant qu'on ne l'a pas encore écrit sur le bouton.
     private bool? _shownAsIgnite;
 
@@ -101,9 +104,11 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
     /// <summary>Annule l'arrosage en cours, s'il y en a un : le bouton redevient utilisable aussitôt.</summary>
     public void CancelDouse(string why)
     {
-        if (_dousing == null) return;
+        // « is null » et non « == null » : le personnage d'un joueur parti est détruit, donc nul
+        // pour Unity, alors qu'un arrosage est bien en cours et doit être annulé.
+        if (_dousing is null) return;
 
-        ProjetMogusPlugin.Logger.LogInfo($"Pyromane : arrosage de {NameOf(_dousing)} annulé ({why}) ; le bouton est de nouveau utilisable.");
+        ProjetMogusPlugin.Logger.LogInfo($"Pyromane : arrosage de {_dousingName} annulé ({why}) ; le bouton est de nouveau utilisable.");
         _dousing = null;
         EffectActive = false;
         SetTimer(0f);
@@ -113,12 +118,15 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
     {
         base.FixedUpdate(playerControl);
 
-        if (_dousing != null && EffectActive)
+        if (_dousing is not null && EffectActive)
         {
-            var alive = _dousing.Data != null && !_dousing.Data.IsDead;
-            if (!ArsonistRules.DouseContinues(InRange(playerControl, _dousing), alive, MeetingHud.Instance != null))
+            // Parti en pleine partie : personnage détruit (nul pour Unity) ou joueur noté déconnecté.
+            // Sans ce cas, l'arrosage allait au bout pour rien et coûtait un délai entier.
+            var left = _dousing == null || _dousing.Data == null || _dousing.Data.Disconnected;
+            var alive = !left && !_dousing!.Data!.IsDead;
+            if (!ArsonistRules.DouseContinues(!left && InRange(playerControl, _dousing!), alive, MeetingHud.Instance != null))
             {
-                CancelDouse(alive ? "la cible s'est éloignée" : "la cible est morte");
+                CancelDouse(left ? "la cible a quitté la partie" : alive ? "la cible s'est éloignée" : "la cible est morte");
             }
         }
 
@@ -152,6 +160,7 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
         }
 
         _dousing = target;
+        _dousingName = NameOf(target);
         ProjetMogusPlugin.Logger.LogInfo($"Pyromane : arrosage de {NameOf(target)} commencé ; il faut rester près de lui {seconds:0} s.");
     }
 

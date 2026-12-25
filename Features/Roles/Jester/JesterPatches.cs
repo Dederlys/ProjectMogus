@@ -89,7 +89,9 @@ public static class JesterPatches
                 $"Bouffon : {name} est éliminé par vote, il gagne seul. " +
                 (host ? "Hôte : annonce de la fin de partie." : "L'hôte annonce la fin de partie."));
 
-            if (host) CustomGameOver.Trigger<JesterGameOver>(new[] { __instance.Data! });
+            // L'hôte annonce ; les autres retiennent la victoire, au cas où l'hôte tomberait à cet instant.
+            var winner = __instance.Data!;
+            PendingWin.Note($"le Bouffon {name} a été éliminé par vote", () => CustomGameOver.Trigger<JesterGameOver>(new[] { winner }));
         }
         catch (Exception exception)
         {

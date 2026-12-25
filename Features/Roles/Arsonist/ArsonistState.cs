@@ -81,7 +81,14 @@ public static class ArsonistState
                 (allowed ? "tous les autres vivants sont arrosés, il gagne seul. " : "refusé ici : il reste des vivants non arrosés, ou il n'est pas le Pyromane vivant. ") +
                 (host ? "Hôte : c'est ce jeu qui décide." : "C'est l'hôte qui décide."));
 
-            if (host && allowed) CustomGameOver.Trigger<ArsonistGameOver>(new[] { arsonist.Data! });
+            // L'hôte annonce ; les autres retiennent la victoire, au cas où l'hôte tomberait à cet instant.
+            if (allowed)
+            {
+                var winner = arsonist.Data!;
+                PendingWin.Note(
+                    $"le Pyromane {NameOf(arsonist.PlayerId)} a allumé le feu, tous les autres vivants arrosés",
+                    () => CustomGameOver.Trigger<ArsonistGameOver>(new[] { winner }));
+            }
         }
         catch (Exception exception)
         {

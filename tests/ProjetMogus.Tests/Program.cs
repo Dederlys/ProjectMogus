@@ -40,6 +40,7 @@ public static class Program
         TieBreakerRuleTests.Register(tests);
         TrackerRulesTests.Register(tests);
         VultureRulesTests.Register(tests);
+        PendingWinRulesTests.Register(tests);
         DetectiveRulesTests.Register(tests);
         SwapperRulesTests.Register(tests);
         MorphlingRulesTests.Register(tests);
