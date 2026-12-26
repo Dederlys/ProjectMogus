@@ -109,6 +109,16 @@
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
     <tr>
+      <td><b>0.1.21</b></td>
+      <td>27 décembre 2026</td>
+      <td>Amoureux : tâches du couple qui compte un imposteur.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Corrigé</b> : tant que l'imposteur amoureux et son partenaire sont vivants, les tâches de l'équipier amoureux ne comptent plus, ni dans la barre de tâches ni pour la victoire aux tâches (<b>D65</b>). Avant, l'équipage ne pouvait plus gagner aux tâches. Si l'un des deux meurt ou quitte la partie, elles comptent de nouveau (<b>D66</b>). C'est la règle de Better Other Roles.</li>
+          <li>Restent ces deux repères, et ceux des versions 0.1.20, 0.1.19, 0.1.18, 0.1.17 et 0.1.15.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
       <td><b>0.1.20</b></td>
       <td>26 décembre 2026</td>
       <td>Contour des cibles, et relecture du code qui tourne à chaque image.
@@ -350,6 +360,7 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>À plusieurs</b>, 0.1.21</td><td>Amoureux, couple avec un imposteur : <b>D65</b> (les tâches de l'équipier amoureux ne comptent plus, l'équipage peut gagner aux tâches), <b>D66</b> (elles recomptent à la mort de l'un des deux)</td></tr>
     <tr><td><b>Seul</b>, 0.1.20</td><td>Contour des cibles : <b>C27.1</b> (à la mort), <b>C27.2</b> (au changement de rôle). Rien ne change à l'écran : <b>C27.3</b> (Pyromane), <b>C27.4</b> (panneau du rôle), <b>C27.5</b> (Caméléon), <b>C27.6</b> (Ingénieur), <b>C27.7</b> (contours des cibles), <b>C27.8</b> (boutons, flèche du Ninja, table de MIRA HQ, bouton d'urgence, jumelles)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.19</td><td><b>D63</b> (l'imposteur volé ne sabote plus une fois mort), <b>D64</b> (aucun contour de bouclier resté de la partie d'avant)</td></tr>
     <tr><td><b>Seul</b>, 0.1.19</td><td>Rien ne passe d'une partie à la suivante : <b>C26.1</b> (bombe), <b>C26.2</b> (portails), <b>C26.3</b> (piège), <b>C26.4</b> (bouclier de début de partie), <b>C26.5</b> (Morphling), <b>C26.6</b> (une partie ordinaire ne change pas)</td></tr>
@@ -1129,6 +1140,10 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
     <span class="verif">plus de bouton <span class="btn">Saboter</span>, aussi après une réunion ; la carte qui s'ouvre est la carte ordinaire, sans boutons de sabotage ni de portes. Un imposteur mort sans avoir été volé garde le sabotage. Journal de la victime : « Mort sans camp : bouton « Saboter » caché à … ».</span></li>
   <li><span class="ref">D64</span><span class="etat corrige">Corrigé en 0.1.19</span> <b>Contour du bouclier resté de la partie d'avant.</b> Une partie où le Médecin pose son bouclier, puis une autre partie dans le même salon, sans bouclier posé.
     <span class="verif">dans la seconde partie, aucun contour bleu clair sur personne, chez aucun joueur, en direct comme aux caméras. Journal de chacun, au retour au salon : « Médecin : bouclier de la partie finie oublié (retour au salon) ».</span></li>
+  <li><span class="ref">D65</span><span class="etat corrige">Corrigé en 0.1.21</span> <b>Amoureux : tâches du couple avec un imposteur.</b> <span class="opt">Chance d'avoir un couple</span> et <span class="opt">Chance qu'un amoureux soit imposteur</span> = 100 %, <span class="opt">Les deux amoureux meurent ensemble</span> décoché. Les équipiers finissent leurs tâches, sauf l'équipier amoureux, qui n'en fait aucune.
+    <span class="verif">la barre de tâches se remplit sans les tâches de l'équipier amoureux, et l'équipage gagne aux tâches dès que les autres ont fini, morts compris. Journal de chacun, au début de la partie : « Amoureux : tâches (annonce du couple) : … sortent du décompte de l'équipage ».</span></li>
+  <li><span class="ref">D66</span><span class="etat corrige">Corrigé en 0.1.21</span> <b>Amoureux : les tâches recomptent à la mort de l'un des deux.</b> Mêmes réglages. L'imposteur amoureux est tué ou éjecté, ou l'un des deux quitte la partie, avant que les autres équipiers aient fini.
+    <span class="verif">la barre de tâches redescend aussitôt : son total reprend les tâches de l'équipier amoureux. L'équipage ne gagne aux tâches que quand lui aussi a fini. Journal : « Amoureux : tâches (mort de …) : le couple n'est plus vivant au complet … recomptent pour l'équipage ».</span></li>
 </ul>
 
 <!-- ============ E : SIGNALER ============ -->
@@ -1182,20 +1197,21 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
   <tr><td>Bug à confirmer (pas encore visible dans le journal), complété à 5 une fois confirmé</td><td><b>2</b></td></tr>
 </table>
 
-<h3>Classement au 26 décembre 2026</h3>
+<h3>Classement au 27 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 26 décembre</span></td><td>216</td><td>61 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">571</td></tr>
-  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre</span></td><td>91</td><td>27 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">256</td></tr>
-  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19, 25 et 26 décembre</span></td><td>63</td><td>23 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">197</td></tr>
-  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre</span></td><td>33</td><td>21 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">150</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 26 décembre</span></td><td>216</td><td>62 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">576</td></tr>
+  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre</span></td><td>91</td><td>28 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">261</td></tr>
+  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19, 25 et 26 décembre</span></td><td>63</td><td>24 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">202</td></tr>
+  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre</span></td><td>33</td><td>22 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">155</td></tr>
   <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">19, 25 et 26 décembre</span></td><td>0</td><td>7 + 1 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 à confirmer</td><td class="score">42</td></tr>
-  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">19 et 26 décembre</span></td><td>0</td><td>6 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">32</td></tr>
-  <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">25 et 26 décembre, sur Android</span></td><td>0</td><td>3<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">20</td></tr>
+  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">19 et 26 décembre</span></td><td>0</td><td>7 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">37</td></tr>
+  <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">25 et 26 décembre, sur Android</span></td><td>0</td><td>4<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">25</td></tr>
+  <tr><td class="rang">8</td><td><b>Abby</b>, <b>Rider</b> et <b>Spy Hunter</b><br><span class="petit">26 décembre au soir, ex æquo</span></td><td>0</td><td>1</td><td></td><td class="score">5</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>315 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
-Il reste <b>76 vérifications</b> à faire dans la version {VERSION}, <b>dont 33 seul</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>315 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>113 points</b> de Z-Storm, Agent N à <b>5 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N. Abby, Rider et Spy Hunter, arrivés le 26 décembre, sont à <b>20 points</b> de Mobictu.
+Il reste <b>78 vérifications</b> à faire dans la version {VERSION}, <b>dont 33 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -1230,24 +1246,31 @@ Il reste <b>76 vérifications</b> à faire dans la version {VERSION}, <b>dont 33
   <li><b>Bugs (2)</b> : un imposteur à qui le Voleur a pris son rôle pouvait encore saboter une fois mort (D63) ; contour bleu du bouclier du Médecin sur un joueur sans bouclier, vu par Z-Storm aux caméras (D64). Corrigés en 0.1.19.</li>
   <li>Non comptés : ce qu'une partie laissait dans la suivante pour les autres rôles (C26.1 à C26.6, jumelles, Sanglant, Adjoint, Farceur…), trouvé par Claude en relisant le code à la demande de Dederlys.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae — 22 + 10 + 10 = 42 points ; Agent N — 22 + 10 = 32 points ; Mobictu — 10 + 10 = 20 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à neuf du 26 décembre (version 0.1.20) — 1 × 5 = 5 points pour chacun</b>
 <ul>
-  <li>Kae : parties du 19, du 25 et du 26 décembre. Agent N : parties du 19 et du 26 décembre. Mobictu : parties du 25 et du 26 décembre.</li>
+  <li>Dederlys, Asthmatix, La Menace, Z-Storm, Agent N, Mobictu, Abby, Rider et Spy Hunter : douze parties de jeu à sept, huit ou neuf, pas une séance d'essais. Aucune vérification à repère n'a été cochée.</li>
+  <li><b>Bug (1)</b> : avec un couple d'Amoureux fait d'un imposteur et d'un équipier, l'équipage ne pouvait plus gagner aux tâches ; vu deux fois dans la soirée, tous les autres équipiers ayant fini (D65). Corrigé en 0.1.21.</li>
+  <li>Non comptés : une ligne d'erreur de trop sur les profils de réglages et une erreur de MiraAPI à l'arrivée au salon, sans effet en jeu, relevées par Claude dans le journal.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 22 + 10 + 10 = 197 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae — 22 + 10 + 10 = 42 points ; Agent N — 22 + 10 + 5 = 37 points ; Mobictu — 10 + 10 + 5 = 25 points ; Abby, Rider et Spy Hunter — 5 points</b>
+<ul>
+  <li>Kae : parties du 19, du 25 et du 26 décembre. Agent N : parties du 19 et du 26 décembre, soirée du 26. Mobictu : parties du 25 et du 26 décembre, soirée du 26. Abby, Rider et Spy Hunter : soirée du 26 décembre.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 22 + 10 + 10 + 5 = 202 points</b>
 <ul>
   <li>Séance seul du 6 décembre au soir, version 0.1.1.</li>
   <li><b>Tests (13)</b> : B1.10, B3.2 à B3.5, B3.7 à B3.9, B4.2, B4.4, C1.1 à C1.3.</li>
   <li><b>Bug (1)</b> : « Lumières » ne remplace pas « Boîte » (C1.3). Les pseudos pas en rouge (B4.2) étaient déjà connus, trouvés par Asthmatix.</li>
   <li><b>Consigne (1)</b> : B3.9 faisait voter tout le monde contre l'hôte ; être éjecté était donc normal. Consigne refaite en 0.1.2.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 22 + 10 + 10 = 150 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 22 + 10 + 10 + 5 = 155 points</b>
 <ul>
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 = 571 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 + 5 = 576 points</b>
 <ul>
+  <li><b>Soirée du 26 décembre</b> (version 0.1.20) : 5 points, voir plus haut.</li>
   <li><b>Parties du 26 décembre</b> (version 0.1.18) : 10 points, voir plus haut.</li>
   <li><b>26 décembre, après la 0.1.19</b> : 5 points. Bug (1) : le contour d'un bouton de rôle restait sur sa cible après la mort (C27.1), corrigé en 0.1.20. Non comptés : ce que Claude a trouvé en relisant le code à la demande de Dederlys (C27.3 à C27.8, suites d'une erreur interne).</li>
   <li><b>Partie à six du 25 décembre</b> (version 0.1.17) : 10 points, voir plus haut.</li>
@@ -1291,7 +1314,7 @@ Il reste <b>76 vérifications</b> à faire dans la version {VERSION}, <b>dont 33
   <li><b>Consignes (2)</b> : B1.3 (le Voleur oublié) et B3.6 (les joueurs de test n'ont pas de tâches).</li>
   <li>Demandes de nouvelles fonctions : non comptées.</li>
 </ul></div>
-<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 22 + 10 + 10 = 256 points</b>
+<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 22 + 10 + 10 + 5 = 261 points</b>
 <ul>
   <li><b>Parties du 26 décembre</b> : 10 points, voir plus haut.</li>
   <li><b>Partie à six du 25 décembre</b> : 10 points, voir plus haut.</li>

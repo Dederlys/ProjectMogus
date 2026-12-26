@@ -4,6 +4,12 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.21] - 27 décembre 2026
+
+### Corrigé
+- **Amoureux, couple avec un imposteur : l'équipage peut de nouveau gagner aux tâches.** Tant que l'imposteur amoureux et son partenaire sont vivants, les tâches de l'équipier amoureux ne comptent plus, ni dans la barre de tâches ni pour la victoire aux tâches, comme dans Better Other Roles. Avant, elles comptaient toujours : l'équipier amoureux gagne avec son partenaire et n'a aucune raison de les finir, donc la barre ne se remplissait jamais. Si l'un des deux amoureux meurt ou quitte la partie, ces tâches comptent de nouveau et la barre redescend. Rien ne change pour un couple de deux équipiers. À confirmer en jeu.
+- **Journal du mod** : la ligne d'erreur « Profils : bouton « SaveButton » … introuvable » ne sort plus à chaque lancement ; le bouton « Enregistrer dans le profil actif » marchait déjà.
+
 ## [0.1.20] - 26 décembre 2026
 
 ### Corrigé

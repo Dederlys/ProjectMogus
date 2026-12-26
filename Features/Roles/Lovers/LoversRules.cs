@@ -241,6 +241,27 @@ public static class LoversRules
     public static bool BlocksImpostorWin(bool winIsByNumbers, bool coupleHasImpostor, bool bothAlive) =>
         winIsByNumbers && coupleHasImpostor && bothAlive;
 
+    /// <summary>
+    /// Vrai si les tâches du couple sortent du décompte de l'équipage : le couple compte un
+    /// imposteur et les deux amoureux sont vivants et présents. Comme dans Better Other Roles
+    /// (`TasksHandler.cs`, « Tasks do not count if a Crewmate has an alive killing Lover », et
+    /// `EndGamePatch.cs`, `CheckAndEndGameForTaskWin`) : l'équipier amoureux gagne avec son
+    /// partenaire et n'a aucun intérêt à finir ses tâches ; tant qu'elles comptaient, l'équipage
+    /// ne pouvait plus gagner aux tâches (signalé par l'utilisateur le 26 décembre 2026). Dès que
+    /// l'un des deux meurt ou part, elles recomptent.
+    /// </summary>
+    public static bool TasksLeaveCount(bool coupleExists, bool coupleHasImpostor, bool bothAlive) =>
+        coupleExists && coupleHasImpostor && bothAlive;
+
+    /// <summary>
+    /// Total des tâches de l'équipage, une fois celles de l'amoureux sorties. S'il n'en reste
+    /// aucune (tous les autres sont imposteurs ou neutres), le jeu déclarerait aussitôt l'équipage
+    /// vainqueur, 0 faite sur 0 : on compte alors une tâche, jamais faite. Better Other Roles ne
+    /// donne pas non plus de victoire aux tâches quand le total est nul.
+    /// </summary>
+    public static int CrewTaskTotal(int total, bool loverTasksLeft) =>
+        loverTasksLeft && total <= 0 ? 1 : total;
+
     /// <summary>Vrai si ce joueur voit les cœurs à côté des pseudos du couple : les deux amoureux et les fantômes.</summary>
     public static bool SeesHearts(bool viewerIsLover, bool viewerIsDead) => viewerIsLover || viewerIsDead;
 

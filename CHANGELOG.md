@@ -4,6 +4,12 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.21] - 2026-12-27
+
+### Fixed
+- **Lovers, couple with an Impostor: the crew can win by tasks again.** While the Impostor Lover and their partner are both alive, the Crewmate Lover's tasks no longer count, neither in the task bar nor towards the task win, as in Better Other Roles. Before, they always counted: the Crewmate Lover wins with their partner and has no reason to finish them, so the bar never filled up. If either Lover dies or leaves the game, those tasks count again and the bar goes back down. Nothing changes for a couple of two Crewmates. To be confirmed in game.
+- **Mod log**: the error line "Profils : bouton « SaveButton » … introuvable" no longer shows at every launch; the "Save into the active profile" button already worked.
+
 ## [0.1.20] - 2026-12-26
 
 ### Fixed

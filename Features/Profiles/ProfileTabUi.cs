@@ -43,18 +43,19 @@ public static class ProfileTabUi
     public static void Refresh(GamePresetsTab tab)
     {
         _tab = tab;
-        var button = EnsureSaveActiveButton(tab);
 
         // L'onglet est partagé entre la page du jeu et celles des mods.
         var plugin = ActiveProfile.Plugin;
-        if (!IsOurPage() || plugin == null)
+        var ours = IsOurPage() && plugin != null;
+        var button = EnsureSaveActiveButton(tab, ours);
+        if (!ours)
         {
             if (button != null) button.gameObject.SetActive(false);
             return;
         }
 
         var active = ActiveProfile.Find();
-        foreach (var preset in plugin.Presets)
+        foreach (var preset in plugin!.Presets)
         {
             var presetObject = preset.PresetButton;
             if (presetObject == null) continue;
@@ -93,7 +94,7 @@ public static class ProfileTabUi
             : $"{title}\n{Texts.Get(TextKeys.ProfilesUpToDate)}";
     }
 
-    private static PassiveButton? EnsureSaveActiveButton(GamePresetsTab tab)
+    private static PassiveButton? EnsureSaveActiveButton(GamePresetsTab tab, bool onOurPage)
     {
         // Le menu est détruit à chaque fermeture : la référence gardée devient alors nulle.
         if (_saveActiveButton != null) return _saveActiveButton;
@@ -101,8 +102,14 @@ public static class ProfileTabUi
         var template = tab.transform.Find(MiraSaveButtonName);
         if (template == null)
         {
-            // Appui sur l'intérieur de MiraAPI (docs/dependances-miraapi.md, n° 6) : dit une fois.
-            if (!_templateMissingLogged)
+            // Appui sur l'intérieur de MiraAPI (docs/dependances-miraapi.md, n° 6) : dit une fois,
+            // et seulement sur la page du mod, là où le bouton doit s'afficher. Quand le menu se
+            // construit, l'onglet s'allume une première fois sur la page du jeu avant que MiraAPI
+            // y ait créé son bouton (il attend que le menu existe ; cause déduite de ses sources,
+            // l'ordre est lu au journal) : ce n'est pas un défaut. Dit
+            // à ce moment-là, le message sortait à chaque lancement (soirée du 26 décembre 2026)
+            // alors que le bouton était créé à l'ouverture suivante.
+            if (onOurPage && !_templateMissingLogged)
             {
                 _templateMissingLogged = true;
                 ProjetMogusPlugin.Logger.LogError(

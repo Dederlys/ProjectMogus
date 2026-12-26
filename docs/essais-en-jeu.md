@@ -20,6 +20,9 @@ Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueur
 
 ### À faire en premier
 
+- [ ] **Amoureux : tâches du couple avec un imposteur, au journal (C28.1)** (version 0.1.21 ; rien à voir à l'écran en partie seule : les joueurs de test n'ont pas de tâches). « Rôle de l'hôte » sur Imposteur, « L'hôte est l'un des Amoureux » coché : l'hôte est l'imposteur du couple, son partenaire un joueur de test équipier.
+  Journal, à l'annonce du couple : « Amoureux : tâches (annonce du couple) : le couple compte un imposteur et les deux sont vivants ; les tâches de … sortent du décompte de l'équipage ». Puis, avec le bouton « Rôle », passer Équipier : dans la demi-seconde, « Amoureux : tâches (contrôle régulier) : le couple ne compte plus d'imposteur … recomptent ».
+- [ ] **Profils : plus de fausse alerte (C28.2)** (version 0.1.21). Ouvrir les réglages de la partie dans le salon. Journal : plus de ligne d'erreur « Profils : bouton « SaveButton » de MiraAPI introuvable » ; sur la page du mod, onglet des profils, le bouton « Enregistrer dans le profil actif » est toujours là.
 - [ ] **Contour de cible à la mort (C27.1, C27.2)** (version 0.1.20). « Rôle de l'hôte » sur Shérif, joueur de test n° 1 équipier : s'approcher de lui (contour à la couleur du Shérif), tirer ; l'hôte meurt de son tir.
   Regarder : plus aucun contour sur Test 1, ni tout de suite, ni en se promenant en fantôme près des autres joueurs. Journal : « Contour de cible : celui de SheriffShootButton sur … est effacé, ce bouton ne sert plus au joueur local ».
   C27.2, changement de rôle : hôte Traqueur (ou Adjoint, Médecin, Voleur), s'approcher d'un joueur de test jusqu'au contour, puis changer de rôle avec l'outil « Rôle » sans s'éloigner. Regarder : le contour de l'ancien bouton disparaît ; celui du nouveau rôle, s'il en a un, prend sa place.
@@ -542,6 +545,10 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 ### À faire en premier
 
+- [ ] (D65, corrigé en 0.1.21) **Amoureux : tâches du couple avec un imposteur.** « Chance d'avoir un couple » et « Chance qu'un amoureux soit imposteur » à 100 %, « Les deux amoureux meurent ensemble » décoché. Les équipiers finissent leurs tâches, sauf l'équipier amoureux, qui n'en fait aucune.
+  Regarder : la barre de tâches se remplit sans les siennes, et l'équipage gagne aux tâches dès que les autres ont fini (les morts comptent). Journal de chacun : « Amoureux : tâches (annonce du couple) : … sortent du décompte de l'équipage ». Vu deux fois en défaut le 26 décembre (parties de 22 h 06 et de 23 h 46, 0.1.20).
+- [ ] (D66, corrigé en 0.1.21) **Amoureux : les tâches recomptent à la mort de l'un des deux.** Mêmes réglages. L'imposteur amoureux est tué ou éjecté (ou l'un des deux quitte la partie) avant que les autres aient fini.
+  Regarder : la barre de tâches redescend aussitôt (le total reprend les tâches de l'équipier amoureux) ; l'équipage ne gagne aux tâches que quand lui aussi a fini. Journal : « Amoureux : tâches (mort de …) : le couple n'est plus vivant au complet … recomptent ».
 - [x] (D17, validé à quatre le 7 décembre) **Tâches sous les pseudos en réunion, vues par un mort** : « (3/8) » pour les équipiers seulement, nombres justes.
 - [x] (D17, validé par l'utilisateur le 7 décembre, 0.1.2) Les morts voient en réunion la progression des tâches de tous.
 - [x] (D17, validé à quatre le 7 décembre) **Tâches de tous les joueurs dans le résumé** : chacun fait quelques tâches, puis fin de partie. Regarder : compteur juste « faites/total » pour chaque équipier, vivant ou mort, et pour le Voleur ; aucun pour les imposteurs et les autres neutres (tâches fausses) ; les mêmes nombres chez l'hôte et chez les autres.

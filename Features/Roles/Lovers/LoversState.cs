@@ -58,6 +58,7 @@ public static class LoversState
     private static bool _winTriggered;
     private static bool _blockLogged;
     private static bool _crewCoupleLogged;
+    private static bool _emptyCountLogged;
     private static bool _failed;
     private static float _nextCheck;
 
@@ -82,8 +83,10 @@ public static class LoversState
         _winTriggered = false;
         _blockLogged = false;
         _crewCoupleLogged = false;
+        _emptyCountLogged = false;
         _failed = false;
         LoversGameOver.WinnerIds.Clear();
+        LoversTasks.Forget();
     }
 
     // Retour au salon, chez chaque joueur : le couple de la partie finie est oublié tout de suite.
@@ -103,6 +106,7 @@ public static class LoversState
         _second = null;
         _drawnCouple = null;
         _drawn = false;
+        LoversTasks.Forget();
     }
 
     // --- Tirage du couple, chez l'hôte : avant les modificateurs, annoncé avant l'introduction ---
@@ -211,6 +215,24 @@ public static class LoversState
         ProjetMogusPlugin.Logger.LogInfo(
             $"Amoureux : le couple est {NameOf(first)} et {NameOf(second)}" +
             (mine.HasValue ? $" ; le joueur local est amoureux de {NameOf(mine.Value)}." : " ; le joueur local n'en fait pas partie (cœurs cachés tant qu'il est vivant)."));
+        LoversTasks.Refresh(_first, _second, "annonce du couple");
+    }
+
+    // Après le décompte du jeu, chez chaque joueur : les tâches de l'amoureux sorties, un total
+    // nul ferait gagner l'équipage sur-le-champ (voir LoversRules.CrewTaskTotal).
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(GameData), nameof(GameData.RecomputeTaskCounts))]
+    public static void AfterTaskCount(GameData __instance)
+    {
+        var total = LoversRules.CrewTaskTotal(__instance.TotalTasks, LoversTasks.AreOut);
+        if (total == __instance.TotalTasks) return;
+
+        __instance.TotalTasks = total;
+        if (_emptyCountLogged) return;
+
+        _emptyCountLogged = true;
+        ProjetMogusPlugin.Logger.LogInfo(
+            "Amoureux : tâches : celles de l'amoureux sorties, il ne reste aucune tâche à compter pour l'équipage ; une tâche jamais faite est comptée, pour que le jeu ne déclare pas l'équipage vainqueur 0 sur 0.");
     }
 
     // --- Introduction : le nom du partenaire sous la description du rôle ------------------------
@@ -255,6 +277,7 @@ public static class LoversState
             if (Time.time < _nextCheck) return;
 
             _nextCheck = Time.time + 0.5f;
+            LoversTasks.Refresh(_first, _second, "contrôle régulier");
             CheckWin();
         }
         catch (Exception exception)
@@ -471,6 +494,9 @@ public static class LoversState
 
                 var partnerId = PartnerOf(dead.PlayerId);
                 if (!partnerId.HasValue) return;
+
+                // Le couple n'est plus vivant au complet : les tâches de l'équipier amoureux recomptent.
+                LoversTasks.Refresh(_first, _second, $"mort de {NameOf(dead.PlayerId)}");
 
                 var partner = PlayerById(partnerId.Value);
                 var alive = partner != null && partner.Data != null && !partner.Data.IsDead;

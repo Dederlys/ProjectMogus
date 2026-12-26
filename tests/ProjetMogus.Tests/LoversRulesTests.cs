@@ -26,6 +26,8 @@ public static class LoversRulesTests
         tests.Add(("Amoureux : un seul début de manche par réunion, annonce de MiraAPI après la mort de l'éjecté", RoundStartsAfterDeath));
         tests.Add(("Amoureux : seconde éjection ratée, le début de manche retenu repart une fois", RoundStartsFailure));
         tests.Add(("Amoureux : la victoire des imposteurs par le nombre attend un couple vivant avec imposteur", BlocksImpostorWin));
+        tests.Add(("Amoureux : les tâches du couple vivant avec imposteur sortent du décompte, et recomptent à la mort de l'un", TasksLeaveCount));
+        tests.Add(("Amoureux : tâches de l'amoureux sorties, un total nul ne fait pas gagner l'équipage", CrewTaskTotal));
         tests.Add(("Amoureux : cœurs vus par le couple et les fantômes ; victoire valable pour les deux amoureux", HeartsAndWin));
         tests.Add(("Amoureux : introduction, le nom du partenaire sous la description du rôle, une seule fois", IntroLine));
         tests.Add(("Amoureux : discussion du couple en manche, jamais envoyée à tous", Chat));
@@ -330,6 +332,23 @@ public static class LoversRulesTests
         Check.True(!LoversRules.BlocksImpostorWin(winIsByNumbers: true, coupleHasImpostor: false, bothAlive: true), "Couple d'équipiers");
         Check.True(!LoversRules.BlocksImpostorWin(winIsByNumbers: true, coupleHasImpostor: true, bothAlive: false), "Un amoureux mort");
         Check.True(!LoversRules.BlocksImpostorWin(winIsByNumbers: false, coupleHasImpostor: true, bothAlive: true), "Autre fin de partie (sabotage)");
+    }
+
+    private static void TasksLeaveCount()
+    {
+        // Signalé le 26 décembre 2026 : Morphling amoureux d'une Traqueuse à 4 tâches sur 11, tous
+        // les autres équipiers à 11 sur 11, et la partie ne finissait pas.
+        Check.True(LoversRules.TasksLeaveCount(coupleExists: true, coupleHasImpostor: true, bothAlive: true), "Imposteur amoureux vivant avec son partenaire : hors décompte");
+        Check.True(!LoversRules.TasksLeaveCount(coupleExists: true, coupleHasImpostor: true, bothAlive: false), "Un des deux est mort ou parti : les tâches recomptent");
+        Check.True(!LoversRules.TasksLeaveCount(coupleExists: true, coupleHasImpostor: false, bothAlive: true), "Deux équipiers amoureux : leurs tâches comptent");
+        Check.True(!LoversRules.TasksLeaveCount(coupleExists: false, coupleHasImpostor: true, bothAlive: true), "Pas de couple");
+    }
+
+    private static void CrewTaskTotal()
+    {
+        Check.Equal(1, LoversRules.CrewTaskTotal(total: 0, loverTasksLeft: true), "Plus aucune tâche à compter : une tâche jamais faite, pas de victoire 0 sur 0");
+        Check.Equal(22, LoversRules.CrewTaskTotal(total: 22, loverTasksLeft: true), "Il reste des tâches : total inchangé");
+        Check.Equal(0, LoversRules.CrewTaskTotal(total: 0, loverTasksLeft: false), "Total nul sans amoureux sorti : laissé au jeu");
     }
 
     private static void HeartsAndWin()
