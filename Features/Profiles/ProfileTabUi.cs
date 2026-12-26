@@ -22,6 +22,7 @@ public static class ProfileTabUi
 
     private static GamePresetsTab? _tab;
     private static PassiveButton? _saveActiveButton;
+    private static bool _templateMissingLogged;
 
     /// <summary>Vrai si le menu d'options affiche la page de notre mod (et non une autre).</summary>
     public static bool IsOurPage()
@@ -98,7 +99,18 @@ public static class ProfileTabUi
         if (_saveActiveButton != null) return _saveActiveButton;
 
         var template = tab.transform.Find(MiraSaveButtonName);
-        if (template == null) return null;
+        if (template == null)
+        {
+            // Appui sur l'intérieur de MiraAPI (docs/dependances-miraapi.md, n° 6) : dit une fois.
+            if (!_templateMissingLogged)
+            {
+                _templateMissingLogged = true;
+                ProjetMogusPlugin.Logger.LogError(
+                    $"Profils : bouton « {MiraSaveButtonName} » de MiraAPI introuvable dans l'onglet des profils ; pas de bouton « Enregistrer dans le profil actif ».");
+            }
+
+            return null;
+        }
 
         var clone = Object.Instantiate(template.gameObject, tab.transform);
         clone.name = SaveActiveButtonName;

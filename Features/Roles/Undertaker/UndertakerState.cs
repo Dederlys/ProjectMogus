@@ -49,6 +49,8 @@ public static class UndertakerState
     private static readonly List<Collider2D> HiddenColliders = new();
 
     private static bool _failed;
+    private static bool _killBlockFailed;
+    private static bool _ventBlockFailed;
     private static bool _killBlockLogged;
     private static bool _ventBlockLogged;
 
@@ -74,6 +76,8 @@ public static class UndertakerState
         Forget();
         Corpses.Forget();
         _failed = false;
+        _killBlockFailed = false;
+        _ventBlockFailed = false;
         _killBlockLogged = false;
         _ventBlockLogged = false;
     }
@@ -187,19 +191,30 @@ public static class UndertakerState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
+        // Partie finie (salon, écran de fin) : rien ne doit rester, surtout pas la vitesse modifiée
+        // dans le lobby. Avant le test d'abandon : une saisie reçue après une erreur serait sinon
+        // gardée jusqu'à la carte suivante.
+        if (ShipStatus.Instance == null)
+        {
+            try
+            {
+                RestoreSpeed(PlayerControl.LocalPlayer, "fin de partie");
+                if (_dragger.HasValue) Forget();
+            }
+            catch (Exception exception)
+            {
+                // Pas répété : la vitesse et le transport sont notés rendus avant d'être touchés.
+                ProjetMogusPlugin.Logger.LogError($"Croque-mort : état de la partie finie mal oublié : {exception}");
+            }
+
+            return;
+        }
+
         if (_failed) return;
 
         try
         {
             var local = PlayerControl.LocalPlayer;
-            if (ShipStatus.Instance == null)
-            {
-                // Partie finie : rien ne doit rester, surtout pas la vitesse modifiée dans le lobby.
-                RestoreSpeed(local, "fin de partie");
-                if (_dragger.HasValue) Forget();
-                return;
-            }
-
             if (_dragger.HasValue) Follow();
             UpdateLocalSpeed(local);
         }
@@ -423,6 +438,8 @@ public static class UndertakerState
     [HarmonyPatch(typeof(KillButton), nameof(KillButton.SetTarget))]
     public static void AfterKillTarget(KillButton __instance)
     {
+        if (_killBlockFailed) return;
+
         try
         {
             if (__instance.currentTarget == null || !UndertakerRules.BlocksKill(LocalDragging())) return;
@@ -436,7 +453,9 @@ public static class UndertakerState
         }
         catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogError($"Croque-mort : bouton de meurtre non bloqué : {exception}");
+            // Une seule ligne : ce patch passe à chaque image.
+            _killBlockFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Croque-mort : bouton de meurtre non bloqué pendant le transport, abandonné pour cette partie : {exception}");
         }
     }
 
@@ -469,6 +488,8 @@ public static class UndertakerState
     [HarmonyPatch(typeof(Vent), nameof(Vent.CanUse))]
     public static void AfterVentCanUse(NetworkedPlayerInfo pc, ref bool canUse, ref bool couldUse, ref float __result)
     {
+        if (_ventBlockFailed) return;
+
         try
         {
             if (pc == null || !_dragger.HasValue || !canUse && !couldUse) return;
@@ -484,7 +505,9 @@ public static class UndertakerState
         }
         catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogError($"Croque-mort : évent non contrôlé : {exception}");
+            // Une seule ligne : ce patch passe en continu près d'un évent.
+            _ventBlockFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Croque-mort : évents non interdits pendant le transport, abandonné pour cette partie : {exception}");
         }
     }
 

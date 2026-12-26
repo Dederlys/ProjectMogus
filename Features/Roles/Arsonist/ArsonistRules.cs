@@ -38,12 +38,13 @@ public static class ArsonistRules
         targetInRange && targetIsAlive && !inMeeting;
 
     /// <summary>Joueurs vivants (hors Pyromane) qui restent à arroser.</summary>
-    public static int Remaining(IEnumerable<int> livingOthers, ICollection<int> doused)
+    public static int Remaining(IReadOnlyList<int> livingOthers, ICollection<int> doused)
     {
+        // Par rang et non par « foreach » : demandé à chaque image, sans objet créé pour le parcours.
         var remaining = 0;
-        foreach (var player in livingOthers)
+        for (var index = 0; index < livingOthers.Count; index++)
         {
-            if (!doused.Contains(player)) remaining++;
+            if (!doused.Contains(livingOthers[index])) remaining++;
         }
 
         return remaining;
@@ -53,7 +54,7 @@ public static class ArsonistRules
     /// Vrai si le Pyromane peut allumer le feu : tous les autres joueurs vivants sont arrosés.
     /// Les morts et les joueurs partis ne comptent pas (comme s'ils étaient arrosés).
     /// </summary>
-    public static bool CanIgnite(IEnumerable<int> livingOthers, ICollection<int> doused) =>
+    public static bool CanIgnite(IReadOnlyList<int> livingOthers, ICollection<int> doused) =>
         Remaining(livingOthers, doused) == 0;
 
     /// <summary>

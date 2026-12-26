@@ -28,7 +28,8 @@ public sealed class MedicShieldButton : CustomActionButton<PlayerControl>
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
-    public override bool Enabled(RoleBehaviour? role) => role is MedicRole;
+    // Le bouton qui ne sert plus (mort, rôle changé) lâche sa cible et efface son contour.
+    public override bool Enabled(RoleBehaviour? role) => TargetOutline.EnabledOrRelease(this, role is MedicRole);
 
     // Premier paramètre : imposteurs compris (sinon le bouton trahirait qui est imposteur).
     public override PlayerControl? GetTarget() =>
@@ -41,10 +42,10 @@ public sealed class MedicShieldButton : CustomActionButton<PlayerControl>
         return MedicRules.CanShield(UsesLeft, !target.Data.IsDead, target.PlayerId == PlayerControl.LocalPlayer.PlayerId);
     }
 
-    public override void SetOutline(bool active)
-    {
-        if (Target != null) Target.cosmetics.SetOutline(active, new Il2CppSystem.Nullable<Color>(MedicRole.ShieldColor));
-    }
+    // Couleur du contour, préparée une fois (voir TargetOutline).
+    private Il2CppSystem.Nullable<Color>? _outline;
+
+    public override void SetOutline(bool active) => TargetOutline.Set(Target, active, MedicRole.ShieldColor, ref _outline);
 
     protected override void OnClick()
     {

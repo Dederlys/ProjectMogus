@@ -103,7 +103,9 @@ public sealed class DeputyCuffButton : CustomActionButton<PlayerControl>
     {
         var local = PlayerControl.LocalPlayer;
         var promoted = local != null && DeputyState.IsPromoted(local.PlayerId);
-        return DeputyRules.HasCuffs(role is DeputyRole, role is SheriffRole && promoted, OptionGroupSingleton<DeputyOptions>.Instance.KeepCuffs);
+        var enabled = DeputyRules.HasCuffs(role is DeputyRole, role is SheriffRole && promoted, OptionGroupSingleton<DeputyOptions>.Instance.KeepCuffs);
+        // Le bouton qui ne sert plus (mort, rôle changé) lâche sa cible et efface son contour.
+        return TargetOutline.EnabledOrRelease(this, enabled);
     }
 
     // Premier paramètre : imposteurs compris (sinon le bouton trahirait qui est imposteur).
@@ -118,10 +120,10 @@ public sealed class DeputyCuffButton : CustomActionButton<PlayerControl>
         return DeputyRules.CanCuff(UsesLeft, !target.Data.IsDead, local.CanMove);
     }
 
-    public override void SetOutline(bool active)
-    {
-        if (Target != null) Target.cosmetics.SetOutline(active, new Il2CppSystem.Nullable<Color>(DeputyRole.Color));
-    }
+    // Couleur du contour, préparée une fois (voir TargetOutline).
+    private Il2CppSystem.Nullable<Color>? _outline;
+
+    public override void SetOutline(bool active) => TargetOutline.Set(Target, active, DeputyRole.Color, ref _outline);
 
     protected override void OnClick()
     {

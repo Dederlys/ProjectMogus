@@ -275,14 +275,16 @@ public static class MiraAdminView
         {
             if (player == null || player.Data == null || player.Data.Disconnected || player.Data.IsDead) continue;
 
-            Add(player.GetTruePosition(), player.Data.PlayerName, detail);
+            // Le pseudo ne sert qu'à la ligne de journal de l'ouverture : lu seulement pour elle.
+            Add(player.GetTruePosition(), detail != null ? player.Data.PlayerName : string.Empty, detail);
         }
 
-        // Même règle que la table du jeu pour les cadavres.
+        // Même règle que la table du jeu pour les cadavres. Relevé commun des corps (quatre fois
+        // par seconde au plus) au lieu d'une recherche dans toute la scène à chaque compte.
         var bodies = overlay.includeDeadBodies;
         if (bodies)
         {
-            foreach (var body in UnityEngine.Object.FindObjectsOfType<DeadBody>())
+            foreach (var body in Roles.Corpses.Current())
             {
                 if (body != null) Add(body.transform.position, "cadavre", detail);
             }

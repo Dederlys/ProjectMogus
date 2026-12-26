@@ -31,6 +31,7 @@ public static class BountyTracker
     private static float _arrowTimer;
     private static Vector3 _arrowPoint;
     private static bool _failed;
+    private static bool _ceilingFailed;
     private static bool _nobody;
 
     private static BountyHunterOptions Options => OptionGroupSingleton<BountyHunterOptions>.Instance;
@@ -46,6 +47,7 @@ public static class BountyTracker
         _bountyKilled = null;
         _timeLeft = 0f;
         _failed = false;
+        _ceilingFailed = false;
         _nobody = false;
     }
 
@@ -57,6 +59,10 @@ public static class BountyTracker
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.SetKillTimer))]
     public static bool BeforeSetKillTimer(PlayerControl __instance, float time)
     {
+        // Abandon propre au plafond : celui de l'affichage de la prime (_failed) est à part, une
+        // erreur de l'un n'arrête plus l'autre sans le dire.
+        if (_ceilingFailed) return true;
+
         try
         {
             if (!__instance.AmOwner || !BountyHunterRole.Is(__instance.Data)) return true;
@@ -71,8 +77,9 @@ public static class BountyTracker
         }
         catch (Exception exception)
         {
-            if (!_failed) ProjetMogusPlugin.Logger.LogError($"Chasseur de primes : plafond du délai de meurtre laissé au jeu : {exception}");
-            _failed = true;
+            _ceilingFailed = true;
+            ProjetMogusPlugin.Logger.LogError(
+                $"Chasseur de primes : plafond du délai de meurtre laissé au jeu pour cette partie (la pénalité d'un meurtre hors prime ne tient plus) : {exception}");
             return true;
         }
     }

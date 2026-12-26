@@ -26,6 +26,12 @@ public static class ArsonistState
     private static bool _failed;
     private static bool _taskLockLogged;
 
+    /// <summary>
+    /// Change chaque fois que la liste des arrosés change (arrosage, nouvelle partie) : le bouton
+    /// refait alors tout de suite son compte « reste-t-il quelqu'un à arroser ».
+    /// </summary>
+    public static int DouseVersion { get; private set; }
+
     /// <summary>Vrai si ce joueur est arrosé.</summary>
     public static bool IsDoused(byte playerId) => DousedIds.Contains(playerId);
 
@@ -57,6 +63,7 @@ public static class ArsonistState
         try
         {
             DousedIds.Add(targetId);
+            DouseVersion++;
             var remaining = ArsonistRules.Remaining(LivingOthers(arsonist.PlayerId), DousedIds);
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Pyromane : {NameOf(targetId)} est arrosé ; " +
@@ -101,6 +108,7 @@ public static class ArsonistState
     public static void AfterShipStart()
     {
         DousedIds.Clear();
+        DouseVersion++;
         ArsonistBar.Reset();
         ArsonistGameOver.WinnerIds.Clear();
         _failed = false;

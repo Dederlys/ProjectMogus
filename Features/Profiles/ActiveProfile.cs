@@ -18,6 +18,7 @@ public static class ActiveProfile
     public const string DefaultProfileName = "Default";
 
     private static ConfigEntry<string>? _entry;
+    private static bool _valueMissingLogged;
 
     private static ConfigEntry<string> Entry => _entry ??= ProjetMogusPlugin.Settings.Bind(
         "Interne",
@@ -65,7 +66,15 @@ public static class ActiveProfile
             var saved = preset.PresetConfig[option.ConfigDefinition].BoxedValue;
             // IModdedOption n'expose pas la valeur : elle est sur ModdedOption<T>.Value, lue par
             // son nom (noté dans docs/dependances-miraapi.md, n° 4).
-            var current = option.GetType().GetProperty("Value")?.GetValue(option);
+            var property = option.GetType().GetProperty("Value");
+            if (property == null && !_valueMissingLogged)
+            {
+                _valueMissingLogged = true;
+                ProjetMogusPlugin.Logger.LogError(
+                    $"Profils : propriété « Value » introuvable sur {option.GetType().Name} ; le profil actif paraîtra toujours « modifié ».");
+            }
+
+            var current = property?.GetValue(option);
             if (!Equals(saved, current)) return true;
         }
 

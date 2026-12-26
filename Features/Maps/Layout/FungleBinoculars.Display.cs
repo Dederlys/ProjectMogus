@@ -59,7 +59,7 @@ public static partial class FungleBinoculars
     private static void UpdateDisplay()
     {
         var local = PlayerControl.LocalPlayer;
-        if (local == null || local.Data == null || !OnFungle)
+        if (local == null || local.Data == null || !_onFungleGame)
         {
             Notice.Hide();
             WaitLine.Hide();
@@ -227,9 +227,11 @@ public static partial class FungleBinoculars
                 _minigameText.gameObject.SetActive(false);
             }
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            // Texte détruit avec sa fenêtre : oublié, il sera refait à la prochaine ouverture.
             _minigameText = null;
+            ProjetMogusPlugin.Logger.LogWarning($"Jumelles : message de la fenêtre déjà détruit, oublié : {exception.Message}");
         }
     }
 }

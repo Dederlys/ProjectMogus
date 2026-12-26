@@ -180,12 +180,7 @@ public static class JesterPatches
         }
 
         // Même affichage que le jeu quand le bouton est indisponible : couvercle fermé et message.
-        __instance.state = 1;
-        __instance.ButtonActive = false;
-        __instance.StatusText.text = Texts.Get(TextKeys.JesterNoMeeting);
-        __instance.NumberText.text = string.Empty;
-        __instance.ClosedLid.gameObject.SetActive(true);
-        __instance.OpenLid.gameObject.SetActive(false);
+        EmergencyLock.Apply(__instance, TextKeys.JesterNoMeeting, "Bouffon");
 
         if (!_meetingLockLogged)
         {

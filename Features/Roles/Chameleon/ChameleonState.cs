@@ -20,8 +20,16 @@ public static class ChameleonState
     // En dessous de ce déplacement entre deux images, le joueur est tenu pour immobile.
     private const float MoveThreshold = 0.005f;
 
+    // Les porteurs sont relevés quatre fois par seconde, et eux seuls sont suivis à chaque image :
+    // la question posée à MiraAPI (HasModifier) crée deux objets par joueur, et la plupart des
+    // parties n'ont aucun Caméléon. Un modificateur donné ou retiré est donc vu 0,25 s plus tard
+    // au plus.
+    private const float CarriersEvery = 0.25f;
+
     private static readonly Dictionary<byte, (Vector2 Position, float StillSince)> Tracked = new();
     private static readonly HashSet<byte> Faded = new();
+    private static readonly List<PlayerControl> Carriers = new();
+    private static float _nextCarriers;
 
     private static bool _failed;
     // Écran qui arrêtait le temps d'immobilité à l'image précédente : pour le dire une fois au journal.
@@ -35,6 +43,8 @@ public static class ChameleonState
     {
         Tracked.Clear();
         Faded.Clear();
+        Carriers.Clear();
+        _nextCarriers = 0f;
         _failed = false;
         _pausedBy = null;
     }
@@ -48,6 +58,8 @@ public static class ChameleonState
         {
             if (Tracked.Count > 0) Tracked.Clear();
             if (Faded.Count > 0) Faded.Clear();
+            if (Carriers.Count > 0) Carriers.Clear();
+            _nextCarriers = 0f;
             return;
         }
 
@@ -55,6 +67,19 @@ public static class ChameleonState
 
         try
         {
+            if (Time.time >= _nextCarriers)
+            {
+                _nextCarriers = Time.time + CarriersEvery;
+                FindCarriers();
+            }
+
+            // Aucun Caméléon dans la partie : rien d'autre n'est lu.
+            if (Carriers.Count == 0)
+            {
+                _pausedBy = null;
+                return;
+            }
+
             var local = PlayerControl.LocalPlayer;
             if (local == null || local.Data == null) return;
 
@@ -63,21 +88,12 @@ public static class ChameleonState
             var hold = Options.HoldTime;
             var fade = Options.FadeTime;
             var minimum = Options.MinVisibility / 100f;
-            var carriers = 0;
 
-            foreach (var player in PlayerControl.AllPlayerControls)
+            foreach (var player in Carriers)
             {
+                // Parti depuis le dernier relevé : son personnage n'existe plus.
                 if (player == null || player.Data == null || player.cosmetics == null) continue;
                 var id = player.PlayerId;
-                if (!player.HasModifier<ChameleonModifier>())
-                {
-                    // Modificateur retiré pendant qu'il était effacé (outil de test) : il redevient visible.
-                    Tracked.Remove(id);
-                    if (Faded.Remove(id) && !NinjaEffects.IsVanished(id)) Show(player, 1f);
-                    continue;
-                }
-
-                carriers++;
                 var alive = !player.Data.IsDead && !player.Data.Disconnected;
                 if (!ChameleonRules.IsTracked(alive, inIntro, inMeeting, player.inVent, NinjaEffects.IsVanished(id)))
                 {
@@ -124,12 +140,34 @@ public static class ChameleonState
                 Show(player, shown);
             }
 
-            NotePause(inIntro ? "introduction" : inMeeting ? "réunion" : null, carriers, hold);
+            NotePause(inIntro ? "introduction" : inMeeting ? "réunion" : null, Carriers.Count, hold);
         }
         catch (Exception exception)
         {
             _failed = true;
             ProjetMogusPlugin.Logger.LogError($"Caméléon : transparence abandonnée pour cette partie : {exception}");
+        }
+    }
+
+    // Relevé des porteurs, morts compris (leur état est remis par le suivi). Un joueur qui n'a
+    // pas, ou plus, le modificateur n'est plus suivi.
+    private static void FindCarriers()
+    {
+        Carriers.Clear();
+        foreach (var player in PlayerControl.AllPlayerControls)
+        {
+            if (player == null || player.Data == null || player.cosmetics == null) continue;
+
+            if (player.HasModifier<ChameleonModifier>())
+            {
+                Carriers.Add(player);
+                continue;
+            }
+
+            // Modificateur retiré pendant qu'il était effacé (outil de test) : il redevient visible.
+            var id = player.PlayerId;
+            Tracked.Remove(id);
+            if (Faded.Remove(id) && !NinjaEffects.IsVanished(id)) Show(player, 1f);
         }
     }
 

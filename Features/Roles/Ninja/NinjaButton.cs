@@ -47,7 +47,8 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>, IOwnFirstCo
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
-    public override bool Enabled(RoleBehaviour? role) => role is NinjaRole;
+    // Le bouton qui ne sert plus (mort, rôle changé) lâche sa cible et efface son contour.
+    public override bool Enabled(RoleBehaviour? role) => TargetOutline.EnabledOrRelease(this, role is NinjaRole);
 
     /// <summary>Efface la marque (fin de réunion, nouvelle partie).</summary>
     public static void ClearMark(string why)
@@ -90,10 +91,10 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>, IOwnFirstCo
         return NinjaRules.CanMark(!target.Data.IsDead, role != null && role.IsImpostor, target.inVent);
     }
 
-    public override void SetOutline(bool active)
-    {
-        if (Target != null) Target.cosmetics.SetOutline(active, new Il2CppSystem.Nullable<Color>(NinjaRole.Color));
-    }
+    // Couleur du contour, préparée une fois (voir TargetOutline).
+    private Il2CppSystem.Nullable<Color>? _outline;
+
+    public override void SetOutline(bool active) => TargetOutline.Set(Target, active, NinjaRole.Color, ref _outline);
 
     protected override void FixedUpdate(PlayerControl playerControl)
     {

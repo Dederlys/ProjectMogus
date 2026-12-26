@@ -46,7 +46,8 @@ public sealed class MorphlingButton : CustomActionButton<PlayerControl>
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
-    public override bool Enabled(RoleBehaviour? role) => role is MorphlingRole;
+    // Le bouton qui ne sert plus (mort, rôle changé) lâche sa cible et efface son contour.
+    public override bool Enabled(RoleBehaviour? role) => TargetOutline.EnabledOrRelease(this, role is MorphlingRole);
 
     public override void CreateButton(Transform parent)
     {
@@ -68,10 +69,10 @@ public sealed class MorphlingButton : CustomActionButton<PlayerControl>
         target != null && target.Data != null
         && MorphlingRules.CanSample(!target.Data.IsDead, target.PlayerId == PlayerControl.LocalPlayer.PlayerId, target.inVent);
 
-    public override void SetOutline(bool active)
-    {
-        if (Target != null) Target.cosmetics.SetOutline(active, new Il2CppSystem.Nullable<Color>(MorphlingRole.Color));
-    }
+    // Couleur du contour, préparée une fois (voir TargetOutline).
+    private Il2CppSystem.Nullable<Color>? _outline;
+
+    public override void SetOutline(bool active) => TargetOutline.Set(Target, active, MorphlingRole.Color, ref _outline);
 
     public override bool CanUse()
     {

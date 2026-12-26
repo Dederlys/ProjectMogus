@@ -4,6 +4,19 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.20] - 26 décembre 2026
+
+### Corrigé
+- **Contour resté sur la cible après la mort** : le contour de couleur qu'un bouton de rôle pose sur sa cible (Tirer, Traquer, Menotter, Voler, Arroser, Bouclier, Échantillon, Marquer) restait sur ce joueur jusqu'à la fin de la partie quand on mourait ou changeait de rôle. Cas le plus visible : le Shérif qui meurt de son tir. Le contour est maintenant effacé. À confirmer en jeu.
+- **Suites d'une erreur interne**, pour des cas rares, non reproduits en jeu : le bouclier de début de partie et l'apparence empruntée du Morphling finissent à l'heure même après une erreur d'affichage ; le bandeau du Pyromane, le transport du Croque-mort, la file d'attente du scan et la pénalité du Chasseur de primes s'arrêtent proprement au lieu de remplir le journal.
+
+### Modifié
+- **Mod plus léger à chaque image**, surtout utile sur téléphone. Rien ne doit changer à l'écran ; à confirmer en jeu.
+  - Panneau du rôle (sous les tâches) : son texte n'est plus refait à chaque image.
+  - Caméléon : seuls les porteurs du modificateur sont suivis, et rien n'est fait dans une partie sans Caméléon.
+  - Pyromane : le bouton compte les joueurs à arroser une fois par image ; il passe toujours à « Allumer » dès le dernier arrosage, ou dès que le dernier joueur non arrosé meurt ou part.
+  - Ingénieur, contours des cibles, jumelles de The Fungle (plus rien sur les autres cartes), table d'administration de MIRA HQ, flèche du Ninja, place des boutons « Tirer » et « Voler ».
+
 ## [0.1.19] - 26 décembre 2026
 
 ### Corrigé

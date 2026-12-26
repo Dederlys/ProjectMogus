@@ -66,6 +66,7 @@ public static class Program
         MinPlayersRulesTests.Register(tests);
         ModdedRegionRulesTests.Register(tests);
         OneModifierRuleTests.Register(tests);
+        TargetOutlineRulesTests.Register(tests);
         FairDrawTests.Register(tests);
         ModifierVisibilityRuleTests.Register(tests);
         ModifierTabRulesTests.Register(tests);

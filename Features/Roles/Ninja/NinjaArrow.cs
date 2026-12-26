@@ -84,7 +84,8 @@ public static class NinjaArrow
         if (_body == null && Time.time >= _nextBodySearch)
         {
             _nextBodySearch = Time.time + 0.5f;
-            foreach (var body in UnityEngine.Object.FindObjectsOfType<DeadBody>())
+            // Relevé commun des corps, pas une recherche dans toute la scène.
+            foreach (var body in Corpses.Current())
             {
                 if (body == null || body.ParentId != marked.PlayerId) continue;
 

@@ -36,6 +36,7 @@ public static class FirstShieldState
     private static bool _outlined;
     private static bool _blockLogged;
     private static bool _failed;
+    private static bool _killBlockFailed;
 
     // Préparées une fois : le contour est redessiné à chaque image.
     private static Il2CppSystem.Nullable<Color>[]? _rainbow;
@@ -75,6 +76,7 @@ public static class FirstShieldState
         Forget("une nouvelle partie commence");
         _blockLogged = false;
         _failed = false;
+        _killBlockFailed = false;
     }
 
     // Le bouclier ne vit que le temps d'une partie : les numéros de joueur sont redistribués à
@@ -137,8 +139,9 @@ public static class FirstShieldState
                 return;
             }
 
-            if (_failed) return;
-
+            // Le décompte et la fin du bouclier passent avant le test d'abandon : celui-ci n'arrête
+            // que le dessin du contour. Testé plus haut, il arrêtait aussi le temps, et le bouclier
+            // protégeait alors jusqu'à la fin de la partie (revue du 26 décembre 2026).
             var id = _shielded.Value;
             _left = FirstShieldRules.Tick(_left, Time.deltaTime);
             var present = AliveAndPresent(id);
@@ -151,14 +154,19 @@ public static class FirstShieldState
                 return;
             }
 
+            if (_failed) return;
+
             SetOutline(id, true);
             _outlined = true;
         }
         catch (Exception exception)
         {
+            // Une seule ligne, même si le décompte, qui continue après un abandon, échoue à son tour.
+            if (_failed) return;
+
             _failed = true;
             ProjetMogusPlugin.Logger.LogError(
-                $"Bouclier de début de partie : contour abandonné pour cette partie (le bouclier protège toujours) : {exception}");
+                $"Bouclier de début de partie : contour abandonné pour cette partie (le bouclier protège toujours, jusqu'à la fin de sa durée) : {exception}");
         }
     }
 
@@ -167,7 +175,7 @@ public static class FirstShieldState
     [HarmonyPatch(typeof(KillButton), nameof(KillButton.SetTarget))]
     public static void AfterKillTarget(KillButton __instance)
     {
-        if (!_shielded.HasValue) return;
+        if (!_shielded.HasValue || _killBlockFailed) return;
 
         try
         {
@@ -184,7 +192,10 @@ public static class FirstShieldState
         }
         catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogError($"Bouclier de début de partie : cible du bouton de meurtre non retirée : {exception}");
+            // Une seule ligne : ce patch passe à chaque image. Le meurtre lui-même reste annulé.
+            _killBlockFailed = true;
+            ProjetMogusPlugin.Logger.LogError(
+                $"Bouclier de début de partie : cible du bouton de meurtre non retirée, abandonné pour cette partie (un coup sur le protégé reste annulé) : {exception}");
         }
     }
 

@@ -32,7 +32,12 @@ public sealed class EngineerRepairButton : CustomActionButton
     {
         var local = PlayerControl.LocalPlayer;
         var canMove = local != null && local.CanMove;
-        return base.CanUse() && EngineerRules.CanRepair(UsesLeft, ActiveSabotages().Count, canMove);
+
+        // Question posée à chaque passage : le moins cher d'abord, et les tâches du joueur ne
+        // sont relues que si le reste permet de réparer. La règle garde le dernier mot.
+        if (!canMove || UsesLeft <= 0 || !base.CanUse()) return false;
+
+        return EngineerRules.CanRepair(UsesLeft, SabotageTasks(), canMove);
     }
 
     protected override void OnClick()
@@ -70,24 +75,44 @@ public sealed class EngineerRepairButton : CustomActionButton
 
         for (var index = 0; index < local.myTasks.Count; index++)
         {
-            var task = local.myTasks[index];
-            if (task == null) continue;
-
-            Sabotage? sabotage = task.TaskType switch
-            {
-                TaskTypes.FixLights => Sabotage.Lights,
-                TaskTypes.RestoreOxy => Sabotage.Oxygen,
-                TaskTypes.ResetReactor => Sabotage.Reactor,
-                TaskTypes.ResetSeismic => Sabotage.Seismic,
-                TaskTypes.FixComms => Sabotage.Comms,
-                TaskTypes.StopCharles => Sabotage.Helicopter,
-                _ => null,
-            };
+            var sabotage = SabotageOf(local.myTasks[index]);
             if (sabotage.HasValue && !active.Contains(sabotage.Value)) active.Add(sabotage.Value);
         }
 
         return active;
     }
+
+    /// <summary>
+    /// Nombre de tâches de sabotage du joueur local, sans rien créer : pour savoir à chaque passage
+    /// s'il y a quelque chose à réparer (un même sabotage peut compter deux fois, seul « zéro ou
+    /// non » sert). La liste d'<see cref="ActiveSabotages"/> est gardée pour le clic.
+    /// </summary>
+    private static int SabotageTasks()
+    {
+        var local = PlayerControl.LocalPlayer;
+        if (local == null || local.myTasks == null) return 0;
+
+        var count = 0;
+        for (var index = 0; index < local.myTasks.Count; index++)
+        {
+            if (SabotageOf(local.myTasks[index]).HasValue) count++;
+        }
+
+        return count;
+    }
+
+    private static Sabotage? SabotageOf(PlayerTask? task) => task == null
+        ? null
+        : task.TaskType switch
+        {
+            TaskTypes.FixLights => Sabotage.Lights,
+            TaskTypes.RestoreOxy => Sabotage.Oxygen,
+            TaskTypes.ResetReactor => Sabotage.Reactor,
+            TaskTypes.ResetSeismic => Sabotage.Seismic,
+            TaskTypes.FixComms => Sabotage.Comms,
+            TaskTypes.StopCharles => Sabotage.Helicopter,
+            _ => null,
+        };
 
     private static void Repair(ShipStatus ship, Sabotage sabotage)
     {

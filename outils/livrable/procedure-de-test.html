@@ -109,6 +109,18 @@
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
     <tr>
+      <td><b>0.1.20</b></td>
+      <td>26 décembre 2026</td>
+      <td>Contour des cibles, et relecture du code qui tourne à chaque image.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Corrigé</b> : le contour de couleur qu'un bouton de rôle pose sur sa cible (Tirer, Traquer, Menotter, Voler…) ne reste plus sur ce joueur quand on meurt (<b>C27.1</b>) ou qu'on change de rôle (<b>C27.2</b>).</li>
+          <li><b>Corrigé</b>, cas rares non reproduits en jeu : après une erreur interne, le bouclier de début de partie et l'apparence du Morphling finissent à l'heure ; le bandeau du Pyromane, le transport du Croque-mort, la file du scan et la pénalité du Chasseur de primes s'arrêtent proprement.</li>
+          <li><b>Modifié</b>, sans rien changer à l'écran : mod plus léger à chaque image, surtout sur téléphone. Pyromane (<b>C27.3</b>), panneau du rôle (<b>C27.4</b>), Caméléon (<b>C27.5</b>), Ingénieur (<b>C27.6</b>), contours des cibles (<b>C27.7</b>), et le reste (<b>C27.8</b>).</li>
+          <li>Restent ces huit repères, et ceux des versions 0.1.19, 0.1.18, 0.1.17 et 0.1.15.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
       <td><b>0.1.19</b></td>
       <td>26 décembre 2026</td>
       <td>Corrections après les parties du 26 décembre (0.1.18) : ce qu'une partie laissait dans la suivante.
@@ -338,6 +350,7 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>Seul</b>, 0.1.20</td><td>Contour des cibles : <b>C27.1</b> (à la mort), <b>C27.2</b> (au changement de rôle). Rien ne change à l'écran : <b>C27.3</b> (Pyromane), <b>C27.4</b> (panneau du rôle), <b>C27.5</b> (Caméléon), <b>C27.6</b> (Ingénieur), <b>C27.7</b> (contours des cibles), <b>C27.8</b> (boutons, flèche du Ninja, table de MIRA HQ, bouton d'urgence, jumelles)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.19</td><td><b>D63</b> (l'imposteur volé ne sabote plus une fois mort), <b>D64</b> (aucun contour de bouclier resté de la partie d'avant)</td></tr>
     <tr><td><b>Seul</b>, 0.1.19</td><td>Rien ne passe d'une partie à la suivante : <b>C26.1</b> (bombe), <b>C26.2</b> (portails), <b>C26.3</b> (piège), <b>C26.4</b> (bouclier de début de partie), <b>C26.5</b> (Morphling), <b>C26.6</b> (une partie ordinaire ne change pas)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.18</td><td><b>D58</b> (plus de jeu qui se ferme ni d'animation manquante quand on est tué). Joueur qui quitte la partie : <b>D59</b> (Échangeur, Maire), <b>D60</b> (Amoureux), <b>D61</b> (Pyromane), <b>D62</b> (Appât)</td></tr>
@@ -995,6 +1008,28 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
     <span class="verif">tout se passe comme avant, du début à la fin de la partie.</span></li>
 </ul>
 </div>
+<div>
+<h3><span class="id">C27</span>Contour des cibles, et rien de changé à l'écran</h3>
+<p class="petit">Depuis la 0.1.20, dans les deux éditions. Un bouton de rôle qui vise un joueur l'entoure d'un contour à la couleur du rôle ; ce contour restait sur lui jusqu'à la fin de la partie quand on mourait. Le reste (C27.3 à C27.8) est une relecture du code qui tourne à chaque image : <b>rien ne doit avoir changé à l'écran</b>.</p>
+<ul class="cases">
+  <li><span class="ref">C27.1</span><span class="etat corrige">Corrigé en 0.1.20</span> <span class="opt">Rôle de l'hôte</span> = Shérif, joueur de test n° 1 équipier. Approchez-vous de lui jusqu'au contour, puis <span class="btn">Tirer</span> : vous mourez de votre tir.
+    <span class="verif">plus aucun contour sur lui, ni tout de suite, ni en passant en fantôme près des autres joueurs. Journal : « Contour de cible : celui de SheriffShootButton sur … est effacé, ce bouton ne sert plus au joueur local ».</span></li>
+  <li><span class="ref">C27.2</span><span class="etat corrige">Corrigé en 0.1.20</span> <span class="opt">Rôle de l'hôte</span> = Traqueur (ou Adjoint, Médecin, Voleur). Approchez-vous d'un joueur de test jusqu'au contour, puis changez de rôle avec <span class="btn">Rôle</span> sans vous éloigner.
+    <span class="verif">le contour de l'ancien bouton disparaît ; celui du nouveau rôle, s'il vise un joueur, prend sa place.</span></li>
+  <li><span class="ref">C27.3</span><span class="etat change">Modifié en 0.1.20</span> <span class="opt">Rôle de l'hôte</span> = Pyromane. Arrosez tous les joueurs de test. Dans une autre partie, laissez-en un sans l'arroser et éliminez-le par un vote.
+    <span class="verif">le bouton passe à <span class="btn">Allumer</span> dès le dernier arrosage ; dans la seconde partie, il y passe à la reprise après le vote, sans autre arrosage.</span></li>
+  <li><span class="ref">C27.4</span><span class="etat change">Modifié en 0.1.20</span> Panneau du rôle, sous les tâches. Changez de rôle avec <span class="btn">Rôle</span>, plusieurs fois ; volez un rôle en Voleur ; changez la langue du jeu.
+    <span class="verif">à chaque fois, le nom, la couleur et la description sont ceux du rôle en cours, dans la langue du jeu.</span></li>
+  <li><span class="ref">C27.5</span><span class="etat change">Modifié en 0.1.20</span> Modificateur Caméléon, donné avec <span class="btn">Rôle</span>. Restez immobile, puis bougez. Recommencez, et retirez le modificateur pendant que vous êtes effacé.
+    <span class="verif">vous vous effacez après le temps réglé et réapparaissez en bougeant, comme avant ; modificateur retiré, vous redevenez visible en un quart de seconde au plus.</span></li>
+  <li><span class="ref">C27.6</span><span class="etat change">Modifié en 0.1.20</span> <span class="opt">Rôle de l'hôte</span> = Ingénieur. Regardez <span class="btn">Réparer</span> hors sabotage, pendant un sabotage, puis une fois les réparations épuisées.
+    <span class="verif">grisé hors sabotage, actif pendant, grisé de nouveau quand il ne reste plus de réparation.</span></li>
+  <li><span class="ref">C27.7</span><span class="etat change">Modifié en 0.1.20</span> Les huit boutons qui visent un joueur : <span class="btn">Arroser</span>, <span class="btn">Menotter</span>, <span class="btn">Bouclier</span>, <span class="btn">Échantillon</span>, <span class="btn">Marquer</span>, <span class="btn">Tirer</span>, <span class="btn">Voler</span>, <span class="btn">Traquer</span>.
+    <span class="verif">contour à la couleur du rôle quand la cible est à portée, retiré quand elle s'éloigne.</span></li>
+  <li><span class="ref">C27.8</span><span class="etat change">Modifié en 0.1.20</span> Au fil des autres essais : place de <span class="btn">Tirer</span> et de <span class="btn">Voler</span>, flèche du Ninja vers le corps du joueur marqué, table d'administration de MIRA HQ par ailes, bouton d'urgence du Bouffon ou de l'Échangeur (réglage coupé), jumelles de The Fungle.
+    <span class="verif">« Tirer » et « Voler » au-dessus de <span class="btn">Utiliser</span>, sans trou dans la grille après une mort ou une réunion ; la flèche montre le corps ; les cadavres sont comptés sur la table ; couvercle fermé et message sur le bouton d'urgence ; jumelles comme avant, et rien de changé sur les autres cartes.</span></li>
+</ul>
+</div>
 </div>
 
 <!-- ============ D : À PLUSIEURS ============ -->
@@ -1150,7 +1185,7 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
 <h3>Classement au 26 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 26 décembre</span></td><td>216</td><td>60 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">566</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 26 décembre</span></td><td>216</td><td>61 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">571</td></tr>
   <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre</span></td><td>91</td><td>27 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">256</td></tr>
   <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19, 25 et 26 décembre</span></td><td>63</td><td>23 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">197</td></tr>
   <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre</span></td><td>33</td><td>21 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">150</td></tr>
@@ -1159,8 +1194,8 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
   <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">25 et 26 décembre, sur Android</span></td><td>0</td><td>3<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">20</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>310 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
-Il reste <b>68 vérifications</b> à faire dans la version {VERSION}, <b>dont 25 seul</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>315 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
+Il reste <b>76 vérifications</b> à faire dans la version {VERSION}, <b>dont 33 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -1211,9 +1246,10 @@ Il reste <b>68 vérifications</b> à faire dans la version {VERSION}, <b>dont 25
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 = 566 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 = 571 points</b>
 <ul>
   <li><b>Parties du 26 décembre</b> (version 0.1.18) : 10 points, voir plus haut.</li>
+  <li><b>26 décembre, après la 0.1.19</b> : 5 points. Bug (1) : le contour d'un bouton de rôle restait sur sa cible après la mort (C27.1), corrigé en 0.1.20. Non comptés : ce que Claude a trouvé en relisant le code à la demande de Dederlys (C27.3 à C27.8, suites d'une erreur interne).</li>
   <li><b>Partie à six du 25 décembre</b> (version 0.1.17) : 10 points, voir plus haut.</li>
   <li><b>Séance seul du 25 décembre</b> (ce qui est devenu la 0.1.17, édition Starlight) : <b>Tests (3)</b> : C22.1 à C22.3, les évents sur la table d'administration des quatre cartes, sur la table de MIRA HQ par ailes, et le réglage « Imposteurs seulement ».</li>
   <li>Non comptés : évents sur la table d'administration et vision par crans de 0,125 (demandes) ; les délais de début de partie différents de Better Other Roles, relevés par Claude dans le code à la demande de Dederlys.</li>

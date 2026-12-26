@@ -49,16 +49,39 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
     // En bas à droite, avec les boutons du jeu (MiraAPI met les siens à gauche par défaut).
     public override ButtonLocation Location => ButtonLocation.BottomRight;
 
+    // MiraAPI pose la question plusieurs fois par passage (CanUse, Cooldown, EffectDuration,
+    // FixedUpdate) : les joueurs sont comptés une fois par image. Le compte est refait aussitôt
+    // après un arrosage (ArsonistState.DouseVersion), et à l'image suivante au plus tard après
+    // un mort ou un départ : ce peut être le dernier non-arrosé, le bouton doit alors passer à
+    // « Allumer » sans attendre (remarque de l'utilisateur, 26 décembre 2026).
+    private static int _readyFrame = -1;
+    private static int _readyVersion = -1;
+    private static bool _ready;
+
     private static bool IgniteReady
     {
         get
         {
-            var local = PlayerControl.LocalPlayer;
-            return local != null && ArsonistState.CanIgnite(local.PlayerId);
+            var frame = Time.frameCount;
+            var version = ArsonistState.DouseVersion;
+            if (frame == _readyFrame && version == _readyVersion) return _ready;
+
+            _readyFrame = frame;
+            _readyVersion = version;
+            _ready = IgniteReadyNow();
+            return _ready;
         }
     }
 
-    public override bool Enabled(RoleBehaviour? role) => role is ArsonistRole;
+    // Compte refait sur l'état du moment, sans rien garder : pour le clic.
+    private static bool IgniteReadyNow()
+    {
+        var local = PlayerControl.LocalPlayer;
+        return local != null && ArsonistState.CanIgnite(local.PlayerId);
+    }
+
+    // Le bouton qui ne sert plus (mort, rôle changé) lâche sa cible et efface son contour.
+    public override bool Enabled(RoleBehaviour? role) => TargetOutline.EnabledOrRelease(this, role is ArsonistRole);
 
     public override void CreateButton(Transform parent)
     {
@@ -85,10 +108,10 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
         return ArsonistRules.CanDouse(!target.Data.IsDead, ArsonistState.IsDoused(target.PlayerId), target.PlayerId == PlayerControl.LocalPlayer.PlayerId);
     }
 
-    public override void SetOutline(bool active)
-    {
-        if (Target != null) Target.cosmetics.SetOutline(active, new Il2CppSystem.Nullable<Color>(ArsonistRole.Color));
-    }
+    // Couleur du contour, préparée une fois (voir TargetOutline).
+    private Il2CppSystem.Nullable<Color>? _outline;
+
+    public override void SetOutline(bool active) => TargetOutline.Set(Target, active, ArsonistRole.Color, ref _outline);
 
     // Pour allumer, il n'y a personne à viser.
     public override bool CanUse()
@@ -143,7 +166,7 @@ public sealed class ArsonistButton : CustomActionButton<PlayerControl>, IOwnFirs
         var arsonist = PlayerControl.LocalPlayer;
         if (arsonist == null) return;
 
-        if (IgniteReady)
+        if (IgniteReadyNow())
         {
             arsonist.RpcArsonistIgnite();
             return;

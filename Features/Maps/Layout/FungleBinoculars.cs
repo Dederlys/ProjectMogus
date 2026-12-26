@@ -104,10 +104,12 @@ public static partial class FungleBinoculars
         Forget();
         _stateOfAGame = true;
         _failed = false;
+        _onFungleGame = false;
 
         try
         {
-            if (!OnFungle) return;
+            _onFungleGame = OnFungle;
+            if (!_onFungleGame) return;
 
             var s = Settings;
             DecisionJournal.Record(
@@ -123,6 +125,10 @@ public static partial class FungleBinoculars
 
     // Vrai entre le départ d'une carte et le premier passage hors partie : l'état est alors à oublier.
     private static bool _stateOfAGame;
+
+    // La carte de la partie en cours est The Fungle : lu une fois au départ de la carte, pour le
+    // suivi par image. Sur les autres cartes, ce suivi n'a rien à faire (état oublié au départ).
+    private static bool _onFungleGame;
 
     // L'état des jumelles ne vit que le temps d'une partie, et s'oublie sans rien envoyer aux
     // autres joueurs. Gardé jusqu'au départ de la carte suivante, il servait encore pendant sa
@@ -356,6 +362,7 @@ public static partial class FungleBinoculars
             if (!_stateOfAGame) return;
 
             _stateOfAGame = false;
+            _onFungleGame = false;
             try
             {
                 Forget();
@@ -368,7 +375,8 @@ public static partial class FungleBinoculars
             return;
         }
 
-        if (_failed) return;
+        // Autre carte : ni jumelles ni message à suivre, à chaque image de toute la partie.
+        if (_failed || !_onFungleGame) return;
 
         try
         {
@@ -378,7 +386,8 @@ public static partial class FungleBinoculars
                 LocalLeave(_localLastPos, "fenêtre fermée par le jeu");
             }
 
-            if (AmHost && OneAtATime && Time.time >= _nextHostTick)
+            // L'heure d'abord : le reste lit le jeu.
+            if (Time.time >= _nextHostTick && AmHost && Settings.BinocularsOneAtATime)
             {
                 _nextHostTick = Time.time + 0.1f;
                 HostTick();

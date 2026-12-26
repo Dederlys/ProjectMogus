@@ -161,10 +161,23 @@ public static class KillButtonSlot
         for (var index = 0; index < rank; index++)
         {
             var child = row.GetChild(index).gameObject;
-            if (child.activeSelf && child.name != EmptyCellName) count++;
+            if (child.activeSelf && !IsEmptyCell(child)) count++;
         }
 
         return count;
+    }
+
+    // Une case vide se reconnaît à l'objet, pas à son nom : lire le nom d'un objet du jeu crée un
+    // texte à chaque fois, et la question est posée pour chaque bouton, 50 fois par seconde.
+    private static bool IsEmptyCell(GameObject child)
+    {
+        var pointer = child.Pointer;
+        foreach (var cell in EmptyCells)
+        {
+            if (cell is not null && cell.Pointer == pointer) return true;
+        }
+
+        return false;
     }
 
     /// <summary>Met les cases vides dans l'état voulu ; vrai si quelque chose a changé.</summary>

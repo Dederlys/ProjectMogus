@@ -4,6 +4,19 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.20] - 2026-12-26
+
+### Fixed
+- **Outline left on the target after death**: the coloured outline a role button draws on its target (Shoot, Track, Handcuff, Steal, Douse, Shield, Sample, Mark) stayed on that player until the end of the game when you died or changed role. Most visible case: the Sheriff dying from their own shot. The outline is now removed. To be confirmed in game.
+- **Aftermath of an internal error**, for rare cases not reproduced in game: the start-of-game shield and the Morphling's borrowed look end on time even after a display error; the Arsonist bar, the Undertaker's dragging, the scan queue and the Bounty Hunter's penalty stop cleanly instead of filling the log.
+
+### Changed
+- **Lighter mod on every frame**, mostly useful on phones. Nothing should change on screen; to be confirmed in game.
+  - Role panel (below the tasks): its text is no longer rebuilt on every frame.
+  - Chameleon: only players with the modifier are tracked, and nothing is done in a game without a Chameleon.
+  - Arsonist: the button counts the players left to douse once per frame; it still switches to "Ignite" on the last douse, or as soon as the last undoused player dies or leaves.
+  - Engineer, target outlines, The Fungle binoculars (nothing on other maps any more), MIRA HQ admin table, Ninja arrow, position of the "Shoot" and "Steal" buttons.
+
 ## [0.1.19] - 2026-12-26
 
 ### Fixed

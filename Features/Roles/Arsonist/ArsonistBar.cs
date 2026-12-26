@@ -164,10 +164,7 @@ public static class ArsonistBar
         {
             if (player == null || player.Data == null || player.PlayerId == arsonistId || Icons.ContainsKey(player.PlayerId)) continue;
 
-            var icon = Create(hud, player.Data);
-            if (icon == null) continue;
-
-            Icons[player.PlayerId] = icon;
+            Icons[player.PlayerId] = Create(hud, player.Data);
             Order.Add(player.PlayerId);
             _layoutDirty = true;
         }
@@ -188,11 +185,15 @@ public static class ArsonistBar
         }
     }
 
-    private static PoolablePlayer? Create(HudManager hud, NetworkedPlayerInfo data)
+    // Un personnage qui ne se crée pas arrête le bandeau pour la partie (une ligne au journal,
+    // écrite par le suivi) : retenté à chaque image, il écrivait une erreur par image et
+    // laissait une copie inachevée à chaque essai.
+    private static PoolablePlayer Create(HudManager hud, NetworkedPlayerInfo data)
     {
+        PoolablePlayer? icon = null;
         try
         {
-            var icon = Object.Instantiate(hud.IntroPrefab.PlayerPrefab, _root!.transform);
+            icon = Object.Instantiate(hud.IntroPrefab.PlayerPrefab, _root!.transform);
             icon.gameObject.name = $"ProjetMogusArsonistIcon{data.PlayerId}";
 
             // Couleur du joueur, sans chapeau, tenue, visière ni familier.
@@ -214,8 +215,8 @@ public static class ArsonistBar
         }
         catch (Exception exception)
         {
-            ProjetMogusPlugin.Logger.LogError($"Pyromane : personnage du bandeau non créé pour {data.PlayerName} : {exception}");
-            return null;
+            if (icon != null) Object.Destroy(icon.gameObject);
+            throw new InvalidOperationException($"personnage du bandeau non créé pour le joueur {data.PlayerId}", exception);
         }
     }
 

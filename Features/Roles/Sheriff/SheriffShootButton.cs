@@ -34,7 +34,8 @@ public sealed class SheriffShootButton : CustomActionButton<PlayerControl>
     // le Shérif n'a pas ce bouton. MiraAPI tient ce raccourci prêt dès le démarrage.
     public override BaseKeybind? Keybind => KillButtonSlot.Keybind ?? base.Keybind;
 
-    public override bool Enabled(RoleBehaviour? role) => role is SheriffRole;
+    // Le bouton qui ne sert plus (mort, rôle changé) lâche sa cible et efface son contour.
+    public override bool Enabled(RoleBehaviour? role) => TargetOutline.EnabledOrRelease(this, role is SheriffRole);
 
     public override void CreateButton(Transform parent)
     {
@@ -51,10 +52,10 @@ public sealed class SheriffShootButton : CustomActionButton<PlayerControl>
         target != null && target.Data != null && !target.Data.IsDead && !target.inVent
         && !Misc.FirstShieldState.Protects(target.PlayerId);
 
-    public override void SetOutline(bool active)
-    {
-        if (Target != null) Target.cosmetics.SetOutline(active, new Il2CppSystem.Nullable<Color>(SheriffRole.Color));
-    }
+    // Couleur du contour, préparée une fois (voir TargetOutline).
+    private Il2CppSystem.Nullable<Color>? _outline;
+
+    public override void SetOutline(bool active) => TargetOutline.Set(Target, active, SheriffRole.Color, ref _outline);
 
     protected override void OnClick()
     {

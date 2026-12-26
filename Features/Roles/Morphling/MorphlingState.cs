@@ -92,11 +92,12 @@ public static class MorphlingState
             _until = 0f;
         }
 
-        if (_failed) return;
-
-        try
+        // Fin du morph, chez tous : à part du rappel à l'écran et avant son test d'abandon. Sous ce
+        // test, un morph pris après une erreur d'affichage ne finissait plus à l'heure (seulement
+        // à la réunion, au meurtre ou en fin de partie).
+        if (_morphling != None)
         {
-            if (_morphling != None)
+            try
             {
                 var info = InfoOf(_morphling);
                 var alive = info != null && !info.IsDead && !info.Disconnected;
@@ -106,7 +107,18 @@ public static class MorphlingState
                     ResetLook(left <= 0f ? "durée écoulée" : (alive ? "une réunion commence" : "le Morphling est mort"));
                 }
             }
+            catch (Exception exception)
+            {
+                // Pas répété : ResetLook oublie le morph avant de toucher au joueur.
+                ProjetMogusPlugin.Logger.LogError($"Morphling : fin de l'apparence empruntée non contrôlée ; elle est rendue tout de suite : {exception}");
+                ResetLook("contrôle de la durée en échec");
+            }
+        }
 
+        if (_failed) return;
+
+        try
+        {
             var local = PlayerControl.LocalPlayer;
             var isMorphling = local != null && local.Data != null && ShipStatus.Instance != null
                 && !local.Data.IsDead && MorphlingRole.Is(local.Data) && MeetingHud.Instance == null;
@@ -133,10 +145,17 @@ public static class MorphlingState
         }
         catch (Exception exception)
         {
-            // Une seule ligne au journal : l'apparence en cours est rendue, le suivi s'arrête.
+            // Une seule ligne au journal : le rappel à l'écran s'arrête, le morph en cours finit à l'heure.
             _failed = true;
-            ProjetMogusPlugin.Logger.LogError($"Morphling : suivi de l'apparence abandonné pour cette partie : {exception}");
-            ResetLook("suivi en échec");
+            ProjetMogusPlugin.Logger.LogError($"Morphling : rappel à l'écran abandonné pour cette partie (les morphs finissent toujours à l'heure) : {exception}");
+            try
+            {
+                Line.Hide();
+            }
+            catch (Exception inner)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Morphling : ligne du rappel non retirée : {inner}");
+            }
         }
     }
 

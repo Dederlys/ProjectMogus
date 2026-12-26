@@ -244,8 +244,11 @@ public static class LoversState
 
         try
         {
+            // Le moins cher d'abord : sans couple, rien n'est lu dans le jeu.
+            if (!_first.HasValue || !_second.HasValue) return;
+
             var local = PlayerControl.LocalPlayer;
-            if (local == null || local.Data == null || ShipStatus.Instance == null || !_first.HasValue || !_second.HasValue) return;
+            if (local == null || local.Data == null || ShipStatus.Instance == null) return;
 
             if (LoversRules.SeesHearts(IsLover(local.PlayerId), local.Data.IsDead)) ShowHearts();
 

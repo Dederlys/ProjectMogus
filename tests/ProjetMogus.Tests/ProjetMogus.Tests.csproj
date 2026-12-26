@@ -56,6 +56,7 @@
     <Compile Include="..\..\Features\Roles\NeutralGhostRules.cs" Link="Mod\NeutralGhostRules.cs" />
     <Compile Include="..\..\Features\Roles\LineBreaks.cs" Link="Mod\LineBreaks.cs" />
     <Compile Include="..\..\Features\Roles\OneModifierRule.cs" Link="Mod\OneModifierRule.cs" />
+    <Compile Include="..\..\Features\Roles\TargetOutlineRules.cs" Link="Mod\TargetOutlineRules.cs" />
     <Compile Include="..\..\Features\Roles\ModifierVisibilityRule.cs" Link="Mod\ModifierVisibilityRule.cs" />
     <Compile Include="..\..\Features\ModifierMenu\ModifierTabRules.cs" Link="Mod\ModifierTabRules.cs" />
     <Compile Include="..\..\Features\Roles\Chameleon\ChameleonRules.cs" Link="Mod\ChameleonRules.cs" />

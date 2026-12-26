@@ -32,11 +32,22 @@ public static class ScanPatches
     private static bool _hasOffset;
     private static bool _queueSkipLogged;
 
+    // Occupant du scanner noté par le jeu, à remettre après la mise à jour de l'écran de scan ;
+    // NoChange quand il n'y a rien à remettre. Gardé ici et non passé du préfixe au postfix :
+    // si le jeu lève une erreur entre les deux, le postfix n'a pas lieu et la valeur serait perdue.
+    private static int _toRestore = NoChange;
+    private static bool _lateRestoreLogged;
+    private static bool _queueFailed;
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(MedScanMinigame), nameof(MedScanMinigame.Begin))]
     public static void AfterBegin()
     {
         _queueSkipLogged = false;
+        // Nouveau scan : une valeur restée d'un scan interrompu est trop vieille pour être remise.
+        _toRestore = NoChange;
+        _lateRestoreLogged = false;
+        _queueFailed = false;
         _hasOffset = OptionGroupSingleton<TaskOptions>.Instance.ScanRandomSpot;
         if (!_hasOffset) return;
 
@@ -49,37 +60,74 @@ public static class ScanPatches
 
     [HarmonyPrefix]
     [HarmonyPatch(typeof(MedScanMinigame), nameof(MedScanMinigame.FixedUpdate))]
-    public static void BeforeFixedUpdate(MedScanMinigame __instance, out int __state)
+    public static void BeforeFixedUpdate(MedScanMinigame __instance)
     {
-        __state = NoChange;
-        if (!OptionGroupSingleton<TaskOptions>.Instance.ScanTogether) return;
+        if (_queueFailed) return;
 
-        var system = __instance.medscan;
-        var player = PlayerControl.LocalPlayer;
-        if (system == null || player == null) return;
-
-        var current = system.CurrentUser;
-        if (current == player.PlayerId) return;
-
-        if (!_queueSkipLogged)
+        try
         {
-            _queueSkipLogged = true;
-            ProjetMogusPlugin.Logger.LogInfo(
-                $"Scan : file d'attente ignorée (scanner noté {DescribeUser(current)}), le scan démarre tout de suite.");
-        }
+            var system = __instance.medscan;
 
-        __state = current;
-        system.CurrentUser = player.PlayerId;
+            // Le postfix du passage d'avant n'a pas eu lieu (erreur du jeu entre les deux) : la
+            // valeur du jeu est remise avant toute chose, sinon le scanner resterait noté au nom
+            // du joueur local.
+            if (_toRestore != NoChange && system != null)
+            {
+                system.CurrentUser = (byte)_toRestore;
+                _toRestore = NoChange;
+                if (!_lateRestoreLogged)
+                {
+                    _lateRestoreLogged = true;
+                    ProjetMogusPlugin.Logger.LogWarning(
+                        "Scan : la mise à jour de l'écran de scan s'est arrêtée sur une erreur du jeu ; l'occupant du scanner noté par le jeu est remis au passage suivant.");
+                }
+            }
+
+            if (!OptionGroupSingleton<TaskOptions>.Instance.ScanTogether) return;
+
+            var player = PlayerControl.LocalPlayer;
+            if (system == null || player == null) return;
+
+            var current = system.CurrentUser;
+            if (current == player.PlayerId) return;
+
+            if (!_queueSkipLogged)
+            {
+                _queueSkipLogged = true;
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Scan : file d'attente ignorée (scanner noté {DescribeUser(current)}), le scan démarre tout de suite.");
+            }
+
+            _toRestore = current;
+            system.CurrentUser = player.PlayerId;
+        }
+        catch (Exception exception)
+        {
+            // Une seule ligne : ce patch passe 50 fois par seconde tant que l'écran de scan est ouvert.
+            _queueFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Scan : file d'attente laissée au jeu pour ce scan : {exception}");
+        }
     }
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(MedScanMinigame), nameof(MedScanMinigame.FixedUpdate))]
-    public static void AfterFixedUpdate(MedScanMinigame __instance, int __state)
+    public static void AfterFixedUpdate(MedScanMinigame __instance)
     {
-        if (__state == NoChange) return;
+        if (_toRestore == NoChange) return;
 
-        var system = __instance.medscan;
-        if (system != null) system.CurrentUser = (byte)__state;
+        // Noté remis avant d'écrire : une erreur ici ne se répète pas.
+        var user = (byte)_toRestore;
+        _toRestore = NoChange;
+        try
+        {
+            var system = __instance.medscan;
+            if (system != null) system.CurrentUser = user;
+        }
+        catch (Exception exception)
+        {
+            _queueFailed = true;
+            ProjetMogusPlugin.Logger.LogError($"Scan : occupant du scanner non remis après la mise à jour ; file d'attente laissée au jeu pour ce scan : {exception}");
+        }
     }
 
     [HarmonyPrefix]

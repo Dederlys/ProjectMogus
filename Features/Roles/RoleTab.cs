@@ -15,23 +15,40 @@ namespace ProjetMogus.Features.Roles;
 /// </remarks>
 public static class RoleTab
 {
-    // MiraAPI redemande ce texte à chaque image : la dernière description coupée est gardée.
+    // MiraAPI redemande ce texte à chaque image (CustomRoleManager.UpdateRoleTab) et ne fait que
+    // le lire (ToString) : le dernier texte fini est gardé et rendu tel quel, tant que le nom du
+    // rôle, sa couleur et sa description n'ont pas changé. Refait à chaque image, il coûtait un
+    // titre, deux textes composés et un StringBuilder par image, pour tous les rôles.
+    // La langue n'est pas relue à part : la description change avec elle, et le titre avec.
+    private static string? _name;
     private static string? _description;
-    private static string _wrapped = string.Empty;
+    private static Color _color;
+    private static StringBuilder? _text;
 
-    /// <summary>Texte du panneau pour ce rôle, dans la langue du jeu.</summary>
+    /// <summary>
+    /// Texte du panneau pour ce rôle, dans la langue du jeu. À lire seulement : c'est le même
+    /// objet d'un appel à l'autre.
+    /// </summary>
     public static StringBuilder Text(ICustomRole role)
     {
+        var name = role.RoleName;
         var description = role.RoleLongDescription;
-        if (description != _description)
+        var color = role.RoleColor;
+        // Couleur comparée par ses composantes : l'opérateur d'Unity passerait par le jeu.
+        if (_text != null && name == _name && description == _description
+            && color.r == _color.r && color.g == _color.g && color.b == _color.b)
         {
-            _description = description;
-            _wrapped = LineBreaks.Wrap(description, LineBreaks.RolePanelWidth);
+            return _text;
         }
 
-        var title = Texts.Format(TextKeys.RoleTabTitle, ("%role%", $"<b>{role.RoleName}</b>"));
-        return new StringBuilder()
-            .Append($"<color=#{ColorUtility.ToHtmlStringRGB(role.RoleColor)}>{title}</color>\n")
-            .Append($"<size=70%>{_wrapped}\n");
+        _name = name;
+        _description = description;
+        _color = color;
+
+        var title = Texts.Format(TextKeys.RoleTabTitle, ("%role%", $"<b>{name}</b>"));
+        _text = new StringBuilder()
+            .Append($"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{title}</color>\n")
+            .Append($"<size=70%>{LineBreaks.Wrap(description, LineBreaks.RolePanelWidth)}\n");
+        return _text;
     }
 }

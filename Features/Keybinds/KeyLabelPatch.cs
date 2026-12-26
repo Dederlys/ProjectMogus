@@ -20,6 +20,18 @@ public static class KeyLabelPatch
     /// <summary>Nom de l'objet que MiraAPI ajoute sur un bouton pour la pastille de touche.</summary>
     private const string IconName = "KeybindIcon";
 
+    // Numéros d'action du jeu (Rewired) que MiraAPI 0.6.1 associe aux boutons du jeu de base.
+    private const int SabotageAction = 4;
+    private const int UseAction = 6;
+    private const int ReportAction = 7;
+    private const int KillAction = 8;
+    private const int AbilityAction = 49;
+    private const int VentAction = 50;
+
+    private const float SearchEvery = 1f;
+    private static float _nextSearch;
+    private static bool _missingLogged;
+
     private static readonly List<(TextMeshPro Text, int ActionId)> VanillaIcons = new();
     private static readonly Dictionary<CustomActionButton, TextMeshPro> CustomIcons = new();
     private static readonly HashSet<string> Logged = new();
@@ -53,7 +65,8 @@ public static class KeyLabelPatch
 
     private static void RelabelAll(HudManager hud)
     {
-        if (_hud != hud || VanillaIcons.Count == 0) FindIcons(hud);
+        // Rien trouvé : nouvelle recherche une fois par seconde, pas à chaque image.
+        if (_hud != hud || (VanillaIcons.Count == 0 && Time.unscaledTime >= _nextSearch)) FindIcons(hud);
 
         var version = KeyboardLayout.Version;
         if (version != _layoutVersion)
@@ -92,12 +105,21 @@ public static class KeyLabelPatch
         VanillaIcons.Clear();
         CustomIcons.Clear();
 
-        Add(hud.KillButton, 8);
-        Add(hud.UseButton, 6);
-        Add(hud.ReportButton, 7);
-        Add(hud.ImpostorVentButton, 50);
-        Add(hud.SabotageButton, 4);
-        Add(hud.AbilityButton, 49);
+        Add(hud.KillButton, KillAction);
+        Add(hud.UseButton, UseAction);
+        Add(hud.ReportButton, ReportAction);
+        Add(hud.ImpostorVentButton, VentAction);
+        Add(hud.SabotageButton, SabotageAction);
+        Add(hud.AbilityButton, AbilityAction);
+
+        _nextSearch = Time.unscaledTime + SearchEvery;
+        if (VanillaIcons.Count > 0 || _missingLogged) return;
+
+        // Appui sur l'intérieur de MiraAPI (docs/dependances-miraapi.md, n° 5) : dit une fois.
+        _missingLogged = true;
+        ProjetMogusPlugin.Logger.LogWarning(
+            $"Pastilles de touches : aucune pastille « {IconName} » de MiraAPI trouvée sur les boutons du jeu ; nouvelle recherche chaque seconde. " +
+            "Si les touches du jeu de base restent en disposition américaine, MiraAPI a changé ce nom.");
     }
 
     private static void Add(Component? button, int actionId)
