@@ -46,7 +46,21 @@ public static class BloodyState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
-        if (_failed || (Trails.Count == 0 && Drops.Count == 0)) return;
+        if (Trails.Count == 0 && Drops.Count == 0) return;
+
+        // Hors partie (salon, écran de fin) : traînées et gouttes oubliées tout de suite. Une
+        // traînée encore en cours à la fin de la partie continuait au salon, derrière le joueur
+        // qui avait reçu le numéro du tueur (revue du 26 décembre 2026).
+        if (ShipStatus.Instance == null)
+        {
+            var trails = Trails.Count;
+            ClearDrops();
+            Trails.Clear();
+            if (trails > 0) ProjetMogusPlugin.Logger.LogInfo($"Sanglant : {trails} traînée(s) encore en cours à la fin de la partie oubliée(s).");
+            return;
+        }
+
+        if (_failed) return;
 
         try
         {

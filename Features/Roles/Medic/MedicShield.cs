@@ -142,13 +142,8 @@ public static class MedicShield
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
-        _shielded = null;
-        _medic = null;
-        _active = false;
-        _meetingPassed = false;
-        _outlined = null;
+        Forget("une nouvelle partie commence");
         _failed = false;
-        KillTimes.Clear();
         try
         {
             CustomButtonSingleton<MedicShieldButton>.Instance.SetUses(1);
@@ -157,6 +152,34 @@ public static class MedicShield
         {
             ProjetMogusPlugin.Logger.LogError($"Médecin : usage du bouclier non remis à 1 : {exception}");
         }
+    }
+
+    // Le bouclier ne vit que le temps d'une partie. Les numéros de joueur sont redistribués à
+    // chaque retour au salon : un bouclier gardé en mémoire désignerait d'autres joueurs à la
+    // partie suivante. Vu le 26 décembre 2026 : gardé jusqu'au départ de la carte suivante, le
+    // bouclier de la partie d'avant (Médecin n° 4, protégé n° 0) a fait de ZStorm, devenu n° 4,
+    // le « Médecin » pendant une image, et son jeu a dessiné le contour sur Maot, devenu n° 0 ;
+    // la remise à zéro oubliait ensuite ce contour sans l'effacer, il restait toute la partie.
+    private static void Forget(string why)
+    {
+        var had = _shielded.HasValue;
+        var drawn = _outlined;
+
+        // Effacé avant d'être oublié.
+        if (drawn.HasValue) SetOutline(drawn.Value, false);
+
+        _shielded = null;
+        _medic = null;
+        _active = false;
+        _meetingPassed = false;
+        _outlined = null;
+        KillTimes.Clear();
+
+        if (!had && !drawn.HasValue) return;
+
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Médecin : bouclier de la partie finie oublié ({why})" +
+            (drawn.HasValue ? $" ; contour effacé sur {NameOf(drawn.Value)}." : " ; aucun contour à effacer."));
     }
 
     /// <summary>Le Médecin signale un corps : il apprend depuis combien de temps la victime est morte.</summary>
@@ -200,13 +223,21 @@ public static class MedicShield
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
-        if (_failed) return;
-
         try
         {
+            // Hors partie (salon, écran de fin) : le bouclier de la partie finie est oublié tout de
+            // suite, sans attendre le départ de la carte suivante ; même après un abandon du contour.
+            if (!MedicRules.KeepsShield(ShipStatus.Instance != null))
+            {
+                Forget("retour au salon");
+                return;
+            }
+
+            if (_failed) return;
+
             var local = PlayerControl.LocalPlayer;
             byte? wanted = null;
-            if (local != null && local.Data != null && ShipStatus.Instance != null && _shielded.HasValue && ShieldStands())
+            if (local != null && local.Data != null && _shielded.HasValue && ShieldStands())
             {
                 var sees = MedicRules.SeesShield(
                     Options.ShowShield,

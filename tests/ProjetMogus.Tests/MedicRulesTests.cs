@@ -20,6 +20,22 @@ public static class MedicRulesTests
         tests.Add(("Bruitage de refus : joué la première fois, pas relancé pendant une rafale de clics", SoundDue));
         tests.Add(("Médecin : tentative arrêtée signalée au tueur, aux fantômes, et selon les réglages", SeesAttempt));
         tests.Add(("Médecin : rapport en secondes arrondies, jamais négatif", SecondsSinceKill));
+        tests.Add(("Médecin : le bouclier est oublié au salon, il ne passe pas à la partie suivante", KeepsShield));
+    }
+
+    // Partie du 26 décembre 2026 : bouclier de la partie d'avant posé par le n° 4 sur le n° 0 ;
+    // à la partie suivante, ZStorm est le n° 4 et Maot le n° 0.
+    private static void KeepsShield()
+    {
+        Check.True(MedicRules.KeepsShield(gameMapPresent: true), "Pendant la partie : le bouclier reste");
+        Check.True(!MedicRules.KeepsShield(gameMapPresent: false), "Au salon : le bouclier est oublié");
+
+        const byte oldMedic = 4;
+        const byte newZStorm = 4;
+        var sees = MedicRules.SeesShield(
+            ShieldVisibility.ShieldedAndMedic, ShieldActivation.Instantly, meetingPassed: true, secondsSincePlaced: 300f, displayDelay: 15f,
+            viewerIsMedic: newZStorm == oldMedic, viewerIsShielded: false, viewerIsDead: false);
+        Check.True(sees, "Ce que donnerait un bouclier gardé : le joueur qui hérite du numéro du Médecin voit le contour, d'où l'oubli au salon");
     }
 
     private static void CanShield()

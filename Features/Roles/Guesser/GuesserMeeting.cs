@@ -54,6 +54,7 @@ public static class GuesserMeeting
         _niceShotsLeft = GuesserRules.StartingShots((int)NiceOptions.Shots);
         _shotThisMeeting = false;
         _failed = false;
+        _menu = null;
         Buttons.Clear();
         ProjetMogusPlugin.Logger.LogInfo(
             $"Devin : tirs pour cette partie : Devin maléfique {GuesserRules.ShotsText(_evilShotsLeft)} (réglage {(int)Options.Shots}), " +
@@ -69,6 +70,8 @@ public static class GuesserMeeting
         _shotThisMeeting = false;
         _nextRefresh = 0f;
         _failed = false;
+        // Une fenêtre fermée sans choix à la réunion d'avant a disparu avec elle.
+        _menu = null;
         Buttons.Clear();
 
         try
@@ -312,8 +315,17 @@ public static class GuesserMeeting
             // Chez le joueur qui meurt : la fenêtre ouverte se ferme, l'animation de mort se joue.
             if (_menu != null)
             {
-                _menu.ForceClose();
+                var menu = _menu;
                 _menu = null;
+                try
+                {
+                    menu.ForceClose();
+                }
+                catch (Exception exception)
+                {
+                    // Fenêtre déjà détruite : l'animation de mort se joue quand même.
+                    ProjetMogusPlugin.Logger.LogWarning($"Devin : fenêtre de choix déjà fermée, rien à refermer : {exception.Message}");
+                }
             }
 
             ShowDeathAnimation(guesser, dying);

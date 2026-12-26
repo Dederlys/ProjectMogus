@@ -38,6 +38,13 @@ public static class MedicRules
     public static bool ActiveOnClick(ShieldActivation activation) => activation != ShieldActivation.AfterMeeting;
 
     /// <summary>
+    /// Vrai si le bouclier posé reste en mémoire : seulement tant que la carte de la partie est
+    /// là. Au salon il est oublié, parce que les numéros de joueur y sont redistribués : gardé, il
+    /// désignerait un autre Médecin et un autre protégé à la partie suivante (vu le 26 décembre 2026).
+    /// </summary>
+    public static bool KeepsShield(bool gameMapPresent) => gameMapPresent;
+
+    /// <summary>
     /// Vrai si le bouclier arrête un meurtre : la cible est le joueur protégé, le bouclier est
     /// actif, et le Médecin est vivant si le réglage le retire à sa mort.
     /// </summary>

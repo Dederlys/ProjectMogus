@@ -82,14 +82,27 @@ public static class BomberState
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
+        Forget();
+        _failed = false;
+        _defuseShownLogged = false;
+    }
+
+    // Les bombes ne vivent que le temps d'une partie. Une bombe encore en place à la fin de la
+    // partie restait en mémoire jusqu'au départ de la carte suivante : pendant la première image
+    // de cette carte, sa mèche était écoulée depuis longtemps et elle explosait à son ancien
+    // emplacement, avec un mort possible chez un joueur et pas chez les autres (revue du
+    // 26 décembre 2026, après le contour du Médecin resté d'une partie à l'autre). Oubliées dès
+    // le salon, sans explosion.
+    private static void Forget()
+    {
+        var had = _bomb != null;
         _bomb?.Destroy();
         _bomb = null;
         Known.Clear();
         Victims.Clear();
         _lastId = 0;
-        _failed = false;
-        _defuseShownLogged = false;
         _meetingCalled = false;
+        if (had) ProjetMogusPlugin.Logger.LogInfo("Poseur de bombe : bombe encore en place à la fin de la partie oubliée, sans explosion.");
     }
 
     /// <summary>Distance entre ce joueur et la bombe en place ; très grande s'il n'y en a pas.</summary>
@@ -281,12 +294,19 @@ public static class BomberState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
+        // Hors partie (salon, écran de fin) : tout est oublié tout de suite, même après un abandon.
+        if (ShipStatus.Instance == null)
+        {
+            if (_bomb != null || Known.Count > 0 || Victims.Count > 0 || _meetingCalled) Forget();
+            return;
+        }
+
         if (_failed || _bomb == null) return;
 
         try
         {
             var local = PlayerControl.LocalPlayer;
-            if (ShipStatus.Instance == null || local == null || local.Data == null || InMeeting) return;
+            if (local == null || local.Data == null || InMeeting) return;
 
             var options = Options;
             var elapsed = Time.time - _bomb.PlacedAt;

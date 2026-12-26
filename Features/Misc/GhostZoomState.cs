@@ -73,16 +73,24 @@ public static class GhostZoomState
     private static bool _failed;
 
     /// <summary>Vrai si le bouton « − » est affiché chez le joueur local.</summary>
-    public static bool ShowsOut() => GhostZoomRules.ShowsOut(Allowed(), _level, _sizes.Length);
+    public static bool ShowsOut() => !_failed && GhostZoomRules.ShowsOut(Allowed(), _level, _sizes.Length);
 
     /// <summary>Vrai si le bouton « + » est affiché chez le joueur local.</summary>
-    public static bool ShowsIn() => GhostZoomRules.ShowsIn(Allowed(), _level);
+    public static bool ShowsIn() => !_failed && GhostZoomRules.ShowsIn(Allowed(), _level);
 
     /// <summary>Clic sur « − » (vrai) ou « + » (faux).</summary>
     public static void Step(bool outward)
     {
         try
         {
+            // Après un abandon, la vue est revenue à celle du jeu et plus rien ne la suit : un clic
+            // l'éloignerait de nouveau sans que réunions et tâches la ramènent.
+            if (_failed)
+            {
+                ProjetMogusPlugin.Logger.LogInfo("Dézoom des fantômes : clic ignoré, le dézoom est abandonné pour cette partie.");
+                return;
+            }
+
             if (!Allowed())
             {
                 ProjetMogusPlugin.Logger.LogInfo($"Dézoom des fantômes : clic ignoré ({WhyNot()}).");

@@ -60,6 +60,18 @@ public static class PortalState
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
+        Forget();
+        _failed = false;
+    }
+
+    // Les portails ne vivent que le temps d'une partie. Gardés jusqu'au départ de la carte
+    // suivante, ils restaient actifs dans le salon : près de l'endroit d'un ancien portail,
+    // « Utiliser » devenait « Entrer » et le joueur était envoyé aux coordonnées de l'autre
+    // (revue du 26 décembre 2026, après le contour du Médecin resté d'une partie à l'autre).
+    // Oubliés dès le salon.
+    private static void Forget()
+    {
+        var count = Portals.Count;
         foreach (var portal in Portals)
         {
             if (portal.Object != null) Object.Destroy(portal.Object);
@@ -70,10 +82,10 @@ public static class PortalState
         _labels = null;
         _active = false;
         _refreshHud = false;
-        _failed = false;
         _travelling = false;
         _useCooldown = 0f;
         Scanning.Clear();
+        if (count > 0) ProjetMogusPlugin.Logger.LogInfo($"Faiseur de portails : {count} portail(s) de la partie finie oublié(s) ; plus de passage possible.");
     }
 
     /// <summary>Le Faiseur pose un portail à cet endroit, chez tous les joueurs.</summary>
@@ -386,7 +398,14 @@ public static class PortalState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate(HudManager __instance)
     {
-        if (_failed || ShipStatus.Instance == null) return;
+        // Hors partie (salon, écran de fin) : tout est oublié tout de suite, même après un abandon.
+        if (ShipStatus.Instance == null)
+        {
+            if (Portals.Count > 0 || _active || _refreshHud || Scanning.Count > 0 || Journal.Count > 0 || _useCooldown > 0f) Forget();
+            return;
+        }
+
+        if (_failed) return;
 
         try
         {

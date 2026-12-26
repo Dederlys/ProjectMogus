@@ -69,7 +69,8 @@ public static class NeutralGhosts
         }
     }
 
-    // Un neutre mort ne fait pas de tâches ; il garde la réparation des sabotages.
+    // Un neutre mort ne fait pas de tâches. Les consoles de sabotage ne sont pas touchées ici :
+    // le jeu les refuse déjà à tout fantôme.
     [HarmonyPostfix]
     [HarmonyPatch(typeof(Console), nameof(Console.CanUse))]
     public static void AfterConsoleCanUse(Console __instance, NetworkedPlayerInfo pc, ref bool canUse, ref bool couldUse, ref float __result)
@@ -86,7 +87,7 @@ public static class NeutralGhosts
         {
             _consoleLockLogged = true;
             ProjetMogusPlugin.Logger.LogInfo(
-                $"Mort sans camp : consoles de tâche fermées au fantôme de {pc.PlayerName} (un neutre mort ou un joueur volé ne fait pas de tâches) ; les réparations de sabotage restent possibles.");
+                $"Mort sans camp : consoles de tâche fermées au fantôme de {pc.PlayerName} (un neutre mort ou un joueur volé ne fait pas de tâches) ; les consoles de sabotage sont laissées au jeu, qui les refuse à tout fantôme.");
         }
     }
 

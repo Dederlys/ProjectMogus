@@ -161,6 +161,7 @@ Réglages : « Rôle de l'hôte » sur Voleur ; joueur de test n° 1 forcé en I
 - [x] (B4.7, validé par Asthmatix le 5 décembre) Viser un équipier ordinaire. Regarder : la cible survit, le Voleur meurt (« a voulu voler un innocent »).
 - [ ] « Peut voler le Shérif » décoché : voler le Shérif tue le Voleur. « Voit aussi loin que les imposteurs » et « Peut emprunter les évents » : vision et évent.
 - [x] (C9.4, validé le 14 décembre, 0.1.10) Bouclier : hôte Médecin, « Bouclier » sur Test 1 (forcé Imposteur) ; « Rôle » → Voleur ; voler Test 1. Regarder : rien volé, personne ne meurt, éclair du bouclier.
+- [ ] (D63, à plusieurs, corrigé en 0.1.19) Imposteur volé par le Voleur, chez la victime une fois morte. Regarder : plus de bouton « Saboter » (aussi après une réunion et après avoir refermé la carte) ; la touche Carte ouvre la carte ordinaire, sans boutons de sabotage ni de portes ; comme tout fantôme, il ne répare pas non plus un sabotage (journal : « Mort sans camp : bouton « Saboter » caché à … »). Un imposteur mort sans avoir été volé garde le sabotage.
 
 ### Farceur (évents créés en pleine partie : une première)
 
@@ -558,6 +559,7 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 - [x] (D7, validé par l'utilisateur le 7 décembre, 0.1.2 ; l'imposteur était l'hôte) Un imposteur échoue sur le protégé posé par un Médecin non-hôte.
 - [ ] (D43) État du bouclier partagé : un imposteur non-hôte échoue sur le protégé posé par un Médecin non-hôte.
 - [x] (D42, validé à trois le 10 décembre) « Le bouclier agit » sur Tout de suite, vu après une réunion : le meurtre échoue dès la pose, mais le protégé ne voit son contour qu'après une réunion.
+- [ ] (D64, corrigé en 0.1.19) **Contour qui passait à la partie suivante.** Une partie avec un Médecin qui pose son bouclier, puis une autre partie dans le même salon, sans bouclier posé. Regarder : aucun contour bleu clair sur personne dans la seconde partie, ni en direct ni aux caméras, chez aucun joueur. Journal de chacun, au retour au salon : « Médecin : bouclier de la partie finie oublié (retour au salon) ».
 
 ### Ingénieur
 
@@ -644,6 +646,19 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 - [ ] (D62) Appât tué qui quitte pendant le délai : le tueur signale quand même.
 - [ ] (C25.1 à C25.3, seul) Victoire ordinaire du Vautour, du Bouffon, du Pyromane : une seule fin de partie, aucune ligne « Victoire en attente ».
 - [ ] (sans repère, ne se provoque pas exprès) L'hôte quitte à l'instant d'une victoire du Vautour, du Bouffon ou du Pyromane : le nouvel hôte l'annonce 3 s après. Journal du nouvel hôte : « Victoire en attente : … L'hôte d'alors ne l'a pas annoncée… ».
+
+### Nettoyages de fin de partie (version 0.1.19, repères C26.1 à C26.6)
+
+Rien de ce qui suit n'a été vu en jeu. Chaque point se fait sur deux parties de suite dans le même salon ; la plupart se font aussi seul, avec les joueurs de test et le bouton « Fin ».
+
+- [ ] (C26.1) **Bombe.** Poser une bombe et finir la partie avant qu'elle explose (bouton « Fin », ou vote). Relancer une partie. Regarder : aucune explosion au lancement, personne de mort avant l'introduction. Journal, au retour au salon : « Poseur de bombe : bombe encore en place à la fin de la partie oubliée, sans explosion ».
+- [ ] (C26.2) **Portails.** Poser les deux portails, passer une réunion, finir la partie. Dans le salon, marcher partout. Regarder : « Utiliser » ne devient jamais « Entrer », personne n'est déplacé. Journal : « Faiseur de portails : 2 portail(s) de la partie finie oublié(s) ».
+- [ ] (C26.3) **Pièges.** Poser un piège, finir la partie, relancer. Regarder : personne n'est retenu ni n'entend le piège au lancement. Journal : « Trappeur : 1 piège(s) de la partie finie oublié(s) ».
+- [ ] (sans repère) **Sanglant.** Finir la partie pendant une traînée de sang. Regarder : aucune goutte dans le salon.
+- [ ] (C26.4) **Bouclier de début de partie** (réglage sur « Premier mort » ou « Au hasard ») : finir la partie avant la fin de sa durée. Regarder : pas de contour arc-en-ciel dans le salon ni à la partie suivante sur un autre joueur.
+- [ ] (C26.5) **Morphling.** Finir la partie pendant un morph. Regarder : sur l'écran de fin et dans le salon, chacun a sa propre apparence.
+- [ ] (sans repère) **Adjoint, Farceur, jumelles de The Fungle.** Finir une partie avec des menottes en attente, des boîtes posées, un joueur aux jumelles ; relancer. Regarder : rien de la partie d'avant (ligne « Menotté », boîtes, message « attente annulée »).
+- [ ] (C26.6) **Non-régression** : une partie ordinaire avec ces rôles se déroule comme avant (bombe qui explose, portails empruntés, pièges, menottes, boîtes devenues évents).
 
 ### Parcours conseillé (partie 2)
 

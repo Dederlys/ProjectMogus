@@ -74,7 +74,7 @@
   <div class="sous-titre">Procédure de test — version {VERSION}</div>
 
   <table class="meta">
-    <tr><td>Version du mod</td><td><b>{VERSION}</b> du 25 décembre 2026</td></tr>
+    <tr><td>Version du mod</td><td><b>{VERSION}</b> du 26 décembre 2026</td></tr>
     <tr><td>Jeu</td><td>Among Us {JEU}, Steam, Windows (PC uniquement)</td></tr>
     <tr><td>Contenu technique</td><td>BepInEx {BEPINEX}, Reactor {REACTOR}, MiraAPI {MIRAAPI}</td></tr>
   </table>
@@ -108,6 +108,18 @@
   <h2>Historique des versions</h2>
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
+    <tr>
+      <td><b>0.1.19</b></td>
+      <td>26 décembre 2026</td>
+      <td>Corrections après les parties du 26 décembre (0.1.18) : ce qu'une partie laissait dans la suivante.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Corrigé</b> : un imposteur à qui le Voleur a pris son rôle ne peut plus saboter une fois mort (<b>D63</b>).</li>
+          <li><b>Corrigé</b> : le bouclier du Médecin d'une partie pouvait laisser son contour bleu sur un autre joueur pendant toute la partie suivante, chez un seul joueur (<b>D64</b>).</li>
+          <li><b>Corrigé</b>, après une relecture de tous les rôles : bombe qui explosait au lancement de la partie suivante (<b>C26.1</b>), portails utilisables dans le salon (<b>C26.2</b>), piège de la partie d'avant (<b>C26.3</b>), bouclier de début de partie dans le salon (<b>C26.4</b>), apparence du Morphling à la fin de la partie (<b>C26.5</b>) ; de même pour les jumelles de The Fungle, le Sanglant, l'Adjoint, le Farceur, le Caméléon, les Amoureux et le Devin. Une partie ordinaire ne change pas (<b>C26.6</b>).</li>
+          <li>Restent ces huit repères, et ceux des versions 0.1.18, 0.1.17 et 0.1.15.</li>
+        </ul>
+      </td>
+    </tr>
     <tr>
       <td><b>0.1.18</b></td>
       <td>25 décembre 2026</td>
@@ -326,6 +338,8 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>À plusieurs</b>, 0.1.19</td><td><b>D63</b> (l'imposteur volé ne sabote plus une fois mort), <b>D64</b> (aucun contour de bouclier resté de la partie d'avant)</td></tr>
+    <tr><td><b>Seul</b>, 0.1.19</td><td>Rien ne passe d'une partie à la suivante : <b>C26.1</b> (bombe), <b>C26.2</b> (portails), <b>C26.3</b> (piège), <b>C26.4</b> (bouclier de début de partie), <b>C26.5</b> (Morphling), <b>C26.6</b> (une partie ordinaire ne change pas)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.18</td><td><b>D58</b> (plus de jeu qui se ferme ni d'animation manquante quand on est tué). Joueur qui quitte la partie : <b>D59</b> (Échangeur, Maire), <b>D60</b> (Amoureux), <b>D61</b> (Pyromane), <b>D62</b> (Appât)</td></tr>
     <tr><td><b>Seul</b>, 0.1.18</td><td>Victoire ordinaire, une seule fin de partie : <b>C25.1</b> (Vautour), <b>C25.2</b> (Bouffon), <b>C25.3</b> (Pyromane)</td></tr>
     <tr><td><b>Seul</b>, 0.1.17</td><td>Vision par crans de 0,125 : <b>C23.1</b> (réglages de la carte), <b>C23.2</b> (réglages du jeu), <b>C23.3</b> (la vue en partie). Délais de début de partie : <b>C24.1</b> (dix secondes après l'introduction), <b>C24.2</b> (premier délai du Ninja et du Pyromane)</td></tr>
@@ -963,6 +977,24 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
     <span class="verif">écran orange « Le Pyromane gagne », une seule fois.</span></li>
 </ul>
 </div>
+<div>
+<h3><span class="id">C26</span>Rien ne passe d'une partie à la suivante</h3>
+<p class="petit">Depuis la 0.1.19, dans les deux éditions. Chaque essai se fait sur <b>deux parties de suite dans le même salon</b> : finissez la première avec le bouton <span class="btn">Fin</span>, revenez au salon, puis relancez. Avant, ce qu'une partie laissait (bombe, portails, piège, bouclier) restait en mémoire jusqu'au départ de la carte suivante, alors que les numéros des joueurs changent au salon.</p>
+<ul class="cases">
+  <li><span class="ref">C26.1</span><span class="etat corrige">Corrigé en 0.1.19</span> <span class="opt">Rôle de l'hôte</span> = Poseur de bombe. Posez une bombe, puis <span class="btn">Fin</span> avant qu'elle explose. Relancez une partie.
+    <span class="verif">aucune explosion au lancement, personne de mort avant l'introduction. Journal, au retour au salon : « Poseur de bombe : bombe encore en place à la fin de la partie oubliée, sans explosion ».</span></li>
+  <li><span class="ref">C26.2</span><span class="etat corrige">Corrigé en 0.1.19</span> <span class="opt">Rôle de l'hôte</span> = Faiseur de portails. Posez les deux portails, passez une réunion, puis <span class="btn">Fin</span>. Dans le salon, marchez partout.
+    <span class="verif"><span class="btn">Utiliser</span> ne devient jamais <span class="btn">Entrer</span> et vous n'êtes déplacé nulle part. Journal : « Faiseur de portails : 2 portail(s) de la partie finie oublié(s) ».</span></li>
+  <li><span class="ref">C26.3</span><span class="etat corrige">Corrigé en 0.1.19</span> <span class="opt">Rôle de l'hôte</span> = Trappeur. Posez un piège, puis <span class="btn">Fin</span>. Relancez une partie.
+    <span class="verif">au lancement, vous n'êtes pas retenu et vous n'entendez pas le piège. Journal : « Trappeur : 1 piège(s) de la partie finie oublié(s) ».</span></li>
+  <li><span class="ref">C26.4</span><span class="etat corrige">Corrigé en 0.1.19</span> <span class="opt">Bouclier de début de partie</span> = <span class="val">Un joueur au hasard</span>, durée longue. <span class="btn">Fin</span> avant la fin du bouclier.
+    <span class="verif">aucun contour arc-en-ciel dans le salon. Journal : « Bouclier de début de partie : celui de la partie finie est oublié ».</span></li>
+  <li><span class="ref">C26.5</span><span class="etat corrige">Corrigé en 0.1.19</span> <span class="opt">Rôle de l'hôte</span> = Morphling. Prenez l'apparence d'un joueur de test, puis <span class="btn">Fin</span> pendant le morph.
+    <span class="verif">sur l'écran de fin et dans le salon, vous avez votre propre apparence. Journal : « Morphling : … retrouve sa vraie apparence (la partie est finie) ».</span></li>
+  <li><span class="ref">C26.6</span><span class="etat change">Modifié en 0.1.19</span> Une partie ordinaire avec ces rôles : bombe qui explose, portails empruntés après une réunion, piège qui retient, menottes de l'Adjoint, boîtes du Farceur devenues des évents.
+    <span class="verif">tout se passe comme avant, du début à la fin de la partie.</span></li>
+</ul>
+</div>
 </div>
 
 <!-- ============ D : À PLUSIEURS ============ -->
@@ -1058,6 +1090,10 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
     <span class="verif">l'arrosage s'arrête tout de suite et le bouton <span class="btn">Arroser</span> est de nouveau utilisable, sans délai. Journal du Pyromane : « arrosage de … annulé (la cible a quitté la partie) ».</span></li>
   <li><span class="ref">D62</span><span class="etat corrige">Corrigé en 0.1.18</span> <b>Appât qui quitte après sa mort.</b> Un imposteur tue l'Appât, qui quitte la partie aussitôt, avant la fin du délai de signalement.
     <span class="verif">le tueur signale quand même le corps à la fin du délai et la réunion s'ouvre.</span></li>
+  <li><span class="ref">D63</span><span class="etat corrige">Corrigé en 0.1.19</span> <b>Imposteur volé qui sabotait encore.</b> Le Voleur prend le rôle d'un imposteur, joué par un vrai joueur. Cet imposteur, une fois mort, regarde ses boutons et ouvre la carte.
+    <span class="verif">plus de bouton <span class="btn">Saboter</span>, aussi après une réunion ; la carte qui s'ouvre est la carte ordinaire, sans boutons de sabotage ni de portes. Un imposteur mort sans avoir été volé garde le sabotage. Journal de la victime : « Mort sans camp : bouton « Saboter » caché à … ».</span></li>
+  <li><span class="ref">D64</span><span class="etat corrige">Corrigé en 0.1.19</span> <b>Contour du bouclier resté de la partie d'avant.</b> Une partie où le Médecin pose son bouclier, puis une autre partie dans le même salon, sans bouclier posé.
+    <span class="verif">dans la seconde partie, aucun contour bleu clair sur personne, chez aucun joueur, en direct comme aux caméras. Journal de chacun, au retour au salon : « Médecin : bouclier de la partie finie oublié (retour au salon) ».</span></li>
 </ul>
 
 <!-- ============ E : SIGNALER ============ -->
@@ -1111,20 +1147,20 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
   <tr><td>Bug à confirmer (pas encore visible dans le journal), complété à 5 une fois confirmé</td><td><b>2</b></td></tr>
 </table>
 
-<h3>Classement au 25 décembre 2026</h3>
+<h3>Classement au 26 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 25 décembre</span></td><td>216</td><td>58 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">556</td></tr>
-  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19 et 25 décembre</span></td><td>91</td><td>25 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">246</td></tr>
-  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19 et 25 décembre</span></td><td>63</td><td>21 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">187</td></tr>
-  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19 et 25 décembre</span></td><td>33</td><td>19 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">140</td></tr>
-  <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">19 et 25 décembre</span></td><td>0</td><td>5 + 1 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 à confirmer</td><td class="score">32</td></tr>
-  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">première partie le 19 décembre</span></td><td>0</td><td>4 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">22</td></tr>
-  <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">première partie le 25 décembre, sur Android</span></td><td>0</td><td>1<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">10</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 26 décembre</span></td><td>216</td><td>60 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">566</td></tr>
+  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre</span></td><td>91</td><td>27 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">256</td></tr>
+  <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19, 25 et 26 décembre</span></td><td>63</td><td>23 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">197</td></tr>
+  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre</span></td><td>33</td><td>21 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">150</td></tr>
+  <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">19, 25 et 26 décembre</span></td><td>0</td><td>7 + 1 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 à confirmer</td><td class="score">42</td></tr>
+  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">19 et 26 décembre</span></td><td>0</td><td>6 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">32</td></tr>
+  <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">25 et 26 décembre, sur Android</span></td><td>0</td><td>3<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">20</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>310 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu entre au classement avec <b>10 points</b>.
-Il reste <b>60 vérifications</b> à faire dans la version {VERSION}, <b>dont 19 seul</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>310 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
+Il reste <b>68 vérifications</b> à faire dans la version {VERSION}, <b>dont 25 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -1153,24 +1189,31 @@ Il reste <b>60 vérifications</b> à faire dans la version {VERSION}, <b>dont 19
   <li><b>Bug (1)</b> : le jeu se ferme d'un coup chez un joueur tué, au moment de l'animation de meurtre <i>(bloquant : deux fois chez Dederlys)</i> ; chez trois autres victimes, l'animation ne s'est pas jouée. Corrigé en 0.1.18 (D58).</li>
   <li>Non comptés : le bouclier du Médecin après la fermeture du jeu (les journaux montrent qu'il n'a arrêté aucun meurtre) ; les corrections sur les joueurs qui quittent la partie (D59 à D62, C25), trouvées par Claude en relisant le code à la demande de Dederlys.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae — 22 + 10 = 32 points ; Agent N — 22 points ; Mobictu — 10 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Parties à sept puis à six du 26 décembre (version 0.1.18) — 2 × 5 = 10 points pour chacun</b>
 <ul>
-  <li>Kae : parties à six du 19 et du 25 décembre. Agent N : partie à six du 19 décembre. Mobictu : partie à six du 25 décembre.</li>
+  <li>Dederlys, Asthmatix, La Menace, Z-Storm, Kae, Agent N et Mobictu (sur Android) : treize parties de jeu, pas une séance d'essais ; Kae a joué les huit premières. Aucune vérification à repère n'a été cochée.</li>
+  <li><b>Bugs (2)</b> : un imposteur à qui le Voleur a pris son rôle pouvait encore saboter une fois mort (D63) ; contour bleu du bouclier du Médecin sur un joueur sans bouclier, vu par Z-Storm aux caméras (D64). Corrigés en 0.1.19.</li>
+  <li>Non comptés : ce qu'une partie laissait dans la suivante pour les autres rôles (C26.1 à C26.6, jumelles, Sanglant, Adjoint, Farceur…), trouvé par Claude en relisant le code à la demande de Dederlys.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 22 + 10 = 187 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae — 22 + 10 + 10 = 42 points ; Agent N — 22 + 10 = 32 points ; Mobictu — 10 + 10 = 20 points</b>
+<ul>
+  <li>Kae : parties du 19, du 25 et du 26 décembre. Agent N : parties du 19 et du 26 décembre. Mobictu : parties du 25 et du 26 décembre.</li>
+</ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">La Menace — 103 + 13 + 5 + 2 + 32 + 22 + 10 + 10 = 197 points</b>
 <ul>
   <li>Séance seul du 6 décembre au soir, version 0.1.1.</li>
   <li><b>Tests (13)</b> : B1.10, B3.2 à B3.5, B3.7 à B3.9, B4.2, B4.4, C1.1 à C1.3.</li>
   <li><b>Bug (1)</b> : « Lumières » ne remplace pas « Boîte » (C1.3). Les pseudos pas en rouge (B4.2) étaient déjà connus, trouvés par Asthmatix.</li>
   <li><b>Consigne (1)</b> : B3.9 faisait voter tout le monde contre l'hôte ; être éjecté était donc normal. Consigne refaite en 0.1.2.</li>
 </ul></div>
-<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 22 + 10 = 140 points</b>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Z-Storm — 103 + 5 + 22 + 10 + 10 = 150 points</b>
 <ul>
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 = 556 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 = 566 points</b>
 <ul>
+  <li><b>Parties du 26 décembre</b> (version 0.1.18) : 10 points, voir plus haut.</li>
   <li><b>Partie à six du 25 décembre</b> (version 0.1.17) : 10 points, voir plus haut.</li>
   <li><b>Séance seul du 25 décembre</b> (ce qui est devenu la 0.1.17, édition Starlight) : <b>Tests (3)</b> : C22.1 à C22.3, les évents sur la table d'administration des quatre cartes, sur la table de MIRA HQ par ailes, et le réglage « Imposteurs seulement ».</li>
   <li>Non comptés : évents sur la table d'administration et vision par crans de 0,125 (demandes) ; les délais de début de partie différents de Better Other Roles, relevés par Claude dans le code à la demande de Dederlys.</li>
@@ -1212,8 +1255,9 @@ Il reste <b>60 vérifications</b> à faire dans la version {VERSION}, <b>dont 19
   <li><b>Consignes (2)</b> : B1.3 (le Voleur oublié) et B3.6 (les joueurs de test n'ont pas de tâches).</li>
   <li>Demandes de nouvelles fonctions : non comptées.</li>
 </ul></div>
-<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 22 + 10 = 246 points</b>
+<div class="reglages"><b class="titre">Asthmatix — 66 + 103 + 13 + 32 + 22 + 10 + 10 = 256 points</b>
 <ul>
+  <li><b>Parties du 26 décembre</b> : 10 points, voir plus haut.</li>
   <li><b>Partie à six du 25 décembre</b> : 10 points, voir plus haut.</li>
   <li><b>Partie à six du 19 décembre</b> : 22 points, voir plus haut.</li>
   <li><b>Séance seul du 10 décembre au soir</b> (version 0.1.6) : 8 + 5 = 13. <b>Tests (8)</b> : C10.1, C10.2, C13.1 à C13.3, C15.1 à C15.3. <b>Bug (1)</b> : l'Éclaireur voyait moins loin que les équipiers quand leur vision était réglée haut (C10.2). Le relevé de carte absent de l'envoi des journaux (C15.3), trouvé par Claude, ne compte pas.</li>

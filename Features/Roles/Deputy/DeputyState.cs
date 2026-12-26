@@ -290,6 +290,22 @@ public static class DeputyState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
+        // Hors partie (salon, écran de fin) : menottes posées, en attente ou actives, promotions et
+        // boutons en attente sont oubliés tout de suite. Gardés jusqu'au départ de la carte
+        // suivante, ils désignaient d'autres joueurs, les numéros étant redistribués au salon
+        // (revue du 26 décembre 2026).
+        if (ShipStatus.Instance == null)
+        {
+            if (Used.Count > 0) Used.Clear();
+            if (Pending.Count > 0) Pending.Clear();
+            if (Promoted.Count > 0) Promoted.Clear();
+            _sheriffLost = false;
+            _activeLeft = 0f;
+            _hudDeferred = false;
+            Line.Hide();
+            return;
+        }
+
         // Le décompte passe avant tout le reste et hors du try de l'affichage : une erreur
         // d'affichage ne doit jamais prolonger des menottes.
         if (_activeLeft > 0f)
@@ -304,7 +320,7 @@ public static class DeputyState
         try
         {
             var local = PlayerControl.LocalPlayer;
-            if (local == null || local.Data == null || ShipStatus.Instance == null)
+            if (local == null || local.Data == null)
             {
                 Line.Hide();
                 return;

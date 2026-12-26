@@ -43,7 +43,15 @@ public static class ChameleonState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
-        if (_failed || ShipStatus.Instance == null) return;
+        // Hors partie (salon, écran de fin) : les numéros de joueur vont changer, rien n'est gardé.
+        if (ShipStatus.Instance == null)
+        {
+            if (Tracked.Count > 0) Tracked.Clear();
+            if (Faded.Count > 0) Faded.Clear();
+            return;
+        }
+
+        if (_failed) return;
 
         try
         {
@@ -60,10 +68,16 @@ public static class ChameleonState
             foreach (var player in PlayerControl.AllPlayerControls)
             {
                 if (player == null || player.Data == null || player.cosmetics == null) continue;
-                if (!player.HasModifier<ChameleonModifier>()) continue;
+                var id = player.PlayerId;
+                if (!player.HasModifier<ChameleonModifier>())
+                {
+                    // Modificateur retiré pendant qu'il était effacé (outil de test) : il redevient visible.
+                    Tracked.Remove(id);
+                    if (Faded.Remove(id) && !NinjaEffects.IsVanished(id)) Show(player, 1f);
+                    continue;
+                }
 
                 carriers++;
-                var id = player.PlayerId;
                 var alive = !player.Data.IsDead && !player.Data.Disconnected;
                 if (!ChameleonRules.IsTracked(alive, inIntro, inMeeting, player.inVent, NinjaEffects.IsVanished(id)))
                 {

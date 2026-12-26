@@ -61,13 +61,25 @@ public static class TrapperState
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
+        Forget();
+        _failed = false;
+        _soundFailed = false;
+    }
+
+    // Les pièges ne vivent que le temps d'une partie. Gardés jusqu'au départ de la carte suivante,
+    // ils restaient armés à leur ancien emplacement pendant la première image de cette carte : un
+    // joueur qui s'y trouvait était pris, retenu, et annoncé pris à tous (revue du 26 décembre
+    // 2026, après le contour du Médecin resté d'une partie à l'autre). Oubliés dès le salon.
+    private static void Forget()
+    {
+        var count = Traps.Count;
         foreach (var trap in Traps) trap.Destroy();
         Traps.Clear();
         _nextId = 0;
         _meetingEndedAt = -1000f;
         _charges = TrapperRules.InitialCharges;
         _tasksDone = 0;
-        _failed = false;
+        if (count > 0) ProjetMogusPlugin.Logger.LogInfo($"Trappeur : {count} piège(s) de la partie finie oublié(s).");
     }
 
     /// <summary>Le Trappeur pose un piège à cet endroit, chez tous les joueurs.</summary>
@@ -174,12 +186,20 @@ public static class TrapperState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
-        if (_failed) return;
-
         try
         {
+            // Hors partie (salon, écran de fin) : pièges oubliés tout de suite, même après un abandon.
+            if (ShipStatus.Instance == null)
+            {
+                Line.Hide();
+                Forget();
+                return;
+            }
+
+            if (_failed) return;
+
             var local = PlayerControl.LocalPlayer;
-            if (local == null || local.Data == null || ShipStatus.Instance == null)
+            if (local == null || local.Data == null)
             {
                 Line.Hide();
                 return;

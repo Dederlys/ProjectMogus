@@ -101,6 +101,36 @@ public static partial class FungleBinoculars
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
+        Forget();
+        _stateOfAGame = true;
+        _failed = false;
+
+        try
+        {
+            if (!OnFungle) return;
+
+            var s = Settings;
+            DecisionJournal.Record(
+                $"Jumelles de The Fungle : un à la fois {YesNo(s.BinocularsOneAtATime)}, éjection après {s.BinocularsEjectDelay:0} s (0 = jamais), " +
+                $"délai de l'éjecté {s.BinocularsEjectCooldown:0} s, vue commune {YesNo(s.BinocularsSharedView)}, reflet vu par {s.BinocularsGlint} après {s.BinocularsGlintDelay:0.0} s dans le cadran ; " +
+                "vue des jumelles remise à la position de départ du jeu pour cette partie.");
+        }
+        catch (Exception exception)
+        {
+            ProjetMogusPlugin.Logger.LogError($"Jumelles : réglages non lus en début de partie : {exception}");
+        }
+    }
+
+    // Vrai entre le départ d'une carte et le premier passage hors partie : l'état est alors à oublier.
+    private static bool _stateOfAGame;
+
+    // L'état des jumelles ne vit que le temps d'une partie, et s'oublie sans rien envoyer aux
+    // autres joueurs. Gardé jusqu'au départ de la carte suivante, il servait encore pendant sa
+    // première image : un joueur resté « aux jumelles » à la fin de la partie annonçait son départ
+    // à tous avec l'ancienne position, sur n'importe quelle carte, et l'hôte arbitrait avec les
+    // numéros de joueur de la partie d'avant (revue du 26 décembre 2026). Oublié dès le salon.
+    private static void Forget()
+    {
         Arbiter.Reset();
         Viewers.Clear();
         _shared = null;
@@ -117,24 +147,8 @@ public static partial class FungleBinoculars
         _boundarySearched = false;
         Consoles.Clear();
         _consolesSearched = false;
-        _failed = false;
         ResetDisplay();
         ResetButtonCooldown();
-
-        try
-        {
-            if (!OnFungle) return;
-
-            var s = Settings;
-            DecisionJournal.Record(
-                $"Jumelles de The Fungle : un à la fois {YesNo(s.BinocularsOneAtATime)}, éjection après {s.BinocularsEjectDelay:0} s (0 = jamais), " +
-                $"délai de l'éjecté {s.BinocularsEjectCooldown:0} s, vue commune {YesNo(s.BinocularsSharedView)}, reflet vu par {s.BinocularsGlint} après {s.BinocularsGlintDelay:0.0} s dans le cadran ; " +
-                "vue des jumelles remise à la position de départ du jeu pour cette partie.");
-        }
-        catch (Exception exception)
-        {
-            ProjetMogusPlugin.Logger.LogError($"Jumelles : réglages non lus en début de partie : {exception}");
-        }
     }
 
     [HarmonyPostfix]
@@ -336,7 +350,25 @@ public static partial class FungleBinoculars
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
-        if (_failed || ShipStatus.Instance == null) return;
+        // Hors partie (salon, écran de fin) : état oublié une fois, sans envoi, même après un abandon.
+        if (ShipStatus.Instance == null)
+        {
+            if (!_stateOfAGame) return;
+
+            _stateOfAGame = false;
+            try
+            {
+                Forget();
+            }
+            catch (Exception exception)
+            {
+                ProjetMogusPlugin.Logger.LogError($"Jumelles : état de la partie finie mal oublié : {exception}");
+            }
+
+            return;
+        }
+
+        if (_failed) return;
 
         try
         {

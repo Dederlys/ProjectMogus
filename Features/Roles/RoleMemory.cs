@@ -49,6 +49,15 @@ public static class RoleMemory
             : RoleManager.IsImpostorRole(roleType.Value);
     }
 
+    // Retour au salon : les rôles de la partie finie sont oubliés. Les numéros de joueur y sont
+    // redistribués ; gardée, une entrée désignait un autre joueur jusqu'à ce qu'il reçoive son
+    // rôle (un joueur parti pendant le chargement pouvait passer pour le Shérif d'avant et faire
+    // promouvoir l'Adjoint ; revue du 26 décembre 2026). Le résumé de fin de partie est écrit
+    // avant, à la fin de la partie.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+    public static void AfterLobbyStart() => AliveRoles.Clear();
+
     // Chaque joueur reçoit un rôle en début de partie : l'entrée d'une partie précédente est
     // donc toujours remplacée avant de servir.
     [HarmonyPostfix]

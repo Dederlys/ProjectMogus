@@ -50,6 +50,14 @@ public static class PendingWin
     {
         if (_announce == null) return;
 
+        // Hors partie (salon, menu) : la victoire retenue est oubliée. Un joueur parti avant la fin
+        // de la partie, puis hôte d'une autre dans la demi-minute, l'aurait annoncée à son lancement.
+        if (ShipStatus.Instance == null)
+        {
+            _announce = null;
+            return;
+        }
+
         try
         {
             var age = Time.time - _notedAt;

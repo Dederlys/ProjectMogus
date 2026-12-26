@@ -78,6 +78,19 @@ public static class TricksterState
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     public static void AfterShipStart()
     {
+        Forget();
+        _ventFailed = false;
+        _failed = false;
+        SetLightsUses(1);
+    }
+
+    // Boîtes, évents de boîte et coupure des lumières ne vivent que le temps d'une partie. Gardés
+    // jusqu'au départ de la carte suivante, ils valaient encore pendant sa première image : boîtes
+    // redessinées à leur ancien emplacement, évents de la nouvelle carte refusés s'ils portaient
+    // le numéro d'une ancienne boîte (revue du 26 décembre 2026). Oubliés dès le salon.
+    private static void Forget()
+    {
+        var had = Boxes.Count > 0 || BoxVentIds.Count > 0 || _lightsUsed;
         foreach (var box in Boxes)
         {
             if (box.Object != null) Object.Destroy(box.Object);
@@ -89,14 +102,12 @@ public static class TricksterState
         BoxVents.Clear();
         WallLogged.Clear();
         TargetLogged.Clear();
-        _ventFailed = false;
         _converted = false;
         _refreshHud = false;
         _lightsUsed = false;
         _lightsBackLogged = false;
-        _failed = false;
         _darkLogged = false;
-        SetLightsUses(1);
+        if (had) ProjetMogusPlugin.Logger.LogInfo("Farceur : boîtes, évents de boîte et coupure des lumières de la partie finie oubliés.");
     }
 
     // Compteur du bouton « Lumières » : remis à 1 en début de partie, à 0 chez tous après la
@@ -309,7 +320,14 @@ public static class TricksterState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate(HudManager __instance)
     {
-        if (_failed || Boxes.Count == 0 || ShipStatus.Instance == null) return;
+        // Hors partie (salon, écran de fin) : tout est oublié tout de suite, même après un abandon.
+        if (ShipStatus.Instance == null)
+        {
+            if (Boxes.Count > 0 || BoxVentIds.Count > 0 || BoxVents.Count > 0 || _converted || _lightsUsed) Forget();
+            return;
+        }
+
+        if (_failed || Boxes.Count == 0) return;
 
         try
         {

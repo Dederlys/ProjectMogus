@@ -231,6 +231,7 @@ public static class SurpriseMode
         _targetFailed = false;
         _nameFailed = false;
         _blockFailed = false;
+        _readFailed = false;
         SurpriseGameOver.WinnerIds.Clear();
     }
 
@@ -242,7 +243,18 @@ public static class SurpriseMode
 
         _nextCheck = Time.time + CheckInterval;
         var was = _active;
-        _active = ShipStatus.Instance != null && IsOn();
+        var inGame = ShipStatus.Instance != null;
+
+        // Hors partie (salon, écran de fin) : la manche de la partie finie est oubliée tout de suite.
+        // Gardé jusqu'au départ de la carte suivante, « manche commencée » valait encore pendant sa
+        // première image, avant l'introduction (revue du 26 décembre 2026).
+        if (!inGame)
+        {
+            _roundStarted = false;
+            _endAnnounced = false;
+        }
+
+        _active = inGame && IsOn();
         if (!_active) return;
 
         if (!was)

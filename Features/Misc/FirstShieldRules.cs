@@ -86,6 +86,13 @@ public static class FirstShieldRules
         hasShielded && secondsLeft > 0f && shieldedAliveAndPresent;
 
     /// <summary>
+    /// Vrai si le bouclier reste en mémoire : seulement tant que la carte de la partie est là. Au
+    /// salon il est oublié, même s'il lui restait du temps : les numéros de joueur y sont
+    /// redistribués, il désignerait un autre joueur.
+    /// </summary>
+    public static bool KeepsShield(bool gameMapPresent) => gameMapPresent;
+
+    /// <summary>
     /// Vrai si le bouclier arrête ce meurtre : la cible le porte, il tient, et le tueur est un
     /// autre joueur. Une mort que le joueur s'inflige n'est pas une attaque.
     /// </summary>

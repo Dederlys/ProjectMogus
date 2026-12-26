@@ -42,6 +42,12 @@ public static class MorphlingState
         _failed = false;
     }
 
+    // La partie finit pendant un morph : la vraie apparence est rendue avant l'écran de fin, tant
+    // que le numéro désigne encore le Morphling.
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
+    public static void BeforeGameEnd() => ResetLook("la partie est finie");
+
     /// <summary>Le Morphling prend l'apparence de ce joueur, chez tous, pour la durée réglée.</summary>
     [MethodRpc((uint)ModRpc.MorphlingMorph)]
     public static void RpcMorphlingMorph(this PlayerControl morphling, byte targetId)
@@ -76,6 +82,16 @@ public static class MorphlingState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
+        // Hors partie (salon, écran de fin) : le morph de la partie finie est oublié sans toucher à
+        // personne. Les numéros de joueur ont changé : rendre « sa vraie apparence » au numéro
+        // gardé viserait un autre joueur (revue du 26 décembre 2026).
+        if (ShipStatus.Instance == null && _morphling != None)
+        {
+            _morphling = None;
+            _target = None;
+            _until = 0f;
+        }
+
         if (_failed) return;
 
         try

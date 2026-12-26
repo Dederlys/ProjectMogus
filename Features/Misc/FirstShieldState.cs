@@ -72,11 +72,26 @@ public static class FirstShieldState
     {
         _firstDeadBefore = _firstDeadNow;
         _firstDeadNow = null;
-        _shielded = null;
-        _left = 0f;
-        _outlined = false;
+        Forget("une nouvelle partie commence");
         _blockLogged = false;
         _failed = false;
+    }
+
+    // Le bouclier ne vit que le temps d'une partie : les numéros de joueur sont redistribués à
+    // chaque retour au salon, et un bouclier gardé (partie finie avant la fin de sa durée)
+    // dessinerait son contour sur un autre joueur, au salon puis au départ de la carte suivante.
+    // Même défaut que le bouclier du Médecin, vu le 26 décembre 2026. Le premier mort retenu par
+    // l'hôte n'est pas touché : il sert à la partie suivante.
+    private static void Forget(string why)
+    {
+        if (!_shielded.HasValue) return;
+
+        var id = _shielded.Value;
+        var drawn = _outlined;
+        End(id);
+        ProjetMogusPlugin.Logger.LogInfo(
+            $"Bouclier de début de partie : celui de la partie finie est oublié ({why})" +
+            (drawn ? $" ; contour effacé sur {NameOf(id)}." : " ; aucun contour à effacer."));
     }
 
     /// <summary>L'hôte annonce le protégé de la partie et la durée de son bouclier, chez tous.</summary>
@@ -110,10 +125,20 @@ public static class FirstShieldState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
-        if (!_shielded.HasValue || _failed) return;
+        if (!_shielded.HasValue) return;
 
         try
         {
+            // Hors partie (salon, écran de fin) : oublié tout de suite, sans attendre la carte
+            // suivante ; même après un abandon du contour.
+            if (!FirstShieldRules.KeepsShield(ShipStatus.Instance != null))
+            {
+                Forget("retour au salon");
+                return;
+            }
+
+            if (_failed) return;
+
             var id = _shielded.Value;
             _left = FirstShieldRules.Tick(_left, Time.deltaTime);
             var present = AliveAndPresent(id);

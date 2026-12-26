@@ -138,6 +138,10 @@ public static class GhostZoomAndFirstShieldTests
         Check.True(!FirstShieldRules.Blocks(targetIsShielded: true, stands: true, selfInflicted: true), "Shérif protégé qui se trompe, chagrin d'un amoureux : pas arrêté");
         Check.True(!FirstShieldRules.Blocks(targetIsShielded: true, stands: false, selfInflicted: false), "Bouclier fini");
         Check.True(!FirstShieldRules.Blocks(targetIsShielded: false, stands: true, selfInflicted: false), "Autre cible");
+
+        // Partie finie avant la fin de la durée : le bouclier ne passe pas au salon ni à la partie suivante.
+        Check.True(FirstShieldRules.KeepsShield(gameMapPresent: true), "Pendant la partie : le bouclier reste");
+        Check.True(!FirstShieldRules.KeepsShield(gameMapPresent: false), "Au salon : oublié, même s'il lui restait du temps");
     }
 
     private static void ShieldTick()

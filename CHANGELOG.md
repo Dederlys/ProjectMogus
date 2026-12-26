@@ -4,6 +4,21 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.19] - 2026-12-26
+
+### Fixed
+- **Robbed impostor could still sabotage**: an impostor whose role was taken by the Thief can no longer sabotage once dead. The Sabotage button is hidden and the sabotage map is replaced by the ordinary map. To be confirmed in multiplayer.
+- **Medic shield outline on the wrong player**: the shield of one game could leave its blue outline on another player for the whole next game, on one player's screen only (seen on the cameras on 26 December). To be confirmed in multiplayer.
+- **Leftovers from one game in the next**, to be confirmed in game. Every role was reviewed: what a game leaves behind is now forgotten as soon as players are back in the lobby.
+  - Bomber: a bomb still in place when the game ends no longer explodes when the next one starts.
+  - Portalmaker: portals can no longer be used in the lobby.
+  - Trapper: a trap from the previous game no longer catches anyone at the start.
+  - The Fungle binoculars: no more "wait cancelled" message or view left over from the previous game.
+  - Start-of-game shield: no more rainbow outline in the lobby.
+  - Bloody: no more drops in the lobby.
+  - Morphling: everyone gets their own look back when the game ends.
+  - Deputy, Trickster, Chameleon, Lovers, Guesser: handcuffs, boxes, fading, the second ejection and the guess window no longer carry over from one game to the next.
+
 ## [0.1.18] - 2026-12-25
 
 ### Fixed

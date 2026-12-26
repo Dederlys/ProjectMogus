@@ -249,6 +249,14 @@ public static class LoversFarewell
             return;
         }
 
+        // La partie a pu finir pendant l'éjection : aucune manche ne commence après la fin.
+        var client = AmongUsClient.Instance;
+        if (ShipStatus.Instance == null || client == null || client.IsGameOver)
+        {
+            ProjetMogusPlugin.Logger.LogInfo($"Amoureux : seconde éjection terminée ({why}) ; la partie est finie, le début de manche retenu n'est pas relancé.");
+            return;
+        }
+
         ProjetMogusPlugin.Logger.LogInfo($"Amoureux : seconde éjection terminée ({why}) ; le début de manche retenu n'est jamais parti, il est lancé maintenant.");
         try
         {

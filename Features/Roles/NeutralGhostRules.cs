@@ -22,10 +22,21 @@ public static class NeutralGhostRules
     public static bool LosesTasks(bool newRoleIsGhost, bool wasNeutral) => newRoleIsGhost && wasNeutral;
 
     /// <summary>
-    /// Vrai si ce joueur peut se servir de cette console : un neutre mort ne garde que celles
-    /// ouvertes aux imposteurs (réparation des sabotages), comme de son vivant.
+    /// Vrai si le mod laisse au jeu la réponse pour cette console : celles d'un neutre mort lui
+    /// sont fermées, sauf celles ouvertes aux imposteurs (réparation des sabotages), que le mod
+    /// ne touche pas. Le jeu, lui, les refuse à tout fantôme : un mort ne répare pas un sabotage
+    /// (relevés des cinq cartes, 26 décembre 2026 : toutes les consoles de sabotage, et elles
+    /// seules, sont marquées « ignorées par les fantômes »).
     /// </summary>
     public static bool CanUseConsole(bool isDeadNeutral, bool consoleAllowsImpostors) => !isDeadNeutral || consoleAllowsImpostors;
+
+    /// <summary>
+    /// Vrai si ce joueur garde le sabotage que son rôle lui donne. Un mort sans camp le perd :
+    /// l'imposteur volé par le Voleur meurt en fantôme d'imposteur, à qui le jeu laisse le
+    /// sabotage, alors qu'il n'est plus du camp des imposteurs (constaté par l'utilisateur le
+    /// 26 décembre 2026). Vivant, ou mort dans son camp, rien ne change.
+    /// </summary>
+    public static bool CanSabotage(bool isDead, bool hasNoTeam) => !(isDead && hasNoTeam);
 
     /// <summary>
     /// Vrai si ce joueur reste dans la liste des gagnants dressée d'après les rôles. Un neutre

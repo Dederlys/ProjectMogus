@@ -59,11 +59,18 @@ public static class PortalPad
 
         yield return PolusAssets.CoLoad();
 
-        Take(PolusAssets.Prefab);
+        try
+        {
+            Take(PolusAssets.Prefab);
 
-        // En partie, la console de signes vitaux de The Skeld peut se servir du même modèle : on le garde.
-        if (ShipStatus.Instance == null) PolusAssets.Release();
-        _running = false;
+            // En partie, la console de signes vitaux de The Skeld peut se servir du même modèle : on le garde.
+            if (ShipStatus.Instance == null) PolusAssets.Release();
+        }
+        finally
+        {
+            // Même après une erreur : la partie suivante refera un essai.
+            _running = false;
+        }
     }
 
     private static void Take(GameObject? polus)

@@ -4,6 +4,21 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.19] - 26 décembre 2026
+
+### Corrigé
+- **Imposteur volé qui sabotait encore** : un imposteur à qui le Voleur a pris son rôle ne peut plus saboter une fois mort. Le bouton « Saboter » est caché et la carte de sabotage est remplacée par la carte ordinaire. À confirmer à plusieurs.
+- **Contour du bouclier du Médecin sur le mauvais joueur** : le bouclier d'une partie pouvait laisser son contour bleu sur un autre joueur pendant toute la partie suivante, chez un seul joueur (vu aux caméras le 26 décembre). À confirmer à plusieurs.
+- **Restes d'une partie dans la suivante**, à confirmer en jeu. Tous les rôles ont été relus : ce qu'une partie laisse est maintenant oublié dès le retour au salon.
+  - Poseur de bombe : une bombe encore en place à la fin de la partie n'explose plus au lancement de la suivante.
+  - Faiseur de portails : les portails ne s'empruntent plus dans le salon.
+  - Trappeur : un piège de la partie d'avant ne prend plus personne au lancement.
+  - Jumelles de The Fungle : plus de message « attente annulée » ni de vue laissée par la partie d'avant.
+  - Bouclier de début de partie : plus de contour arc-en-ciel dans le salon.
+  - Sanglant : plus de gouttes dans le salon.
+  - Morphling : chacun retrouve sa propre apparence à la fin de la partie.
+  - Adjoint, Farceur, Caméléon, Amoureux, Devin : menottes, boîtes, effacement, seconde éjection et fenêtre de choix ne passent plus d'une partie à l'autre.
+
 ## [0.1.18] - 25 décembre 2026
 
 ### Corrigé
