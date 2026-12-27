@@ -47,4 +47,13 @@ public class MiscOptions : AbstractOptionGroup
     /// <summary>Durée du bouclier de début de partie, en secondes de manche.</summary>
     [ModdedNumberOption(TextKeys.MiscFirstShieldDuration, 10, 180, 5, MiraNumberSuffixes.Seconds)]
     public float FirstShieldDuration { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = 80f;
+
+    /// <summary>
+    /// Chaque jeu rapporte à l'hôte, pour son journal de partie, ce que son joueur est seul à
+    /// savoir (console ou tâche ouverte, portes fermées, ce que son rôle fait ou apprend ; voir
+    /// Journal/JournalFacts). Décoché, plus aucun joueur n'envoie rien, même en pleine partie ; le
+    /// reste du journal, écrit par l'hôte seul, continue.
+    /// </summary>
+    [ModdedToggleOption(TextKeys.MiscJournalFacts)]
+    public bool JournalFacts { [MethodImpl(MethodImplOptions.NoInlining)] get; set; } = true;
 }

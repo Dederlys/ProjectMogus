@@ -109,6 +109,8 @@ public static class FirstShieldState
                 return;
             }
 
+            ProjetMogus.Journal.GameJournal.Action("first_shield_set", host, targetId, ("seconds", seconds));
+
             _shielded = targetId;
             _left = Mathf.Max(0f, seconds);
             _blockLogged = false;
@@ -345,6 +347,9 @@ public static class FirstShieldState
                 if (!FirstShieldRules.Blocks(target.PlayerId == _shielded.Value, Protects(target.PlayerId), killer.PlayerId == target.PlayerId)) return;
 
                 e.Cancel();
+                // Journal de partie : ce meurtre arrêté n'est connu que du jeu du tueur, qui le rapporte à l'hôte.
+                if (killer == PlayerControl.LocalPlayer) ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.KillBlocked, target.PlayerId, ProjetMogus.Journal.JournalFactRules.ByFirstShield);
+                else ProjetMogus.Journal.GameJournal.MurderStopped(killer.PlayerId, target.PlayerId, "first_shield");
                 ProjetMogusPlugin.Logger.LogInfo(
                     $"Bouclier de début de partie : meurtre de {NameOf(target.PlayerId)} par {NameOf(killer.PlayerId)} annulé " +
                     $"(encore {_left:0} s de bouclier) ; ni mort, ni téléportation, ni délai consommé.");

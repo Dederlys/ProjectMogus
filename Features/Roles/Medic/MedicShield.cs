@@ -54,6 +54,7 @@ public static class MedicShield
             var activation = Options.Activation;
             _shielded = targetId;
             _medic = medic.PlayerId;
+            ProjetMogus.Journal.GameJournal.Action("medic_shield_placed", medic, targetId);
             _active = MedicRules.ActiveOnClick(activation);
             _meetingPassed = false;
             _placedAt = Time.time;
@@ -76,6 +77,7 @@ public static class MedicShield
     {
         try
         {
+            Journal.GameJournal.MurderStopped(killer.PlayerId, targetId, "medic_shield");
             var local = PlayerControl.LocalPlayer;
             if (local == null || local.Data == null) return;
 
@@ -199,6 +201,7 @@ public static class MedicShield
             var seconds = MedicRules.SecondsSinceKill(Time.time, killTime);
             var text = Texts.Format(TextKeys.MedicReport, ("%name%", target.PlayerName), ("%seconds%", seconds.ToString()));
             ProjetMogusPlugin.Logger.LogInfo($"Médecin : corps de {target.PlayerName} signalé, mort depuis {seconds} s ; rapport écrit dans la discussion du Médecin seul.");
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.MedicReport, target.PlayerId);
             Coroutines.Start(CoReport(text));
         }
         catch (Exception exception)

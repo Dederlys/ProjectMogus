@@ -37,6 +37,7 @@ public static class TextKeys
     public const string MiscGhostZoom = "ProjetMogus.Misc.GhostZoom";
     public const string GhostZoomOut = "ProjetMogus.GhostZoom.Out";
     public const string GhostZoomIn = "ProjetMogus.GhostZoom.In";
+    public const string MiscJournalFacts = "ProjetMogus.Misc.JournalFacts";
     public const string MiscFirstShield = "ProjetMogus.Misc.FirstShield";
     public const string MiscFirstShieldNobody = "ProjetMogus.Misc.FirstShield.Nobody";
     public const string MiscFirstShieldFirstDead = "ProjetMogus.Misc.FirstShield.FirstDead";

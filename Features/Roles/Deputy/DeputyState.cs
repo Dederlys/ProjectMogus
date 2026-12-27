@@ -112,6 +112,7 @@ public static class DeputyState
 
             Used[deputy.PlayerId] = Used.GetValueOrDefault(deputy.PlayerId) + 1;
             Pending[targetId] = Pending.GetValueOrDefault(targetId) + 1;
+            ProjetMogus.Journal.GameJournal.Action("cuffs_placed", deputy, targetId);
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Adjoint : {NameOf(deputy.PlayerId)} menotte {NameOf(targetId)} en secret ; il lui reste {left - 1} menotte(s) sur {max}, " +
                 $"{NameOf(targetId)} a {Pending[targetId]} menotte(s) en attente (elles se déclencheront à son prochain clic sur un bouton d'action).");
@@ -152,6 +153,7 @@ public static class DeputyState
                 case CuffClick.Triggers:
                     var duration = Options.Duration;
                     Pending[local.PlayerId] = DeputyRules.PendingAfterTrigger(pending);
+                    ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.CuffsTriggered);
                     _activeLeft = duration;
                     _blockedLogged = false;
                     ProjetMogusPlugin.Logger.LogInfo(

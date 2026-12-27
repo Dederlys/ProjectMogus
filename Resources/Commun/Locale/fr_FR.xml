@@ -28,6 +28,7 @@
     <string name="ProjetMogus.Surprise.NobodyLeft">Aucun survivant</string>
     <string name="ProjetMogus.Misc.HideDeadPets">Familiers des morts cachés aux vivants</string>
     <string name="ProjetMogus.Misc.GhostZoom">Dézoom des fantômes (équipiers et neutres)</string>
+    <string name="ProjetMogus.Misc.JournalFacts">Journal de partie : faits des joueurs</string>
     <string name="ProjetMogus.GhostZoom.Out">Dézoom</string>
     <string name="ProjetMogus.GhostZoom.In">Zoom</string>
     <string name="ProjetMogus.Misc.FirstShield">Bouclier de début de partie</string>
@@ -247,7 +248,7 @@
     <!-- Modificateurs : Appât -->
     <string name="ProjetMogus.Modifier.Bait">Appât</string>
     <string name="ProjetMogus.Modifier.Bait.Med">Si tu es tué, ton tueur signale aussitôt ton corps.</string>
-    <string name="ProjetMogus.Modifier.Bait.Wiki">L'Appât est un modificateur : il s'ajoute au rôle du joueur, quel que soit son camp. Quand l'Appât est tué, son tueur signale lui-même le corps, aussitôt ou après un court délai, et une réunion commence. L'hôte règle le nombre d'Appâts, leur chance, le délai du signalement et l'éclair qui prévient le tueur. Une mort par la bombe du Poseur de bombe ne déclenche pas l'Appât : personne ne signale le corps.</string>
+    <string name="ProjetMogus.Modifier.Bait.Wiki">L'Appât est un modificateur : il s'ajoute au rôle du joueur, quel que soit son camp. Quand l'Appât est tué, son tueur signale lui-même le corps, aussitôt ou après un court délai, et une réunion commence. L'hôte règle le nombre d'Appâts, leur chance, le délai du signalement et l'éclair qui prévient le tueur. Une mort par la bombe du Poseur de bombe ne déclenche pas l'Appât : personne ne signale le corps. Si le Vautour mange le corps avant le signalement, le tueur ne signale rien.</string>
     <string name="ProjetMogus.Modifier.Bait.Amount">Nombre d'Appâts</string>
     <string name="ProjetMogus.Modifier.Bait.Chance">Chance d'un Appât</string>
     <string name="ProjetMogus.Modifier.Bait.DelayMin">Délai du signalement : minimum</string>

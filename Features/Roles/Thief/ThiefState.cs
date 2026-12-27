@@ -74,6 +74,7 @@ public static class ThiefState
             }
 
             var stolen = target!.RoleType;
+            ProjetMogus.Journal.GameJournal.Action("role_stolen", thief, targetId, ("role", ProjetMogus.Journal.GameJournal.RoleKey(stolen)));
             var name = RoleMemory.RoleNameOf(targetId);
             // Noté avant le changement de rôle et le meurtre : la victime devient un fantôme sans camp.
             Robbed.Add(targetId);

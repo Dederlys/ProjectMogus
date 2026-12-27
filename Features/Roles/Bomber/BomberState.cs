@@ -143,6 +143,8 @@ public static class BomberState
                 return;
             }
 
+            ProjetMogus.Journal.GameJournal.Action("bomb_placed", bomber, null, ("bomb", bombId), ("x", position.x), ("y", position.y));
+
             if (BomberRules.ExplodesOnReplace(_bomb != null))
             {
                 // Chez le Poseur, elle a déjà explosé : l'horloge de ce joueur est un peu en retard.
@@ -187,6 +189,8 @@ public static class BomberState
                 return;
             }
 
+            ProjetMogus.Journal.GameJournal.Action("bomb_defused", defuser, null, ("bomb", bombId));
+
             _bomb!.Destroy();
             _bomb = null;
             ProjetMogusPlugin.Logger.LogInfo($"Poseur de bombe : {NameOf(defuser.PlayerId)} désamorce la bombe n° {bombId} ; elle est retirée sans explosion.");
@@ -208,6 +212,7 @@ public static class BomberState
             var gameOver = ShipStatus.Instance == null || AmongUsClient.Instance == null || AmongUsClient.Instance.IsGameOver;
             var inMeeting = InMeeting;
             var outcome = BomberRules.HitOutcome(known, alive, gameOver, inMeeting);
+            ProjetMogus.Journal.GameJournal.Action("bomb_hit", victim, null, ("bomb", bombId), ("bomber", known ? bomberId : null), ("outcome", outcome.ToString()));
             if (outcome == BombHit.Refused)
             {
                 ProjetMogusPlugin.Logger.LogWarning(

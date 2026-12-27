@@ -182,6 +182,9 @@ public static class MediumState
     }
 
     /// <summary>Pseudo du joueur dont c'est l'âme, pour le journal.</summary>
+    /// <summary>Joueur dont c'est l'âme, ou personne si elle est partie.</summary>
+    public static byte? VictimOfSoul(int soulId) => Find(soulId)?.Victim;
+
     public static string NameOfSoul(int soulId)
     {
         var soul = Find(soulId);
@@ -229,6 +232,15 @@ public static class MediumState
                 return Texts.Format(TextKeys.MediumSoulLine, ("%name%", victimName), ("%text%", answer));
             }
 
+            // Pour le journal de partie : l'indice tiré et ce qu'il révèle, sans la phrase traduite.
+            uint learned = hint switch
+            {
+                MediumHint.VictimRole => (uint)(RoleMemory.RoleOf(victim) ?? default),
+                MediumHint.KillerRole => (uint)(RoleMemory.RoleOf(killer) ?? default),
+                MediumHint.KillerColor => HasLightColor(killer) ? 1u : 0u,
+                _ => 0u,
+            };
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.MediumAnswer, victim, ProjetMogus.Journal.JournalFactRules.MediumCode((int)hint, extra), learned);
             ForChat.Add(Build);
             _lineText = Texts.Format(TextKeys.MediumAnswered, ("%name%", victimName));
             _lineUntil = Time.time + NoticeSeconds;

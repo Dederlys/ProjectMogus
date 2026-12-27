@@ -10,6 +10,7 @@ using ProjetMogus.Features.Roles;
 using ProjetMogus.Features.Roles.Guesser;
 using ProjetMogus.Features.Roles.Sheriff;
 using ProjetMogus.Features.Roles.Thief;
+using ProjetMogus.Journal;
 
 namespace ProjetMogus.Features.GameSummary;
 
@@ -48,6 +49,8 @@ public static class DeathLog
         Deaths[playerId] = (cause, by);
         ProjetMogusPlugin.Logger.LogInfo(
             $"Résumé : mort de {NameOf(playerId)} notée : {cause}" + (by.HasValue ? $", par {NameOf(by.Value)}." : "."));
+        // Journal de partie (hôte seul) : la mort, sa cause et la position de chacun à cet instant.
+        GameJournal.Death(playerId, cause, by);
     }
 
     // Nouvelle partie : on repart de zéro (le résumé de la précédente est déjà affiché).

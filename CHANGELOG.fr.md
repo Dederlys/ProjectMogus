@@ -4,6 +4,15 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.22] - 27 décembre 2026
+
+### Ajouté
+- **Journal de partie, chez l'hôte.** À chaque partie, le jeu de l'hôte écrit un fichier dans `BepInEx\config\ProjetMogus-games` : réglages, rôles, morts, réunions et votes, sabotages, évents, tâches, actions des rôles, et la position de chacun deux fois par seconde. Il sert à faire des statistiques et à rejouer une partie après coup. Il ne change rien au jeu et reste sur l'appareil de l'hôte. Les messages de la discussion n'y sont pas : seulement qui a écrit, et quand.
+- **Réglage « Journal de partie : faits des joueurs »** (groupe « Divers », coché par défaut). Le jeu de chaque joueur dit à l'hôte, et à lui seul, ce que lui seul sait : tâche ou console ouverte, portes fermées, ce que son rôle apprend. Chaque message tient en quelques octets et les autres joueurs ne reçoivent rien. Décoché par l'hôte, plus rien n'est envoyé.
+
+### Modifié
+- **Appât : si le Vautour mange le corps avant le signalement, le tueur ne signale plus rien.** Avant, la réunion partait quand même, sur un corps disparu, et le tueur était désigné sans que personne ait rien trouvé. C'est un écart voulu avec Better Other Roles.
+
 ## [0.1.21] - 27 décembre 2026
 
 ### Corrigé

@@ -137,6 +137,8 @@ public static class TricksterState
                 return;
             }
 
+            ProjetMogus.Journal.GameJournal.Action("box_placed", trickster, null, ("x", position.x), ("y", position.y));
+
             Boxes.Add((position, null, null));
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Farceur : boîte {Boxes.Count} sur {TricksterRules.BoxCount} posée par {NameOf(trickster)} en ({position.x:0.0} ; {position.y:0.0})" +
@@ -163,6 +165,7 @@ public static class TricksterState
         }
 
         _lightsUsed = true;
+        ProjetMogus.Journal.GameJournal.Action("trickster_lights", trickster);
         _lightsCutAt = Time.time;
         _lightsDuration = Options.LightsDuration;
         _darkLogged = false;

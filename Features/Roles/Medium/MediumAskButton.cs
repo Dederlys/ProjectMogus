@@ -87,6 +87,7 @@ public sealed class MediumAskButton : CustomActionButton
         }
 
         _asking = soul;
+        ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.MediumAsk, MediumState.VictimOfSoul(soul.Value));
         ProjetMogusPlugin.Logger.LogInfo(
             $"Médium : interrogation de l'âme de {MediumState.NameOfSoul(soul.Value)} commencée ; il faut rester près d'elle {seconds:0.#} s.");
     }

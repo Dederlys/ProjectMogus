@@ -68,6 +68,7 @@ public static class TieBreakerPatches
     {
         _announced = true;
         ProjetMogusPlugin.Logger.LogInfo("Départage : l'hôte annonce que le vote a été tranché par le Départage ; le texte de l'éjection le dira.");
+        ProjetMogus.Journal.GameJournal.Action("tie_broken", host);
     }
 
     // On ne sait pas si l'événement passe avant ou après que le jeu écrive son texte : il est

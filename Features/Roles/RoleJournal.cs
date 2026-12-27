@@ -41,18 +41,30 @@ public static class RoleJournal
         return role != null ? Helpers.GetRoleName(role) : roleType.ToString();
     }
 
-    private static string TeamOf(RoleTypes roleType)
+    /// <summary>
+    /// Camp d'un rôle, du jeu ou du mod, tel qu'il s'écrit dans le journal de partie (donnée, en
+    /// anglais) : « impostor », « neutral » ou « crewmate ».
+    /// </summary>
+    public static string TeamKeyOf(RoleTypes roleType)
     {
         if (CustomRoleManager.GetCustomRoleBehaviour(roleType, out var custom) && custom != null)
         {
             return custom.Team switch
             {
-                ModdedRoleTeams.Impostor => "imposteur",
-                ModdedRoleTeams.Custom => "neutre",
-                _ => "équipier",
+                ModdedRoleTeams.Impostor => "impostor",
+                ModdedRoleTeams.Custom => "neutral",
+                _ => "crewmate",
             };
         }
 
-        return RoleManager.IsImpostorRole(roleType) ? "imposteur" : "équipier";
+        return RoleManager.IsImpostorRole(roleType) ? "impostor" : "crewmate";
     }
+
+    // Le même camp, en français, pour le journal du mod.
+    private static string TeamOf(RoleTypes roleType) => TeamKeyOf(roleType) switch
+    {
+        "impostor" => "imposteur",
+        "neutral" => "neutre",
+        _ => "équipier",
+    };
 }

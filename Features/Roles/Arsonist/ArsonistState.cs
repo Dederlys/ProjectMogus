@@ -63,6 +63,7 @@ public static class ArsonistState
         try
         {
             DousedIds.Add(targetId);
+            ProjetMogus.Journal.GameJournal.Action("arsonist_douse", arsonist, targetId);
             DouseVersion++;
             var remaining = ArsonistRules.Remaining(LivingOthers(arsonist.PlayerId), DousedIds);
             ProjetMogusPlugin.Logger.LogInfo(
@@ -83,6 +84,7 @@ public static class ArsonistState
         {
             var host = AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
             var allowed = arsonist.Data != null && !arsonist.Data.IsDead && ArsonistRole.Is(arsonist.Data) && CanIgnite(arsonist.PlayerId);
+            ProjetMogus.Journal.GameJournal.Action("arsonist_ignite", arsonist, null, ("accepted", allowed));
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Pyromane : {NameOf(arsonist.PlayerId)} allume le feu ; " +
                 (allowed ? "tous les autres vivants sont arrosés, il gagne seul. " : "refusé ici : il reste des vivants non arrosés, ou il n'est pas le Pyromane vivant. ") +

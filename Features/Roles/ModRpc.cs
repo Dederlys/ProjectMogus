@@ -126,4 +126,10 @@ public enum ModRpc : uint
 
     /// <summary>L'hôte annonce le joueur protégé par le bouclier de début de partie, et sa durée.</summary>
     FirstShieldSet = 230,
+
+    /// <summary>
+    /// Un joueur rapporte à l'hôte seul un fait que lui seul connaît, pour le journal de partie
+    /// (Journal/JournalFactRpc, message écrit en classe : il a un destinataire).
+    /// </summary>
+    JournalFact = 240,
 }

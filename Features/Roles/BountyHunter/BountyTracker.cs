@@ -148,6 +148,7 @@ public static class BountyTracker
 
         _nobody = false;
         _timeLeft = Options.BountyDuration;
+        ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.BountyNew, target.PlayerId);
         ProjetMogusPlugin.Logger.LogInfo($"Chasseur de primes : nouvelle prime, {NameOf(target)}, pour {_timeLeft:0} s ({eligible.Count} joueur(s) possible(s)).");
         return target;
     }
@@ -230,6 +231,7 @@ public static class BountyTracker
             if (killer == null || victim == null || killer != PlayerControl.LocalPlayer || !BountyHunterRole.Is(killer.Data)) return;
 
             _bountyKilled = _target.HasValue && _target.Value == victim.PlayerId ? victim.PlayerId : null;
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.BountyKill, victim.PlayerId, (byte)(_bountyKilled.HasValue ? 1 : 0));
             ProjetMogusPlugin.Logger.LogInfo(_bountyKilled.HasValue
                 ? $"Chasseur de primes : il frappe {NameOf(victim)}, sa prime du moment ; noté pour le délai de meurtre."
                 : $"Chasseur de primes : il frappe {NameOf(victim)}, qui n'est pas sa prime du moment.");

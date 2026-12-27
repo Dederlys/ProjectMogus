@@ -4,6 +4,15 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.22] - 2026-12-27
+
+### Added
+- **Game journal, on the host.** For each game, the host's game writes a file into `BepInEx\config\ProjetMogus-games`: settings, roles, deaths, meetings and votes, sabotages, vents, tasks, role actions, and everyone's position twice a second. It is meant for statistics and for replaying a game afterwards. It changes nothing in the game and stays on the host's device. Chat messages are not in it: only who wrote, and when.
+- **"Game journal: player facts" setting** ("Miscellaneous" group, on by default). Each player's game tells the host, and only the host, what only that player knows: a task or console opened, doors closed, what their role learns. Each message is a few bytes and the other players receive nothing. When the host turns it off, nothing is sent any more.
+
+### Changed
+- **Bait: if the Vulture eats the body before the report, the killer no longer reports anything.** Before, the meeting started anyway, on a body that was gone, and the killer was exposed although nobody had found anything. This is a deliberate difference from Better Other Roles.
+
 ## [0.1.21] - 2026-12-27
 
 ### Fixed

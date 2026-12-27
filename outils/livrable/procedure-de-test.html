@@ -74,7 +74,7 @@
   <div class="sous-titre">Procédure de test — version {VERSION}</div>
 
   <table class="meta">
-    <tr><td>Version du mod</td><td><b>{VERSION}</b> du 26 décembre 2026</td></tr>
+    <tr><td>Version du mod</td><td><b>{VERSION}</b> du 27 décembre 2026</td></tr>
     <tr><td>Jeu</td><td>Among Us {JEU}, Steam, Windows (PC uniquement)</td></tr>
     <tr><td>Contenu technique</td><td>BepInEx {BEPINEX}, Reactor {REACTOR}, MiraAPI {MIRAAPI}</td></tr>
   </table>
@@ -108,6 +108,18 @@
   <h2>Historique des versions</h2>
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
+    <tr>
+      <td><b>0.1.22</b></td>
+      <td>27 décembre 2026</td>
+      <td>Journal de partie chez l'hôte, et Appât dont le corps est mangé.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Nouveau</b> : à chaque partie, le jeu de l'hôte écrit un journal de la partie dans <code>BepInEx\config\ProjetMogus-games</code> (rôles, morts, réunions, votes, sabotages, évents, tâches, positions), pour les statistiques. Il ne change rien au jeu (<b>C29.1</b>, <b>C29.2</b>, <b>D67</b>).</li>
+          <li><b>Nouveau</b> : réglage <span class="opt">Journal de partie : faits des joueurs</span>, coché par défaut. Le jeu de chaque joueur dit à l'hôte seul ce que lui seul sait (tâche ou console ouverte, portes fermées, ce que son rôle apprend) (<b>D68</b>).</li>
+          <li><b>Modifié</b> : Appât dont le corps est mangé par le Vautour avant le signalement : le tueur ne signale plus rien (<b>C12.8</b>, <b>D69</b>).</li>
+          <li>Restent ces repères, et ceux des versions 0.1.21, 0.1.20, 0.1.19, 0.1.18, 0.1.17 et 0.1.15.</li>
+        </ul>
+      </td>
+    </tr>
     <tr>
       <td><b>0.1.21</b></td>
       <td>27 décembre 2026</td>
@@ -360,6 +372,8 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>À plusieurs</b>, 0.1.22</td><td>Journal de partie : <b>D67</b> (le fichier de l'hôte après une soirée), <b>D68</b> (les faits de chaque joueur, téléphones compris). Appât : <b>D69</b> (corps mangé par le Vautour, pas de signalement)</td></tr>
+    <tr><td><b>Seul</b>, 0.1.22</td><td>Journal de partie : <b>C29.2</b> (réunion, votes, sabotage, portes, tâches). Appât : <b>C12.8</b> (corps mangé par le Vautour)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.21</td><td>Amoureux, couple avec un imposteur : <b>D65</b> (les tâches de l'équipier amoureux ne comptent plus, l'équipage peut gagner aux tâches), <b>D66</b> (elles recomptent à la mort de l'un des deux)</td></tr>
     <tr><td><b>Seul</b>, 0.1.20</td><td>Contour des cibles : <b>C27.1</b> (à la mort), <b>C27.2</b> (au changement de rôle). Rien ne change à l'écran : <b>C27.3</b> (Pyromane), <b>C27.4</b> (panneau du rôle), <b>C27.5</b> (Caméléon), <b>C27.6</b> (Ingénieur), <b>C27.7</b> (contours des cibles), <b>C27.8</b> (boutons, flèche du Ninja, table de MIRA HQ, bouton d'urgence, jumelles)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.19</td><td><b>D63</b> (l'imposteur volé ne sabote plus une fois mort), <b>D64</b> (aucun contour de bouclier resté de la partie d'avant)</td></tr>
@@ -816,6 +830,8 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C12.6</span><span class="etat ok">Validé 9/12</span> Caméléon : tous visibles quand la partie commence, puis à la sortie d'une réunion ; les 3 s d'immobilité ne comptent qu'à partir de là. Les joueurs de test sont maintenant replacés autour du bouton à chaque réunion, comme de vrais joueurs. (En 0.1.4 et 0.1.5, ils étaient encore effacés dès le départ.)</li>
   <li><span class="ref">C12.7</span><span class="etat change">Nouveau en 0.1.12</span> Départage, même essai que C12.4.
     <span class="verif">quand le Départage tranche l'égalité, le texte de l'éjection finit par « (Départage) » ; rien de plus sans égalité, ou quand ce n'est pas lui qui tranche.</span></li>
+  <li><span class="ref">C12.8</span><span class="etat change">Modifié en 0.1.22</span> Appât (délai min 10, max 10), l'hôte imposteur. Tuez un joueur de test Appât, puis aussitôt <span class="btn">Rôle</span> → Vautour et <span class="btn">Manger</span> le corps.
+    <span class="verif">aucune réunion à la fin des 10 s. Journal : « Appât : fin du délai de 10 s, pas de signalement : le Vautour a mangé le corps pendant le délai ». Contre-essai : le même meurtre sans manger, la réunion part à 10 s.</span></li>
 </ul>
 </div>
 <div>
@@ -1043,6 +1059,15 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
 </div>
 </div>
 
+<h3><span class="id">C29</span>Journal de partie</h3>
+<p class="petit">Depuis la 0.1.22, dans les deux éditions, chez l'hôte seulement. Rien ne se voit en jeu : tout se lit après la partie, dans <code>BepInEx\config\ProjetMogus-games</code> (un fichier par partie, une ligne par évènement, en anglais). Envoyez le fichier avec vos journaux.</p>
+<ul class="cases">
+  <li class="fait"><span class="ref">C29.1</span><span class="etat ok">Validé 27/12</span> <span class="etat change">Nouveau en 0.1.22</span> Une partie locale avec des joueurs de test : un meurtre, un passage par les évents, les caméras, puis <span class="btn">Fin</span>.
+    <span class="verif">un fichier <code>&lt;date&gt;_&lt;heure&gt;_&lt;carte&gt;.jsonl</code> apparaît ; il se termine par les lignes <code>end</code> et <code>winners</code> ; aucune ligne <code>error</code>. Journal du mod : « Journal de partie : ouvert pour … joueur(s) » puis « Journal de partie : fermé (partie terminée) ».</span></li>
+  <li><span class="ref">C29.2</span><span class="etat change">Nouveau en 0.1.22</span> Une partie locale, l'hôte équipier puis imposteur avec <span class="btn">Rôle</span> : une tâche faite, la table d'administration, un sabotage réparé, des portes fermées, un corps signalé, un vote, puis <span class="btn">Fin</span>.
+    <span class="verif">le fichier contient les lignes <code>task</code>, <code>sabotage_start</code> et <code>sabotage_end</code>, <code>doors_closed</code>, <code>meeting</code>, <code>vote</code>, <code>ejection</code>, et des lignes <code>fact</code> pour la tâche et la table ouvertes ; aucune ligne <code>error</code>.</span></li>
+</ul>
+
 <!-- ============ D : À PLUSIEURS ============ -->
 <h2 style="break-before: page">D. Tests à plusieurs (en ligne)</h2>
 <p>Ce qui ne se teste pas seul : ce que voient les autres joueurs. L'hôte charge le preset <b>Essais-groupe</b> (onglet Presets). Tout le monde doit avoir la même version du mod.
@@ -1144,6 +1169,12 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
     <span class="verif">la barre de tâches se remplit sans les tâches de l'équipier amoureux, et l'équipage gagne aux tâches dès que les autres ont fini, morts compris. Journal de chacun, au début de la partie : « Amoureux : tâches (annonce du couple) : … sortent du décompte de l'équipage ».</span></li>
   <li><span class="ref">D66</span><span class="etat corrige">Corrigé en 0.1.21</span> <b>Amoureux : les tâches recomptent à la mort de l'un des deux.</b> Mêmes réglages. L'imposteur amoureux est tué ou éjecté, ou l'un des deux quitte la partie, avant que les autres équipiers aient fini.
     <span class="verif">la barre de tâches redescend aussitôt : son total reprend les tâches de l'équipier amoureux. L'équipage ne gagne aux tâches que quand lui aussi a fini. Journal : « Amoureux : tâches (mort de …) : le couple n'est plus vivant au complet … recomptent pour l'équipage ».</span></li>
+  <li><span class="ref">D67</span><span class="etat change">Nouveau en 0.1.22</span> <b>Journal de partie de l'hôte.</b> Une soirée ordinaire. À la fin, l'hôte envoie le dossier <code>BepInEx\config\ProjetMogus-games</code> avec ses journaux.
+    <span class="verif">un fichier par partie, fini par <code>end</code> et <code>winners</code>, sans ligne <code>error</code> ; les morts, les votes, les sabotages et les gagnants sont ceux de la soirée. Personne ne remarque rien en jeu : ni ralentissement, ni déconnexion.</span></li>
+  <li><span class="ref">D68</span><span class="etat change">Nouveau en 0.1.22</span> <b>Faits des joueurs.</b> <span class="opt">Journal de partie : faits des joueurs</span> coché (par défaut). Chacun ouvre au moins une tâche ou une console (administration, signes vitaux, caméras) ; un imposteur ferme des portes.
+    <span class="verif">dans le fichier de l'hôte, une ligne <code>fact</code> de sorte <code>reporting</code> par joueur au début de chaque partie, téléphones compris, puis ses lignes <code>task_opened</code>, <code>window_opened</code> ou <code>doors_closed</code>. Réglage décoché par l'hôte : plus aucune ligne <code>fact</code> des autres joueurs.</span></li>
+  <li><span class="ref">D69</span><span class="etat change">Modifié en 0.1.22</span> <b>Appât mangé par le Vautour.</b> Un Appât est tué ; le Vautour mange le corps avant la fin du délai de signalement.
+    <span class="verif">aucune réunion ne part, et le tueur n'est pas désigné. Journal du tueur : « Appât : fin du délai de … s, pas de signalement : le Vautour a mangé le corps pendant le délai ».</span></li>
 </ul>
 
 <!-- ============ E : SIGNALER ============ -->
@@ -1200,7 +1231,7 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
 <h3>Classement au 27 décembre 2026</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 26 décembre</span></td><td>216</td><td>62 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">576</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 27 décembre</span></td><td>217</td><td>62 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">577</td></tr>
   <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre</span></td><td>91</td><td>27 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">256</td></tr>
   <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19, 25 et 26 décembre</span></td><td>63</td><td>23 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">197</td></tr>
   <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre</span></td><td>33</td><td>21 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">150</td></tr>
@@ -1209,8 +1240,8 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
   <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">25 et 26 décembre, sur Android</span></td><td>0</td><td>3<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">20</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>320 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
-Il reste <b>78 vérifications</b> à faire dans la version {VERSION}, <b>dont 33 seul</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>321 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
+Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, <b>dont 35 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -1261,8 +1292,9 @@ Il reste <b>78 vérifications</b> à faire dans la version {VERSION}, <b>dont 33
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 + 5 = 576 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 + 5 + 1 = 577 points</b>
 <ul>
+  <li><b>27 décembre au soir</b> (version 0.1.22, avant sa publication) : 1 point. Test (1) : C29.1, le journal de partie d'une partie locale, à 21 h 25.</li>
   <li><b>26 décembre au soir</b> (version 0.1.20) : 5 points. Bug (1) : avec un couple d'Amoureux fait d'un imposteur et d'un équipier, l'équipage ne pouvait plus gagner aux tâches (D65), corrigé en 0.1.21. Trouvé par Dederlys seul, pendant une soirée de jeu ouverte pour la première fois à d'autres joueurs que les testeurs : elle ne compte pour personne d'autre. Non comptés : une ligne d'erreur de trop sur les profils de réglages et une erreur de MiraAPI à l'arrivée au salon, sans effet en jeu, relevées par Claude dans le journal.</li>
   <li><b>Parties du 26 décembre</b> (version 0.1.18) : 10 points, voir plus haut.</li>
   <li><b>26 décembre, après la 0.1.19</b> : 5 points. Bug (1) : le contour d'un bouton de rôle restait sur sa cible après la mort (C27.1), corrigé en 0.1.20. Non comptés : ce que Claude a trouvé en relisant le code à la demande de Dederlys (C27.3 à C27.8, suites d'une erreur interne).</li>

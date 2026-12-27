@@ -14,6 +14,9 @@ public enum BaitReportDecision
     /// <summary>Une réunion a déjà commencé : rien à signaler.</summary>
     MeetingStarted,
 
+    /// <summary>Le Vautour a mangé le corps pendant le délai : il n'y a plus de corps à signaler.</summary>
+    BodyEaten,
+
     /// <summary>La partie est finie.</summary>
     GameOver,
 }
@@ -21,6 +24,8 @@ public enum BaitReportDecision
 /// <summary>
 /// Règles de l'Appât, d'après Better Other Roles (voir docs/regles-roles-bor.md) : quand il
 /// est tué, son tueur signale lui-même le corps après un délai tiré entre deux bornes.
+/// Écart voulu avec le mod d'origine : un corps mangé par le Vautour pendant le délai n'est
+/// pas signalé (demande de l'utilisateur, 27 décembre 2026).
 /// Logique pure, sans dépendance au jeu : testée par tests/ProjetMogus.Tests.
 /// </summary>
 public static class BaitRule
@@ -46,11 +51,16 @@ public static class BaitRule
         return min == max ? max : Math.Clamp(pick(min, max), min, max);
     }
 
-    /// <summary>Décision prise à la fin du délai.</summary>
-    public static BaitReportDecision Decide(bool killerIsAlive, bool meetingStarted, bool gameOver)
+    /// <summary>
+    /// Décision prise à la fin du délai. Un corps mangé par le Vautour pendant le délai annule le
+    /// signalement : dans le mod d'origine il partait quand même, sur un corps disparu, et le
+    /// tueur était désigné sans que personne ait rien trouvé (vu deux fois en jeu).
+    /// </summary>
+    public static BaitReportDecision Decide(bool killerIsAlive, bool meetingStarted, bool gameOver, bool bodyEaten)
     {
         if (gameOver) return BaitReportDecision.GameOver;
         if (meetingStarted) return BaitReportDecision.MeetingStarted;
+        if (bodyEaten) return BaitReportDecision.BodyEaten;
         return killerIsAlive ? BaitReportDecision.Report : BaitReportDecision.KillerDead;
     }
 
@@ -60,6 +70,7 @@ public static class BaitRule
         BaitReportDecision.Report => "le tueur signale le corps",
         BaitReportDecision.KillerDead => "pas de signalement : le tueur est mort entre-temps",
         BaitReportDecision.MeetingStarted => "pas de signalement : une réunion a déjà commencé",
+        BaitReportDecision.BodyEaten => "pas de signalement : le Vautour a mangé le corps pendant le délai",
         _ => "pas de signalement : la partie est finie",
     };
 }

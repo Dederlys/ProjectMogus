@@ -29,6 +29,7 @@
     <string name="ProjetMogus.Surprise.NobodyLeft">No survivors</string>
     <string name="ProjetMogus.Misc.HideDeadPets">Hide dead players' pets from the living</string>
     <string name="ProjetMogus.Misc.GhostZoom">Ghost zoom out (crewmates and neutrals)</string>
+    <string name="ProjetMogus.Misc.JournalFacts">Game journal: player facts</string>
     <string name="ProjetMogus.GhostZoom.Out">Zoom out</string>
     <string name="ProjetMogus.GhostZoom.In">Zoom in</string>
     <string name="ProjetMogus.Misc.FirstShield">Start-of-game shield</string>
@@ -248,7 +249,7 @@
     <!-- Modifiers: Bait -->
     <string name="ProjetMogus.Modifier.Bait">Bait</string>
     <string name="ProjetMogus.Modifier.Bait.Med">If you are killed, your killer reports your body right away.</string>
-    <string name="ProjetMogus.Modifier.Bait.Wiki">The Bait is a modifier: it comes on top of the player's role, whatever their team. When the Bait is killed, the killer reports the body themselves, at once or after a short delay, and a meeting starts. The host sets the number of Baits, their chance, the report delay and the flash that warns the killer. A death by the Bomber's bomb does not trigger the Bait: nobody reports the body.</string>
+    <string name="ProjetMogus.Modifier.Bait.Wiki">The Bait is a modifier: it comes on top of the player's role, whatever their team. When the Bait is killed, the killer reports the body themselves, at once or after a short delay, and a meeting starts. The host sets the number of Baits, their chance, the report delay and the flash that warns the killer. A death by the Bomber's bomb does not trigger the Bait: nobody reports the body. If the Vulture eats the body before the report, the killer reports nothing.</string>
     <string name="ProjetMogus.Modifier.Bait.Amount">Number of Baits</string>
     <string name="ProjetMogus.Modifier.Bait.Chance">Bait chance</string>
     <string name="ProjetMogus.Modifier.Bait.DelayMin">Report delay: minimum</string>

@@ -21,7 +21,7 @@ namespace ProjetMogus.Features.Roles.Lovers;
 [HarmonyPatch]
 public static class LoversChat
 {
-    private const string Mark = "♥ ";
+    internal const string Mark = "♥ ";
 
     // Vrai tant que c'est nous qui montrons la discussion (le jeu la cache aux vivants en manche).
     private static bool _shown;
@@ -107,6 +107,8 @@ public static class LoversChat
                 ProjetMogusPlugin.Logger.LogWarning($"Amoureux : message du joueur {sender.PlayerId} ignoré (pas un amoureux vivant).");
                 return;
             }
+
+            ProjetMogus.Journal.GameJournal.Action("lovers_message", sender, null, ("length", clean.Length));
 
             var quickOnly = DataManager.Settings.Multiplayer.ChatMode == QuickChatModes.QuickChatOnly;
             if (!LoversRules.ReadsMessage(sender.PlayerId == local.PlayerId, LoversState.IsLover(local.PlayerId), local.Data.IsDead, quickOnly, quickChat)) return;

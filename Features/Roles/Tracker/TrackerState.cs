@@ -37,6 +37,7 @@ public static class TrackerState
     public static void Track(PlayerControl target)
     {
         _tracked = target.PlayerId;
+        ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.TrackerTrack, target.PlayerId);
         _sinceUpdate = float.MaxValue;
         ProjetMogusPlugin.Logger.LogInfo(
             $"Traqueur : {NameOf(target)} est suivi ; flèche mise à jour toutes les {Options.Interval:0} s" +

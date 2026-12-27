@@ -102,6 +102,7 @@ public static class PortalState
             }
 
             Portals.Add((position, null, null));
+            ProjetMogus.Journal.GameJournal.Action("portal_placed", maker, null, ("x", position.x), ("y", position.y));
             _labels = null;
             // Paire posée : l'interface est rafraîchie pour retirer le bouton « Portail ».
             if (!PortalRules.CanStillPlace(Portals.Count)) _refreshHud = true;
@@ -120,6 +121,7 @@ public static class PortalState
     public static void RpcPortalUse(this PlayerControl traveller, byte destination)
     {
         Journal.Add((traveller.PlayerId, Time.time));
+        ProjetMogus.Journal.GameJournal.Action("portal_used", traveller, null, ("destination", destination));
         ProjetMogusPlugin.Logger.LogInfo($"Faiseur de portails : {NameOf(traveller.PlayerId)} passe par les portails, arrivée au portail {destination + 1}.");
     }
 
@@ -277,7 +279,8 @@ public static class PortalState
         return Texts.Get(TextKeys.PortalPlace);
     }
 
-    private static (int Room, bool Nearby)? RoomOf(Vector2 position)
+    /// <summary>Salle où se trouve ce point, ou la plus proche ; sert aussi au journal de partie.</summary>
+    internal static (int Room, bool Nearby)? RoomOf(Vector2 position)
     {
         var ship = ShipStatus.Instance;
         if (ship == null || ship.AllRooms == null) return null;
@@ -483,6 +486,7 @@ public static class PortalState
                 {
                     var lines = new List<string>();
                     foreach (var (player, time) in Journal) lines.Add(Describe(player, Time.time - time));
+                    ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.PortalLog, null, (byte)System.Math.Min(lines.Count, byte.MaxValue));
                     ProjetMogusPlugin.Logger.LogInfo(
                         $"Faiseur de portails : {lines.Count} passage(s) écrit(s) dans sa discussion (pseudo caché : {Options.LogOnlyColor}, heure : {Options.LogTime}).");
                     Coroutines.Start(CoWrite(lines));

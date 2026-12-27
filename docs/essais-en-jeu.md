@@ -20,6 +20,9 @@ Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueur
 
 ### À faire en premier
 
+- [x] **Journal de partie : le fichier d'une partie locale (C29.1, validé le 27 décembre)** (version 0.1.22). Partie locale sur The Skeld, hôte Croque-mort : un meurtre, le corps traîné par les évents, les caméras, puis « Fin ». Fichier `BepInEx\config\ProjetMogus-games\2026-12-27_21-25-37_Skeld.jsonl` : 71 lignes toutes lisibles, `game`, `players`, `start`, `map`, `round`, `death`, `action`, `vent`, `system`, `fact` (`reporting`, `window_opened` et `window_closed` pour les caméras), 50 lignes de positions, `end`, `winners` ; aucune ligne `error`.
+- [ ] **Journal de partie : réunion, votes, sabotage, portes, tâches (C29.2)** (version 0.1.22). Partie locale, hôte équipier puis imposteur avec « Rôle » : faire une tâche, ouvrir la table d'administration, saboter et réparer, fermer des portes, signaler un corps, voter, puis « Fin ».
+  Regarder dans le fichier : `task`, `sabotage_start` et `sabotage_end` (avec le bon auteur), `doors_closed`, `meeting`, `meeting_open`, `vote`, `votes`, `ejection`, `meeting_end`, une nouvelle ligne `round` ; `fact` de sortes `task_opened`, `task_closed`, `window_opened` (`admin`) ; aucune ligne `error`.
 - [ ] **Amoureux : tâches du couple avec un imposteur, au journal (C28.1)** (version 0.1.21 ; rien à voir à l'écran en partie seule : les joueurs de test n'ont pas de tâches). « Rôle de l'hôte » sur Imposteur, « L'hôte est l'un des Amoureux » coché : l'hôte est l'imposteur du couple, son partenaire un joueur de test équipier.
   Journal, à l'annonce du couple : « Amoureux : tâches (annonce du couple) : le couple compte un imposteur et les deux sont vivants ; les tâches de … sortent du décompte de l'équipage ». Puis, avec le bouton « Rôle », passer Équipier : dans la demi-seconde, « Amoureux : tâches (contrôle régulier) : le couple ne compte plus d'imposteur … recomptent ».
 - [ ] **Profils : plus de fausse alerte (C28.2)** (version 0.1.21). Ouvrir les réglages de la partie dans le salon. Journal : plus de ligne d'erreur « Profils : bouton « SaveButton » de MiraAPI introuvable » ; sur la page du mod, onglet des profils, le bouton « Enregistrer dans le profil actif » est toujours là.
@@ -426,6 +429,7 @@ Réglages : « Chance d'un Appât » 100 %, « Nombre d'Appâts » 15 ; « Rôle
 - [ ] (délai 0 et éclair orange validés le 17 décembre ; reste le réglage décoché) Délai 0 : signalement immédiat ; éclair orange puis écran normal ; « Prévenir le tueur par un éclair » décoché : pas d'éclair.
 - [x] (sans repère, validé le 17 décembre) Hôte Shérif, joueur de test n° 1 forcé en Imposteur : tirer sur lui, l'hôte signale aussi.
 - [ ] Où est rangé le groupe « Appât » ; texte du modificateur chez l'hôte Appât ; page de l'encyclopédie.
+- [ ] (C12.8, modifié en 0.1.22) **Corps mangé par le Vautour pendant le délai : pas de signalement.** Délai minimum et maximum sur 10 s. Tuer un joueur de test, puis aussitôt « Rôle » → Vautour et « Manger » le corps. Regarder : aucune réunion à la fin des 10 s. Journal : « Vautour : le corps mangé est celui d'un Appât… » puis « Appât : fin du délai de 10 s, pas de signalement : le Vautour a mangé le corps pendant le délai ». Contre-essai : même meurtre sans manger, la réunion part à 10 s. À revoir à plusieurs (tueur et Vautour différents).
 
 ### Maire
 
@@ -545,6 +549,11 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 ### À faire en premier
 
+- [ ] (D67, nouveau en 0.1.22) **Journal de partie de l'hôte.** Une soirée ordinaire ; l'hôte garde le dossier `BepInEx\config\ProjetMogus-games`.
+  Regarder : un fichier par partie, fini par `end` et `winners`, sans ligne `error` ; morts, votes, sabotages (auteur compris) et gagnants conformes à la soirée ; `vent`, `move` et `chat` pour les autres joueurs ; personne ne remarque rien en jeu.
+- [ ] (D68, nouveau en 0.1.22) **Faits des joueurs.** Réglage « Journal de partie : faits des joueurs » coché. Chacun ouvre une tâche ou une console, un imposteur ferme des portes.
+  Regarder : une ligne `fact` de sorte `reporting` par joueur à chaque partie, Android compris ; `task_opened`, `window_opened`, `doors_closed` avec le bon joueur ; aucune ligne `error` d'évènement `fact_unreadable` ; réglage décoché : plus de `fact` des autres joueurs.
+- [ ] (D69, modifié en 0.1.22) **Appât mangé par le Vautour.** Un Appât est tué, le Vautour mange le corps avant la fin du délai : aucune réunion, le tueur n'est pas désigné.
 - [ ] (D65, corrigé en 0.1.21) **Amoureux : tâches du couple avec un imposteur.** « Chance d'avoir un couple » et « Chance qu'un amoureux soit imposteur » à 100 %, « Les deux amoureux meurent ensemble » décoché. Les équipiers finissent leurs tâches, sauf l'équipier amoureux, qui n'en fait aucune.
   Regarder : la barre de tâches se remplit sans les siennes, et l'équipage gagne aux tâches dès que les autres ont fini (les morts comptent). Journal de chacun : « Amoureux : tâches (annonce du couple) : … sortent du décompte de l'équipage ». Vu deux fois en défaut le 26 décembre (parties de 22 h 06 et de 23 h 46, 0.1.20).
 - [ ] (D66, corrigé en 0.1.21) **Amoureux : les tâches recomptent à la mort de l'un des deux.** Mêmes réglages. L'imposteur amoureux est tué ou éjecté (ou l'un des deux quitte la partie) avant que les autres aient fini.

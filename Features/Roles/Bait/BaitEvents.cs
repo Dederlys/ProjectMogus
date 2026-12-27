@@ -5,6 +5,7 @@ using MiraAPI.Events.Vanilla.Gameplay;
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
 using ProjetMogus.Features.Roles.Bomber;
+using ProjetMogus.Features.Roles.Vulture;
 using ProjetMogus.Ui;
 using Reactor.Utilities;
 using UnityEngine;
@@ -15,7 +16,8 @@ namespace ProjetMogus.Features.Roles.Bait;
 /// Applique l'Appât : après chaque meurtre, que MiraAPI annonce chez tous les joueurs
 /// (<see cref="AfterMurderEvent"/>, bouton Tuer du jeu comme meurtres des rôles du mod), le jeu
 /// du tueur attend le délai puis signale le corps à sa place. Les autres joueurs ne font rien :
-/// le signalement leur arrive comme n'importe quelle réunion.
+/// le signalement leur arrive comme n'importe quelle réunion. Si le Vautour mange le corps
+/// pendant le délai, le tueur ne signale rien.
 /// </summary>
 [RegisterEventContainer]
 public static class BaitEvents
@@ -80,7 +82,9 @@ public static class BaitEvents
             var gameOver = ShipStatus.Instance == null || killer == null || bait == null
                 || (AmongUsClient.Instance != null && AmongUsClient.Instance.IsGameOver);
             var killerIsAlive = killer != null && killer.Data != null && !killer.Data.IsDead;
-            var decision = BaitRule.Decide(killerIsAlive, MeetingHud.Instance != null, gameOver);
+            // Le repas du Vautour est annoncé à tous les joueurs : le jeu du tueur le connaît.
+            var bodyEaten = bait != null && VultureState.HasEaten(bait.PlayerId);
+            var decision = BaitRule.Decide(killerIsAlive, MeetingHud.Instance != null, gameOver, bodyEaten);
             ProjetMogusPlugin.Logger.LogInfo($"Appât : fin du délai de {delay} s, {BaitRule.Explain(decision)}.");
 
             if (decision == BaitReportDecision.Report) killer!.CmdReportDeadBody(bait!);

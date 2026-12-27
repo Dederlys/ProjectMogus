@@ -67,5 +67,7 @@ public static class RoleMemory
         if (targetPlayer == null || RoleManager.IsGhostRole(roleType)) return;
 
         AliveRoles[targetPlayer.PlayerId] = roleType;
+        // Journal de partie (hôte seul, partie en cours) : Voleur, Adjoint promu, rôle rendu…
+        Journal.GameJournal.RoleSet(targetPlayer.PlayerId, roleType);
     }
 }

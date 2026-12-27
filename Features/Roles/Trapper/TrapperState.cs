@@ -95,6 +95,7 @@ public static class TrapperState
             }
 
             var trap = new Trap(_nextId++, position, Time.time);
+            ProjetMogus.Journal.GameJournal.Action("trap_placed", trapper, null, ("x", position.x), ("y", position.y));
             Traps.Add(trap);
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Trappeur : piège n° {trap.Id + 1} posé par {NameOf(trapper.PlayerId)} en ({position.x:0.0} ; {position.y:0.0}) ; " +
@@ -121,6 +122,7 @@ public static class TrapperState
             if (trap == null || trap.Caught.Contains(caught.PlayerId)) return;
 
             trap.Caught.Add(caught.PlayerId);
+            ProjetMogus.Journal.GameJournal.Action("trap_triggered", caught, null, ("trap", trapId));
             var needed = (int)Options.TriggersToReveal;
             var revealed = TrapperRules.IsRevealed(trap.Caught.Count, needed);
             var newly = revealed && !trap.Revealed;
@@ -321,6 +323,7 @@ public static class TrapperState
         var text = Texts.Format(TextKeys.TrapperReport, ("%number%", (trap.Id + 1).ToString()), ("%list%", string.Join(", ", items)));
         ProjetMogusPlugin.Logger.LogInfo(
             $"Trappeur : rapport du piège n° {trap.Id + 1} (réglage « {kind} », {trap.Caught.Count} joueur(s), ordre mélangé) écrit dans sa discussion : {text}");
+        ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.TrapperList, null, (byte)trap.Id);
         return text;
     }
 

@@ -49,6 +49,7 @@ Règles :
 - À la fin du délai, c'est le tueur qui signale le corps (`PlayerControlPatch.cs` 989-1010).
 - Pas de surbrillance d'évent trouvée (recherche presque complète).
 - Pièges : la liste d'attente est vidée au début de toute réunion ; pas réservé à l'équipage, un imposteur peut l'avoir (`Patches/RoleAssignmentPatch.cs` 559-584) ; tout tueur le déclenche, Shérif compris.
+- Corps mangé ou nettoyé pendant le délai (relu le 27 décembre 2026) : le signalement part quand même. `RPCProcedure.cleanBody` (`RPC.cs` 479, repas du Vautour et nettoyage du Nettoyeur) détruit le corps sans toucher à `Bait.active`, et `baitUpdate` (`PlayerControlPatch.cs` 989-1010) envoie le signalement à la fin du délai sans vérifier que le corps existe. **Écart voulu chez nous** (demande de l'utilisateur du 27 décembre) : un corps mangé par le Vautour n'est plus signalé (`BaitRule.Decide`, `VultureState.HasEaten`).
 
 ## Ninja — imposteur
 

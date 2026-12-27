@@ -591,6 +591,7 @@ public static partial class FungleBinoculars
         try
         {
             Viewers[viewer.PlayerId] = new BinocularView(x, y, halfWidth, halfHeight);
+            ProjetMogus.Journal.GameJournal.Action("binoculars_start", viewer);
             _knownHalf = (halfWidth, halfHeight);
             _shared = new Vector2(x, y);
             ProjetMogusPlugin.Logger.LogInfo($"Jumelles : {NameOf(viewer.PlayerId)} regarde, zone vue {Viewers[viewer.PlayerId]}.");
@@ -619,6 +620,7 @@ public static partial class FungleBinoculars
         {
             var id = viewer.PlayerId;
             Viewers.Remove(id);
+            ProjetMogus.Journal.GameJournal.Action("binoculars_end", viewer);
 
             // Un joueur éjecté (remplacé entre-temps) ne déplace pas la vue du nouvel occupant.
             var keeps = hasPosition && (_occupantKnown == id || _occupantKnown == BinocularArbiter.Nobody || !Settings.BinocularsOneAtATime);
@@ -656,6 +658,7 @@ public static partial class FungleBinoculars
             if (!FromHost(host)) return;
 
             Viewers.Remove(occupant);
+            ProjetMogus.Journal.GameJournal.Action("binoculars_ejected", occupant, requester);
             _occupantKnown = requester;
             ClearWait();
 
@@ -716,6 +719,7 @@ public static partial class FungleBinoculars
         if (!FromHost(host)) return;
 
         Viewers.Remove(player);
+        ProjetMogus.Journal.GameJournal.Action("binoculars_freed", player, null, ("reason", ((BinocularEndReason)reason).ToString()));
         if (_occupantKnown == player) _occupantKnown = BinocularArbiter.Nobody;
         if (hasPosition) _shared = new Vector2(x, y);
         if (_waitOccupant == player || _waitRequester == player) ClearWait();

@@ -266,6 +266,7 @@ public static class SwapperState
         }
 
         _swapper = swapper.PlayerId;
+        ProjetMogus.Journal.GameJournal.Action("swap_chosen", swapper, null, ("first", first), ("second", second));
         _first = first;
         _second = second;
         _spent++;
@@ -332,6 +333,7 @@ public static class SwapperState
         {
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Échangeur : échange de {NameOf(first)} et {NameOf(second)} (confirmé par {NameOf(swapperId)}) appliqué au décompte.");
+                ProjetMogus.Journal.GameJournal.Action("swap_applied", swapperId, null, ("first", first), ("second", second));
 
             var meeting = MeetingHud.Instance;
             if (meeting == null) return;

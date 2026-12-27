@@ -47,12 +47,15 @@ public sealed class EngineerRepairButton : CustomActionButton
 
         var sabotages = ActiveSabotages();
         var done = new List<string>();
+        // Pour le journal de partie : les sabotages réparés, un bit chacun.
+        byte repaired = 0;
         foreach (var sabotage in sabotages)
         {
             try
             {
                 Repair(ship, sabotage);
                 done.Add(sabotage.ToString());
+                repaired = ProjetMogus.Journal.JournalFactRules.WithRepair(repaired, (int)sabotage);
             }
             catch (Exception exception)
             {
@@ -60,6 +63,7 @@ public sealed class EngineerRepairButton : CustomActionButton
             }
         }
 
+        ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.EngineerRepair, null, repaired);
         // Le compteur affiché par MiraAPI baisse après ce clic.
         ProjetMogusPlugin.Logger.LogInfo(
             $"Ingénieur : réparation à distance de {(done.Count > 0 ? string.Join(", ", done) : "rien")} ; " +

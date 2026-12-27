@@ -120,6 +120,7 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>, IOwnFirstCo
             if (target == null || target.Data == null) return;
 
             _marked = target;
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.NinjaMark, target.PlayerId);
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Ninja : {NameOf(target)} est marqué ; assassinat possible dans {NinjaRules.StrikeDelay:0} s.");
             return;
@@ -140,6 +141,7 @@ public sealed class NinjaButton : CustomActionButton<PlayerControl>, IOwnFirstCo
         var strike = NinjaRules.Strike(
             marked.Data != null && !marked.Data.IsDead,
             Medic.MedicShield.Protected == marked.PlayerId);
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.NinjaStrike, marked.PlayerId, (byte)strike);
         ProjetMogusPlugin.Logger.LogInfo($"Ninja : assassinat de {NameOf(marked)} : {NinjaRules.Explain(strike)}.");
         if (strike == NinjaStrike.TargetGone) return;
 

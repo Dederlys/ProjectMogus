@@ -147,23 +147,30 @@ public static class DetectiveState
             var report = DetectiveRules.ReportOf(seconds, Options.ReportNameTime, Options.ReportColorTime);
             var killer = GameData.Instance != null ? GameData.Instance.GetPlayerById(kill.Killer) : null;
             string text;
+            // Pour le journal de partie : ce que le rapport apprend, sans la phrase traduite.
+            byte learned;
             if (report == DetectiveReport.KillerName && killer != null)
             {
                 text = Texts.Format(TextKeys.DetectiveReportName, ("%name%", killer.PlayerName));
+                learned = ProjetMogus.Journal.JournalFactRules.LearnedKiller;
             }
             else if (report != DetectiveReport.TooOld && killer != null)
             {
                 var colorId = killer.DefaultOutfit.ColorId;
                 Color32 color = colorId >= 0 && colorId < Palette.PlayerColors.Length ? Palette.PlayerColors[colorId] : new Color32(0, 0, 0, 255);
-                text = Texts.Get(NinjaRules.IsLightColor(color.r, color.g, color.b) ? TextKeys.DetectiveReportLight : TextKeys.DetectiveReportDark);
+                var light = NinjaRules.IsLightColor(color.r, color.g, color.b);
+                text = Texts.Get(light ? TextKeys.DetectiveReportLight : TextKeys.DetectiveReportDark);
+                learned = light ? ProjetMogus.Journal.JournalFactRules.LearnedLightColor : ProjetMogus.Journal.JournalFactRules.LearnedDarkColor;
             }
             else
             {
                 text = Texts.Get(TextKeys.DetectiveReportOld);
+                learned = ProjetMogus.Journal.JournalFactRules.LearnedNothing;
             }
 
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Détective : corps de {target.PlayerName} signalé {seconds:0} s après le meurtre (nom sous {Options.ReportNameTime:0.#} s, couleur sous {Options.ReportColorTime:0.#} s) : rapport « {report} » écrit dans sa discussion.");
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.DetectiveReport, target.PlayerId, learned);
             Coroutines.Start(CoReport(text));
         }
         catch (Exception exception)

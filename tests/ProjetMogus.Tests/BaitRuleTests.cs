@@ -15,6 +15,7 @@ public static class BaitRuleTests
         tests.Add(("Appât : minimum plus grand que le maximum ramené au maximum", MinAboveMax));
         tests.Add(("Appât : bornes égales ou nulles, pas de tirage", NoDrawWhenBoundsMatch));
         tests.Add(("Appât : à la fin du délai, le tueur vivant signale le corps", DecisionAtTheEnd));
+        tests.Add(("Appât : un corps mangé par le Vautour pendant le délai n'est pas signalé", NotWhenBodyEaten));
         tests.Add(("Appât : avec le tirage du mod, les délais varient et couvrent toutes les valeurs entre les bornes", RealDrawVaries));
     }
 
@@ -72,9 +73,19 @@ public static class BaitRuleTests
 
     private static void DecisionAtTheEnd()
     {
-        Check.Equal(BaitReportDecision.Report, BaitRule.Decide(killerIsAlive: true, meetingStarted: false, gameOver: false), "Cas normal");
-        Check.Equal(BaitReportDecision.KillerDead, BaitRule.Decide(killerIsAlive: false, meetingStarted: false, gameOver: false), "Tueur mort entre-temps");
-        Check.Equal(BaitReportDecision.MeetingStarted, BaitRule.Decide(killerIsAlive: true, meetingStarted: true, gameOver: false), "Réunion déjà commencée");
-        Check.Equal(BaitReportDecision.GameOver, BaitRule.Decide(killerIsAlive: true, meetingStarted: true, gameOver: true), "Partie finie : passe avant tout");
+        Check.Equal(BaitReportDecision.Report, BaitRule.Decide(killerIsAlive: true, meetingStarted: false, gameOver: false, bodyEaten: false), "Cas normal");
+        Check.Equal(BaitReportDecision.KillerDead, BaitRule.Decide(killerIsAlive: false, meetingStarted: false, gameOver: false, bodyEaten: false), "Tueur mort entre-temps");
+        Check.Equal(BaitReportDecision.MeetingStarted, BaitRule.Decide(killerIsAlive: true, meetingStarted: true, gameOver: false, bodyEaten: false), "Réunion déjà commencée");
+        Check.Equal(BaitReportDecision.GameOver, BaitRule.Decide(killerIsAlive: true, meetingStarted: true, gameOver: true, bodyEaten: false), "Partie finie : passe avant tout");
+    }
+
+    // Demande de l'utilisateur (27 décembre 2026) : sans corps, le tueur était désigné sans défense possible.
+    private static void NotWhenBodyEaten()
+    {
+        Check.Equal(BaitReportDecision.BodyEaten, BaitRule.Decide(killerIsAlive: true, meetingStarted: false, gameOver: false, bodyEaten: true), "Corps mangé, tueur vivant");
+        Check.Equal(BaitReportDecision.BodyEaten, BaitRule.Decide(killerIsAlive: false, meetingStarted: false, gameOver: false, bodyEaten: true), "Corps mangé, tueur mort entre-temps");
+        Check.Equal(BaitReportDecision.MeetingStarted, BaitRule.Decide(killerIsAlive: true, meetingStarted: true, gameOver: false, bodyEaten: true), "Réunion déjà commencée : passe avant");
+        Check.Equal(BaitReportDecision.GameOver, BaitRule.Decide(killerIsAlive: true, meetingStarted: false, gameOver: true, bodyEaten: true), "Partie finie : passe avant tout");
+        Check.True(BaitRule.Explain(BaitReportDecision.BodyEaten).Contains("Vautour"), "Le journal nomme le Vautour");
     }
 }

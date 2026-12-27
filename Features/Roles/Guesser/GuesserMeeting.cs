@@ -276,6 +276,7 @@ public static class GuesserMeeting
 
             ProjetMogusPlugin.Logger.LogInfo(
                 $"{GuesserRules.Label(kind)} : annonce « {entry.Name} » pour {NameOf(targetId)} : {GuesserRules.Explain(outcome)} ; tirs restants : {GuesserRules.ShotsText(ShotsLeft(kind))}.");
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.GuesserGuess, targetId, (byte)outcome, (uint)entry.Role);
             local.RpcGuesserShot(dying.PlayerId, targetId);
         }
         catch (Exception exception)
@@ -292,6 +293,7 @@ public static class GuesserMeeting
         {
             var dying = PlayerById(dyingId);
             if (dying == null || dying.Data == null || dying.Data.IsDead) return;
+            ProjetMogus.Journal.GameJournal.Action("guesser_shot", guesser, targetId, ("dies", dyingId), ("correct", dyingId == targetId));
 
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Devin : {NameOf(guesser.PlayerId)} a visé {NameOf(targetId)} ; " +

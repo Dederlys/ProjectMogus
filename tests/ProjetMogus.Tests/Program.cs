@@ -86,6 +86,8 @@ public static class Program
         RoleLineColorRulesTests.Register(tests);
         VisualsTests.Register(tests);
         EditionsDllTests.Register(tests);
+        GameJournalRulesTests.Register(tests);
+        JournalFactRulesTests.Register(tests);
 
         var failures = 0;
         foreach (var (name, run) in tests)

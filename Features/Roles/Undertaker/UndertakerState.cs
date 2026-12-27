@@ -136,6 +136,7 @@ public static class UndertakerState
 
             _dragger = undertaker.PlayerId;
             _bodyOwner = bodyOwnerId;
+            ProjetMogus.Journal.GameJournal.Action("body_dragged", undertaker, bodyOwnerId);
             _body = found;
             _lastPosition = undertaker.GetTruePosition();
             _direction = null;
@@ -164,6 +165,8 @@ public static class UndertakerState
                     $"Croque-mort : lâcher de {NameOf(undertaker.PlayerId)} ignoré ici : il ne traîne rien chez ce joueur (transport déjà fini par une réunion, une mort ou la disparition du cadavre).");
                 return;
             }
+
+            ProjetMogus.Journal.GameJournal.Action("body_dropped", undertaker, _bodyOwner, ("x", position.x), ("y", position.y));
 
             var owner = _bodyOwner;
             if (_body != null)

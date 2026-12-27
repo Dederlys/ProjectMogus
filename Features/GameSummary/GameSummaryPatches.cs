@@ -72,6 +72,9 @@ public static class GameSummaryPatches
         {
             ProjetMogusPlugin.Logger.LogError($"Résumé de fin de partie non dressé : {exception}");
         }
+
+        // Journal de partie (hôte seul) : la raison de la fin et l'état de chacun, lu ci-dessus.
+        GameJournal.Ended(endGameResult);
     }
 
     private static SummaryLine Describe(NetworkedPlayerInfo info, bool arsonistWon, byte? arsonist)
@@ -143,6 +146,9 @@ public static class GameSummaryPatches
         (int Done, int Total)? shownTasks =
             GameSummaryRules.ShowsTasks(tasksCount, custom is ThiefRole, counted.Total) ? counted : null;
 
+        GameJournal.FinalState(
+            id, roleType, alive, info.Disconnected, final, by, counted.Done, counted.Total, shownTasks.HasValue,
+            ThiefState.WasThief(id), ThiefState.WasRobbed(id), promoted);
         return new SummaryLine(info.PlayerName, alive, roles, modifiers, shownTasks, final.HasValue ? DeathText(final.Value, by) : null);
     }
 
@@ -175,6 +181,9 @@ public static class GameSummaryPatches
     [HarmonyPatch(typeof(EndGameManager), nameof(EndGameManager.SetEverythingUp))]
     public static void AfterEndScreen(EndGameManager __instance)
     {
+        // Journal de partie (hôte seul) : les gagnants sont arrêtés, le fichier est fermé.
+        GameJournal.Winners();
+
         try
         {
             var winText = __instance.WinText;

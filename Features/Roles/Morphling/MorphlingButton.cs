@@ -140,6 +140,7 @@ public sealed class MorphlingButton : CustomActionButton<PlayerControl>
             // personne et MiraAPI ne l'effacerait plus.
             SetOutline(false);
             _sample = target;
+            ProjetMogus.Journal.JournalFacts.Report(ProjetMogus.Journal.FactKind.MorphlingSample, target.PlayerId);
             _clickWasSample = true;
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Morphling : échantillon pris sur {NameOf(target)} (personne d'autre n'en est averti) ; le bouton devient « Morph ».");

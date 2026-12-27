@@ -5,7 +5,9 @@ using HarmonyLib;
 using MiraAPI.GameEnd;
 using MiraAPI.GameOptions;
 using MiraAPI.Hud;
+using MiraAPI.Modifiers;
 using MiraAPI.Utilities.Assets;
+using ProjetMogus.Features.Roles.Bait;
 using ProjetMogus.Features.Roles.Jester;
 using ProjetMogus.Localization;
 using ProjetMogus.Ui;
@@ -69,6 +71,9 @@ public static class VultureState
 {
     private static readonly List<GuideArrow> Arrows = new();
 
+    // Joueurs dont le corps a été mangé dans la partie en cours.
+    private static readonly HashSet<byte> EatenBodies = new();
+
     private static int _eaten;
     private static int _arrowsShown;
     private static bool _failed;
@@ -94,6 +99,12 @@ public static class VultureState
             }
         }
     }
+
+    /// <summary>
+    /// Vrai si le corps de ce joueur a été mangé dans la partie en cours. Lu par l'Appât : un
+    /// corps mangé pendant le délai n'est plus signalé par le tueur.
+    /// </summary>
+    public static bool HasEaten(byte bodyOwnerId) => EatenBodies.Contains(bodyOwnerId);
 
     /// <summary>Corps le plus proche de ce joueur dans ce rayon, ou nul.</summary>
     public static DeadBody? NearestBody(PlayerControl? from, float radius)
@@ -147,6 +158,15 @@ public static class VultureState
                 Coroutines.Start(CoRemoveLater(bodyOwnerId));
             }
 
+            EatenBodies.Add(bodyOwnerId);
+            ProjetMogus.Journal.GameJournal.Action("body_eaten", vulture, bodyOwnerId, ("found", found));
+            var owner = GameData.Instance != null ? GameData.Instance.GetPlayerById(bodyOwnerId) : null;
+            if (owner != null && owner.Object != null && owner.Object.HasModifier<BaitModifier>())
+            {
+                ProjetMogusPlugin.Logger.LogInfo(
+                    $"Vautour : le corps mangé est celui d'un Appât ({NameOf(bodyOwnerId)}) ; si son tueur ne l'a pas encore signalé, il ne le signalera pas.");
+            }
+
             _eaten++;
             var needed = (int)Options.NumberToWin;
             var alive = vulture.Data != null && !vulture.Data.IsDead && VultureRole.Is(vulture.Data);
@@ -176,6 +196,7 @@ public static class VultureState
     public static void AfterShipStart()
     {
         _eaten = 0;
+        EatenBodies.Clear();
         _arrowsShown = 0;
         _failed = false;
         Corpses.Forget();
@@ -188,6 +209,10 @@ public static class VultureState
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     public static void AfterHudUpdate()
     {
+        // Hors partie (salon, écran de fin) : les corps mangés sont oubliés tout de suite, les
+        // numéros de joueur étant redistribués au salon ; même après un abandon de l'affichage.
+        if (ShipStatus.Instance == null && EatenBodies.Count > 0) EatenBodies.Clear();
+
         if (_failed) return;
 
         try

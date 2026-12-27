@@ -24,6 +24,7 @@ public static class NinjaEffects
         {
             var options = OptionGroupSingleton<NinjaOptions>.Instance;
             var light = HasLightColor(ninja);
+            ProjetMogus.Journal.GameJournal.Action("ninja_trace", ninja, null, ("x", position.x), ("y", position.y));
             ProjetMogusPlugin.Logger.LogInfo(
                 $"Ninja : trace posée en ({position.x:0.0} ; {position.y:0.0}), {(light ? "blanche" : "noire")} au départ " +
                 $"(couleur du Ninja {(light ? "claire" : "sombre")}), verte en {options.TraceColorFade:0} s, effacée après {options.TraceDuration:0} s.");
@@ -50,6 +51,8 @@ public static class NinjaEffects
                 ProjetMogusPlugin.Logger.LogInfo("Ninja : pas d'invisibilité (durée réglée à 0).");
                 return;
             }
+
+            ProjetMogus.Journal.GameJournal.Action("ninja_vanish", ninja, null, ("seconds", seconds));
 
             var alpha = AlphaForLocalPlayer();
             ProjetMogusPlugin.Logger.LogInfo(

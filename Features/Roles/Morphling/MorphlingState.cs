@@ -63,6 +63,8 @@ public static class MorphlingState
                 return;
             }
 
+            ProjetMogus.Journal.GameJournal.Action("morphling_morph", morphling, targetId);
+
             // Tenue de base de la cible : pseudo, couleur, chapeau, visière, tenue, animal.
             morphling.RawSetOutfit(target!.DefaultOutfit, PlayerOutfitType.Shapeshifted);
             _morphling = morphling.PlayerId;
