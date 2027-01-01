@@ -20,6 +20,8 @@ Partie 1 : seul, avec les joueurs de test. Partie 2 : avec d'autres vrais joueur
 
 ### À faire en premier
 
+- [ ] **Poseur de bombe : le temps avant l'explosion sur le bouton (C2.6)** (version 0.1.23, suggestion d'Agent N). « Rôle de l'hôte » sur Poseur de bombe. Poser une bombe et s'éloigner ; en poser une autre et la désamorcer avant la fin ; en poser une troisième et ouvrir une réunion.
+  Regarder : tant que la bombe est en place, le bouton « Bombe » affiche en rouge les secondes qui restent (20 à 1), lisibles sur l'image du bouton grisé ; l'explosion arrive quand le compte est au bout ; ensuite le bouton reprend son délai en blanc (10 s après une explosion, le reste des 30 s après un désamorçage, 30 s après une réunion) ; aspect du remplissage du bouton pendant le compte. Journal : « bombe en place, le bouton « Bombe » montre la mèche en rouge », puis « plus de bombe en place, le bouton « Bombe » montre de nouveau son délai » ; aucune ligne « mèche non écrite ».
 - [x] **Journal de partie : le fichier d'une partie locale (C29.1, validé le 27 décembre)** (version 0.1.22). Partie locale sur The Skeld, hôte Croque-mort : un meurtre, le corps traîné par les évents, les caméras, puis « Fin ». Fichier `BepInEx\config\ProjetMogus-games\2026-12-27_21-25-37_Skeld.jsonl` : 71 lignes toutes lisibles, `game`, `players`, `start`, `map`, `round`, `death`, `action`, `vent`, `system`, `fact` (`reporting`, `window_opened` et `window_closed` pour les caméras), 50 lignes de positions, `end`, `winners` ; aucune ligne `error`.
 - [ ] **Journal de partie : réunion, votes, sabotage, portes, tâches (C29.2)** (version 0.1.22). Partie locale, hôte équipier puis imposteur avec « Rôle » : faire une tâche, ouvrir la table d'administration, saboter et réparer, fermer des portes, signaler un corps, voter, puis « Fin ».
   Regarder dans le fichier : `task`, `sabotage_start` et `sabotage_end` (avec le bon auteur), `doors_closed`, `meeting`, `meeting_open`, `vote`, `votes`, `ejection`, `meeting_end`, une nouvelle ligne `round` ; `fact` de sortes `task_opened`, `task_closed`, `window_opened` (`admin`) ; aucune ligne `error`.
@@ -549,6 +551,8 @@ Ne restent ici que les essais où il faut l'écran ou les gestes d'un autre joue
 
 ### À faire en premier
 
+- [ ] (D70, nouveau en 0.1.23) **Poseur de bombe : temps avant l'explosion.** Le Poseur pose une bombe et s'éloigne ; à faire aussi avec un Poseur sur Android.
+  Regarder : son bouton « Bombe » affiche en rouge les secondes qui restent, lisibles sur un téléphone ; l'explosion arrive chez tous quand son compte est au bout, à une seconde près ; les autres ne voient aucun chiffre.
 - [ ] (D67, nouveau en 0.1.22) **Journal de partie de l'hôte.** Une soirée ordinaire ; l'hôte garde le dossier `BepInEx\config\ProjetMogus-games`.
   Regarder : un fichier par partie, fini par `end` et `winners`, sans ligne `error` ; morts, votes, sabotages (auteur compris) et gagnants conformes à la soirée ; `vent`, `move` et `chat` pour les autres joueurs ; personne ne remarque rien en jeu.
 - [ ] (D68, nouveau en 0.1.22) **Faits des joueurs.** Réglage « Journal de partie : faits des joueurs » coché. Chacun ouvre une tâche ou une console, un imposteur ferme des portes.

@@ -4,6 +4,11 @@
 
 Ce qui change pour les joueurs à chaque version de Projet Mogus. Ce sont des versions de test : tous les joueurs d'une partie doivent avoir la même.
 
+## [0.1.23] - 1er janvier 2027
+
+### Ajouté
+- **Poseur de bombe : le bouton « Bombe » affiche le temps qui reste avant l'explosion.** Tant que la bombe est en place, le bouton montre en rouge les secondes qui restent, à la place de son délai. Le Poseur sait ainsi quand elle explose, même loin d'elle. Une fois la bombe partie (explosion, désamorçage ou réunion), le bouton affiche de nouveau son délai, qui a continué de courir depuis la pose : les règles ne changent pas. Suggestion d'Agent N. À confirmer en jeu.
+
 ## [0.1.22] - 27 décembre 2026
 
 ### Ajouté

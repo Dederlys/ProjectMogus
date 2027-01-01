@@ -59,6 +59,14 @@ public static class BomberState
     /// <summary>Numéro de la bombe en place, ou nul.</summary>
     public static int? ActiveBombId => _bomb?.Id;
 
+    /// <summary>
+    /// Secondes de mèche qui restent à la bombe en place, ou nul s'il n'y en a pas. Comptées sur
+    /// l'horloge de ce joueur : celle qui fait exploser la bombe chez lui. Écrites sur le bouton
+    /// « Bombe » du Poseur (<see cref="BomberBombButton"/>).
+    /// </summary>
+    public static float? FuseSecondsLeft =>
+        _bomb != null ? BomberRules.FuseSecondsLeft(Time.time - _bomb.PlacedAt, Options.FuseTime) : null;
+
     /// <summary>Numéro à donner à la prochaine bombe : le plus grand vu dans la partie, plus un.</summary>
     public static int NextBombId => _lastId + 1;
 

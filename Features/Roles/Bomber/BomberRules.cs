@@ -87,6 +87,22 @@ public static class BomberRules
     public static bool ExplodesNow(float secondsSincePlaced, float fuseSeconds) => secondsSincePlaced >= fuseSeconds;
 
     /// <summary>
+    /// Secondes de mèche qui restent, jamais négatives : le temps réglé moins le temps écoulé
+    /// depuis la pose. C'est ce que le bouton « Bombe » du Poseur affiche tant que la bombe est
+    /// en place (suggestion d'Agent N, 1er janvier 2027) : loin de sa bombe, il ne la voit plus
+    /// clignoter.
+    /// </summary>
+    public static float FuseSecondsLeft(float secondsSincePlaced, float fuseSeconds) =>
+        Math.Max(0f, fuseSeconds - secondsSincePlaced);
+
+    /// <summary>
+    /// Chiffre de la mèche écrit sur le bouton : les secondes qui restent, arrondies vers le
+    /// haut. Le bouton montre donc « 1 » jusqu'à l'explosion, et jamais « 0 » devant une bombe
+    /// qui n'a pas encore explosé.
+    /// </summary>
+    public static int FuseLabel(float secondsLeft) => secondsLeft <= 0f ? 0 : (int)Math.Ceiling(secondsLeft);
+
+    /// <summary>
     /// Vrai si ce joueur est touché par l'explosion : vivant, dans le rayon, pas dans un évent,
     /// pas sous le bouclier du Médecin. Pas de contrôle de mur. Le camp ne compte pas.
     /// </summary>

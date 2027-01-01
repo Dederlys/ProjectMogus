@@ -109,6 +109,16 @@
   <table class="grille" style="font-size:8pt; line-height:1.2">
     <tr><th style="width:14mm">Version</th><th style="width:25mm">Date</th><th>Contenu</th></tr>
     <tr>
+      <td><b>0.1.23</b></td>
+      <td>1er janvier 2027</td>
+      <td>Poseur de bombe : le temps avant l'explosion sur son bouton.
+        <ul style="margin:1mm 0 0; padding-left:5mm">
+          <li><b>Nouveau</b> : tant que la bombe est en place, le bouton <span class="btn">Bombe</span> du Poseur affiche en rouge les secondes qui restent avant l'explosion, à la place de son délai. Suggestion d'Agent N (<b>C2.6</b>, <b>D70</b>).</li>
+          <li>Restent ces repères, et ceux des versions 0.1.22, 0.1.21, 0.1.20, 0.1.19, 0.1.18, 0.1.17 et 0.1.15.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
       <td><b>0.1.22</b></td>
       <td>27 décembre 2026</td>
       <td>Journal de partie chez l'hôte, et Appât dont le corps est mangé.
@@ -372,6 +382,8 @@
   <p>Ces points ont changé ou ont été corrigés, et <b>il reste quelque chose à voir en jeu</b> pour chacun.</p>
   <table class="grille" style="font-size:9.3pt">
     <tr><th style="width:44mm">Fonction</th><th>Repères</th></tr>
+    <tr><td><b>À plusieurs</b>, 0.1.23</td><td>Poseur de bombe : <b>D70</b> (le temps avant l'explosion sur son bouton, sur un téléphone aussi)</td></tr>
+    <tr><td><b>Seul</b>, 0.1.23</td><td>Poseur de bombe : <b>C2.6</b> (le bouton <span class="btn">Bombe</span> affiche le temps avant l'explosion)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.22</td><td>Journal de partie : <b>D67</b> (le fichier de l'hôte après une soirée), <b>D68</b> (les faits de chaque joueur, téléphones compris). Appât : <b>D69</b> (corps mangé par le Vautour, pas de signalement)</td></tr>
     <tr><td><b>Seul</b>, 0.1.22</td><td>Journal de partie : <b>C29.2</b> (réunion, votes, sabotage, portes, tâches). Appât : <b>C12.8</b> (corps mangé par le Vautour)</td></tr>
     <tr><td><b>À plusieurs</b>, 0.1.21</td><td>Amoureux, couple avec un imposteur : <b>D65</b> (les tâches de l'équipier amoureux ne comptent plus, l'équipage peut gagner aux tâches), <b>D66</b> (elles recomptent à la mort de l'un des deux)</td></tr>
@@ -693,6 +705,8 @@ Quand vous reprenez un rôle déjà tenu dans la partie, certains compteurs ne r
   <li class="fait"><span class="ref">C2.3</span><span class="etat ok">Validé 7/12</span> Réunion pendant le compte à rebours : la bombe disparaît sans exploser.</li>
   <li class="fait"><span class="ref">C2.4</span><span class="etat ok">Validé 7/12</span> Près de votre bombe, <span class="btn">Désamorcer</span> 3 s : elle disparaît ; s'éloigner avant annule.</li>
   <li class="fait"><span class="ref">C2.5</span><span class="etat ok">Validé 7/12</span> Résumé : « a explosé avec la bombe de … ».</li>
+  <li><span class="ref">C2.6</span><span class="etat change">Nouveau en 0.1.23</span> Posez une bombe et éloignez-vous. Posez-en une autre, et désamorcez-la avant la fin.
+    <span class="verif">tant que la bombe est en place, le bouton <span class="btn">Bombe</span> affiche en rouge les secondes qui restent, de 20 à 1, et la bombe explose quand le compte arrive au bout. Ensuite, et aussitôt après le désamorçage, le bouton affiche de nouveau son délai, en blanc : ce qui reste des 30 s comptées depuis la pose (10 s après une explosion). Journal : « Poseur de bombe : bombe en place, le bouton « Bombe » montre la mèche en rouge ».</span></li>
 </ul>
 </div>
 <div>
@@ -1170,11 +1184,15 @@ Les joueurs de test ne servent qu'en partie locale ; en ligne, la partie se lanc
   <li><span class="ref">D66</span><span class="etat corrige">Corrigé en 0.1.21</span> <b>Amoureux : les tâches recomptent à la mort de l'un des deux.</b> Mêmes réglages. L'imposteur amoureux est tué ou éjecté, ou l'un des deux quitte la partie, avant que les autres équipiers aient fini.
     <span class="verif">la barre de tâches redescend aussitôt : son total reprend les tâches de l'équipier amoureux. L'équipage ne gagne aux tâches que quand lui aussi a fini. Journal : « Amoureux : tâches (mort de …) : le couple n'est plus vivant au complet … recomptent pour l'équipage ».</span></li>
   <li><span class="ref">D67</span><span class="etat change">Nouveau en 0.1.22</span> <b>Journal de partie de l'hôte.</b> Une soirée ordinaire. À la fin, l'hôte envoie le dossier <code>BepInEx\config\ProjetMogus-games</code> avec ses journaux.
-    <span class="verif">un fichier par partie, fini par <code>end</code> et <code>winners</code>, sans ligne <code>error</code> ; les morts, les votes, les sabotages et les gagnants sont ceux de la soirée. Personne ne remarque rien en jeu : ni ralentissement, ni déconnexion.</span></li>
+    <span class="verif">un fichier par partie, fini par <code>end</code> et <code>winners</code>, sans ligne <code>error</code> ; les morts, les votes, les sabotages et les gagnants sont ceux de la soirée. Personne ne remarque rien en jeu : ni ralentissement, ni déconnexion.</span>
+    <span class="etat bug">Bug ouvert</span> Vu le 1/1 sur cinq parties : un fichier par partie, sans ligne <code>error</code>. Mais un joueur parti en cours de partie figure encore dans <code>winners</code> : pas encore corrigé.</li>
   <li><span class="ref">D68</span><span class="etat change">Nouveau en 0.1.22</span> <b>Faits des joueurs.</b> <span class="opt">Journal de partie : faits des joueurs</span> coché (par défaut). Chacun ouvre au moins une tâche ou une console (administration, signes vitaux, caméras) ; un imposteur ferme des portes.
-    <span class="verif">dans le fichier de l'hôte, une ligne <code>fact</code> de sorte <code>reporting</code> par joueur au début de chaque partie, téléphones compris, puis ses lignes <code>task_opened</code>, <code>window_opened</code> ou <code>doors_closed</code>. Réglage décoché par l'hôte : plus aucune ligne <code>fact</code> des autres joueurs.</span></li>
+    <span class="verif">dans le fichier de l'hôte, une ligne <code>fact</code> de sorte <code>reporting</code> par joueur au début de chaque partie, téléphones compris, puis ses lignes <code>task_opened</code>, <code>window_opened</code> ou <code>doors_closed</code>. Réglage décoché par l'hôte : plus aucune ligne <code>fact</code> des autres joueurs.</span>
+    <span class="etat retest">À finir</span> Vu le 1/1 : les faits arrivent de tous les joueurs, téléphones compris. Reste le réglage décoché.</li>
   <li><span class="ref">D69</span><span class="etat change">Modifié en 0.1.22</span> <b>Appât mangé par le Vautour.</b> Un Appât est tué ; le Vautour mange le corps avant la fin du délai de signalement.
     <span class="verif">aucune réunion ne part, et le tueur n'est pas désigné. Journal du tueur : « Appât : fin du délai de … s, pas de signalement : le Vautour a mangé le corps pendant le délai ».</span></li>
+  <li><span class="ref">D70</span><span class="etat change">Nouveau en 0.1.23</span> <b>Poseur de bombe : temps avant l'explosion.</b> Le Poseur pose une bombe et s'éloigne. À faire aussi avec un Poseur sur téléphone.
+    <span class="verif">son bouton <span class="btn">Bombe</span> affiche en rouge les secondes qui restent, lisibles aussi sur un téléphone ; la bombe explose chez tous quand son compte arrive au bout, à une seconde près. Les autres joueurs ne voient aucun chiffre.</span></li>
 </ul>
 
 <!-- ============ E : SIGNALER ============ -->
@@ -1228,20 +1246,20 @@ Aucun lot n'est à gagner, mais l'honneur est immense. Un défaut repéré par C
   <tr><td>Bug à confirmer (pas encore visible dans le journal), complété à 5 une fois confirmé</td><td><b>2</b></td></tr>
 </table>
 
-<h3>Classement au 27 décembre 2026</h3>
+<h3>Classement au 1er janvier 2027</h3>
 <table class="grille podium">
   <tr><th style="width:12mm">Rang</th><th>Testeur</th><th style="width:20mm">Tests faits</th><th style="width:30mm">Bugs trouvés</th><th style="width:30mm">Bonus</th><th style="width:20mm">Score</th></tr>
-  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 au 27 décembre</span></td><td>217</td><td>62 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">577</td></tr>
-  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre</span></td><td>91</td><td>27 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">256</td></tr>
+  <tr><td class="rang">🥇</td><td><b>Dederlys</b><br><span class="petit">développeur, du 3 décembre au 1er janvier</span></td><td>219</td><td>62 + 1 à confirmer<br><span class="petit">dont 6 bloquants</span></td><td>+30 bloquants<br>+18 consignes<br>+2 à confirmer</td><td class="score">579</td></tr>
+  <tr><td class="rang">🥈</td><td><b>Asthmatix</b><br><span class="petit">premier bêta-testeur, 5, 7, 10, 19, 25 et 26 décembre, 1er janvier</span></td><td>91</td><td>27 + 2 à confirmer<br><span class="petit">dont 4 bloquants</span></td><td>+20 bloquants<br>+6 consignes<br>+4 à confirmer</td><td class="score">256</td></tr>
   <tr><td class="rang">🥉</td><td><b>La Menace</b><br><span class="petit">6, 7, 10, 19, 25 et 26 décembre</span></td><td>63</td><td>23 + 1 à confirmer<br><span class="petit">dont 3 bloquants</span></td><td>+15 bloquants<br>+2 consigne<br>+2 à confirmer</td><td class="score">197</td></tr>
-  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre</span></td><td>33</td><td>21 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">150</td></tr>
+  <tr><td class="rang">4</td><td><b>Z-Storm</b><br><span class="petit">7, 19, 25 et 26 décembre, 1er janvier</span></td><td>33</td><td>21 + 1 à confirmer<br><span class="petit">dont 2 bloquants</span></td><td>+10 bloquants<br>+2 à confirmer</td><td class="score">150</td></tr>
   <tr><td class="rang">5</td><td><b>Kae</b><br><span class="petit">19, 25 et 26 décembre</span></td><td>0</td><td>7 + 1 à confirmer<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant<br>+2 à confirmer</td><td class="score">42</td></tr>
-  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">19 et 26 décembre</span></td><td>0</td><td>6 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">32</td></tr>
+  <tr><td class="rang">6</td><td><b>Agent N</b><br><span class="petit">19 et 26 décembre, 1er janvier</span></td><td>0</td><td>6 + 1 à confirmer</td><td>+2 à confirmer</td><td class="score">32</td></tr>
   <tr><td class="rang">7</td><td><b>Mobictu</b><br><span class="petit">25 et 26 décembre, sur Android</span></td><td>0</td><td>3<br><span class="petit">dont 1 bloquant</span></td><td>+5 bloquant</td><td class="score">20</td></tr>
 </table>
 
-<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>321 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
-Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, <b>dont 35 seul</b> (la liste est en page 3), sans compter les bugs.</div>
+<div class="encadre" style="margin-top:2mm"><b>Prochain objectif.</b> Asthmatix est à <b>323 points</b> de la première place, La Menace à <b>59 points</b> de la deuxième, et Z-Storm à <b>47 points</b> du podium. Kae est à <b>108 points</b> de Z-Storm, Agent N à <b>10 points</b> de Kae, et Mobictu à <b>12 points</b> d'Agent N.
+Il reste <b>85 vérifications</b> à faire dans la version {VERSION}, <b>dont 36 seul</b> (la liste est en page 3), sans compter les bugs.</div>
 
 <h3 style="break-before: page">Le détail</h3>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Soirée à quatre du 7 décembre — 33 + 13 × 5 + 5 = 103 points pour chacun</b>
@@ -1276,6 +1294,11 @@ Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, <b>dont 35
   <li><b>Bugs (2)</b> : un imposteur à qui le Voleur a pris son rôle pouvait encore saboter une fois mort (D63) ; contour bleu du bouclier du Médecin sur un joueur sans bouclier, vu par Z-Storm aux caméras (D64). Corrigés en 0.1.19.</li>
   <li>Non comptés : ce qu'une partie laissait dans la suivante pour les autres rôles (C26.1 à C26.6, jumelles, Sanglant, Adjoint, Farceur…), trouvé par Claude en relisant le code à la demande de Dederlys.</li>
 </ul></div>
+<div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Parties à six du 1er janvier (version 0.1.22) — aucun point pour la soirée</b>
+<ul>
+  <li>Dederlys, Asthmatix, Z-Storm et Agent N, avec deux joueurs sur téléphone qui ne sont pas testeurs : cinq parties de jeu, écourtées par des déconnexions, pas une séance d'essais. Aucun bug compté à ce jour. Les deux vérifications de l'hôte (D67, D68) sont dans le détail de Dederlys.</li>
+  <li>Non comptés : le temps avant l'explosion sur le bouton du Poseur de bombe, suggestion d'Agent N devenue la 0.1.23 (demande) ; cinq défauts du journal de partie (joueurs partis, vote tardif, durée d'un sabotage), relevés par Claude dans les fichiers.</li>
+</ul></div>
 <div class="reglages" style="font-size:8.3pt; line-height:1.3"><b class="titre">Kae — 22 + 10 + 10 = 42 points ; Agent N — 22 + 10 = 32 points ; Mobictu — 10 + 10 = 20 points</b>
 <ul>
   <li>Kae : parties du 19, du 25 et du 26 décembre. Agent N : parties du 19 et du 26 décembre. Mobictu : parties du 25 et du 26 décembre.</li>
@@ -1292,8 +1315,9 @@ Il reste <b>83 vérifications</b> à faire dans la version {VERSION}, <b>dont 35
   <li><b>Bug trouvé seul (1)</b> : le nom de couleur reste visible sur un Caméléon invisible (D35). Le Ninja avait le même défaut.</li>
 </ul></div>
 <div class="petit-detail">
-<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 + 5 + 1 = 577 points</b>
+<div class="reglages" style="margin-top:0"><b class="titre">Dederlys — 116 + 103 + 59 + 3 + 49 + 7 + 5 + 32 + 9 + 41 + 18 + 9 + 22 + 18 + 26 + 26 + 3 + 10 + 10 + 5 + 5 + 1 + 2 = 579 points</b>
 <ul>
+  <li><b>Parties du 1er janvier</b> (version 0.1.22) : 2 points. Tests (2) : D67 et D68, le journal de partie de l'hôte et les faits des joueurs, sur cinq parties à six avec deux téléphones. Les deux restent à revoir : D67 après la correction des gagnants, D68 pour le réglage décoché.</li>
   <li><b>27 décembre au soir</b> (version 0.1.22, avant sa publication) : 1 point. Test (1) : C29.1, le journal de partie d'une partie locale, à 21 h 25.</li>
   <li><b>26 décembre au soir</b> (version 0.1.20) : 5 points. Bug (1) : avec un couple d'Amoureux fait d'un imposteur et d'un équipier, l'équipage ne pouvait plus gagner aux tâches (D65), corrigé en 0.1.21. Trouvé par Dederlys seul, pendant une soirée de jeu ouverte pour la première fois à d'autres joueurs que les testeurs : elle ne compte pour personne d'autre. Non comptés : une ligne d'erreur de trop sur les profils de réglages et une erreur de MiraAPI à l'arrivée au salon, sans effet en jeu, relevées par Claude dans le journal.</li>
   <li><b>Parties du 26 décembre</b> (version 0.1.18) : 10 points, voir plus haut.</li>

@@ -4,6 +4,11 @@
 
 What changed for players in each version of Projet Mogus. These are test versions: every player in a game needs the same one.
 
+## [0.1.23] - 2027-01-01
+
+### Added
+- **Bomber: the Bomb button shows the time left before the explosion.** While the bomb is in place, the button shows in red the seconds left, instead of its cooldown. The Bomber knows when it will go off, even far away from it. Once the bomb is gone (explosion, defusal or meeting), the button shows its cooldown again, which kept running since the bomb was planted: the rules do not change. Suggested by Agent N. To be confirmed in game.
+
 ## [0.1.22] - 2026-12-27
 
 ### Added

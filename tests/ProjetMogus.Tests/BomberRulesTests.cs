@@ -15,6 +15,7 @@ public static class BomberRulesTests
         tests.Add(("Poseur de bombe : le Poseur est l'auteur s'il est vivant ou tué par la même bombe ; sinon la victime", Killer));
         tests.Add(("Poseur de bombe : désamorçage près d'une bombe visible, annulé si on s'éloigne, meurt, ou à la réunion", Defuse));
         tests.Add(("Poseur de bombe : une réunion retire la bombe ; image de l'explosion qui grandit et s'efface", MeetingAndExplosion));
+        tests.Add(("Poseur de bombe : le bouton montre la mèche qui reste, arrondie vers le haut, jamais « 0 » avant l'explosion", FuseOnButton));
     }
 
     private static void Place()
@@ -74,6 +75,28 @@ public static class BomberRulesTests
         // Le message arrive après le début de la réunion chez certains seulement : il doit tuer chez tous.
         Check.Equal(BombHit.DiesWithoutBody, BomberRules.HitOutcome(true, true, false, inMeeting: true), "Réunion en cours : mort quand même, sans corps");
         Check.Equal(BombHit.Refused, BomberRules.HitOutcome(true, victimAlive: false, false, inMeeting: true), "Réunion, déjà mort : rien");
+    }
+
+    private static void FuseOnButton()
+    {
+        Check.Equal(20f, BomberRules.FuseSecondsLeft(secondsSincePlaced: 0f, fuseSeconds: 20f), "À la pose : toute la mèche");
+        Check.Equal(12.5f, BomberRules.FuseSecondsLeft(7.5f, 20f), "En cours : le temps réglé moins le temps écoulé");
+        Check.Equal(0f, BomberRules.FuseSecondsLeft(20f, 20f), "À la fin du temps : plus rien");
+        Check.Equal(0f, BomberRules.FuseSecondsLeft(21f, 20f), "Horloge en retard d'une image : jamais négatif");
+
+        Check.Equal(20, BomberRules.FuseLabel(20f), "Seconde entière : telle quelle");
+        Check.Equal(20, BomberRules.FuseLabel(19.01f), "Arrondi vers le haut");
+        Check.Equal(13, BomberRules.FuseLabel(12.5f), "Arrondi vers le haut, pas au plus proche");
+        Check.Equal(1, BomberRules.FuseLabel(0.4f), "Dernière seconde : « 1 », la bombe n'a pas encore explosé");
+        Check.Equal(0, BomberRules.FuseLabel(0f), "Explosion : « 0 »");
+        Check.Equal(0, BomberRules.FuseLabel(-0.2f), "Jamais négatif");
+
+        // Le chiffre ne vaut « 0 » qu'au moment où la bombe explose.
+        for (var elapsed = 0f; elapsed < 20f; elapsed += 0.37f)
+        {
+            Check.True(!BomberRules.ExplodesNow(elapsed, 20f), $"Pas d'explosion à {elapsed}");
+            Check.True(BomberRules.FuseLabel(BomberRules.FuseSecondsLeft(elapsed, 20f)) >= 1, $"Au moins « 1 » tant qu'elle n'a pas explosé ({elapsed})");
+        }
     }
 
     private static void Killer()
